@@ -9,9 +9,22 @@ class, size and GPS position.
 **The flight never depends on the network.** When the 4G link drops, the drone keeps flying and buffers
 everything on board. When the link comes back, it delivers every detection **exactly once**.
 
-The repo includes a **drone simulator** that behaves like the future Jetson Nano agent. It is the same
-program in simulator mode, and it speaks the same [MQTT contract](docs/mqtt.md). The real drone replaces it
-without any change to the backend.
+**Before a flight, the platform checks the battery.** Each drone type has an energy model; the plan page says
+live whether the zone fits the drone's current charge (green / orange / red), how much of it fits, and how to
+split it into sorties. Missions can be **scheduled** (once, daily, weekly) and the model **calibrates itself**
+from the voltages of every finished flight.
+
+**Accounts and fleets.** Customers sign in, claim their drones with a serial number + claim code and only ever
+see their own drones, missions and detections. Admins manage users, drone models and the whole fleet; each
+drone gets its own MQTT account, created live in the broker.
+
+One program, [`drone_agent/`](drone_agent/README.md), runs in three modes and speaks the same
+[MQTT contract](docs/mqtt.md):
+- **simulator** (in Docker): a simulated multirotor with the drone model's battery,
+- **jury prototype rig**: ESP32 + GPS + battery sensing → Jetson Nano + USB webcam, carried by an operator,
+- **real drone**: Jetson Nano + ArduPilot (MAVSDK) + camera.
+
+Swapping one for another needs no change to the backend.
 
 ![Live mission after a connection loss: the amber dashed track was recorded offline and the amber-ringed markers arrived late](docs/screenshots/04-reconnected-late-data.png)
 
@@ -19,20 +32,28 @@ without any change to the backend.
 
 ```mermaid
 flowchart LR
-    subgraph browser["Browser"]
-        UI["React + Leaflet UI<br/>plan · live · detections · history"]
+    subgraph browser["Browser (signed in: customer or admin)"]
+        UI["React + Leaflet UI<br/>plan + battery check · agenda · live · detections<br/>my drones · admin: users, models, fleet"]
     end
 
     subgraph stack["docker compose up"]
         NGX["frontend<br/>nginx :8080"]
-        API["backend<br/>FastAPI + MQTT service"]
+        API["backend<br/>FastAPI + MQTT service<br/>auth · scheduler · energy model"]
         DB[("PostgreSQL 16<br/>+ PostGIS")]
         S3[("MinIO<br/>detection images")]
-        MQ{{"Mosquitto 2<br/>per-client auth + ACL"}}
+        MQ{{"Mosquitto 2<br/>per-drone accounts + ACL<br/>(dynamic security)"}}
         SIM["drone-sim<br/>drone_agent, SIMULATED=true"]
     end
 
-    JET["Jetson Nano<br/>drone_agent + ArduPilot + camera"]
+    subgraph rig["Jury prototype rig (FLIGHT=rig)"]
+        ESP["ESP32 + NEO-7M GPS<br/>battery divider, buzzer, LED"]
+        JN["Jetson Nano<br/>drone_agent + YOLO"]
+        CAM["USB webcam"]
+        ESP -->|"USB serial, JSON lines 5 Hz"| JN
+        CAM -->|V4L2| JN
+    end
+
+    JET["Real drone<br/>Jetson + ArduPilot (MAVSDK) + camera"]
 
     UI -->|"REST /api · WebSocket /ws"| NGX
     UI -->|"photos /s3"| NGX
@@ -43,14 +64,16 @@ flowchart LR
     API <-->|MQTT| MQ
     MQ <-->|MQTT| SIM
     SIM -->|"PUT image (presigned)"| S3
-    JET -.->|"MQTT over TLS :8883<br/>(replaces drone-sim)"| MQ
+    JN -->|"MQTT (Wi-Fi / 4G hotspot)"| MQ
+    JN -->|"PUT image (presigned)"| S3
+    JET -.->|"MQTT over TLS :8883"| MQ
 ```
 
 | Topic | Direction | QoS | Purpose |
 |---|---|---|---|
-| `drones/{id}/mission` | cloud → drone | 1, retained | polygon + waypoints + altitude/speed/overlap |
+| `drones/{id}/mission` | cloud → drone | 1, retained | polygon + waypoints + altitude/speed/overlap (+ optional `drone_model` energy block) |
 | `drones/{id}/cmd` | cloud → drone | 1 | start / pause / resume / return_home / abort |
-| `drones/{id}/telemetry` | drone → cloud | 0, 2 Hz | position, heading, battery, progress, mode |
+| `drones/{id}/telemetry` | drone → cloud | 0, 2 Hz | position, heading, battery, progress, mode (+ optional voltage, GPS fix, operator instruction) |
 | `drones/{id}/detections` | drone → cloud | 1 | one trash item: class, confidence, GPS, size, image key, `late` |
 | `drones/{id}/status` | drone → cloud | 1, retained, **Last Will** | online / offline / flying / done |
 | `drones/{id}/ack` | drone → cloud | 1 | answers to missions and commands |
@@ -78,8 +101,9 @@ cp .env.example .env          # then change every "change-me" secret
 docker compose up --build     # first build ≈ 5 min
 ```
 
-Open **http://localhost:8080**. The demo mission "Mahdia beach - demo" is already seeded, and `drone-01`
-(the simulator) shows **ONLINE** in the sidebar.
+Open **http://localhost:8080** and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (the admin is
+created at the first start; a demo customer too when `DEMO_CUSTOMER_EMAIL` is set). The demo mission
+"Mahdia beach - demo" is seeded, and `drone-01` (the simulator) shows **ONLINE** in the sidebar.
 
 | Service | URL / port (defaults; override in `.env`) | Published on |
 |---|---|---|
@@ -113,10 +137,14 @@ Two other options:
 
 | Page | Features |
 |---|---|
-| **Plan mission** | Draw a polygon or rectangle on an OSM or Esri satellite map, or load the Mahdia demo zone. Set altitude (10–60 m), speed and side overlap. **Plan mission** computes the lawnmower path and shows distance, time, area and battery. **Send to drone** |
+| **Sign in** | E-mail + password. Customers see only their own fleet; admins see everything and get an *Administration* section |
+| **Plan mission** | Draw a polygon or rectangle on an OSM or Esri satellite map, or load the Mahdia demo zone. Pick the drone, set altitude (10–60 m), speed and side overlap. A live **battery panel** (green / orange < 15 % margin / red) shows margin, battery at landing, duration and the largest area this charge can cover; when red, the % of the zone it covers, the split into sorties (waypoint ranges) and suggestions (fresh battery, higher altitude, less overlap, best speed). **Plan mission** computes the lawnmower path. **Send now** or **Schedule** (date, time, once / daily / weekly, until) |
+| **Agenda** | Scheduled missions grouped by day, per-drone filter, upcoming / past, cancel. A missed flight shows its reason; the bell in the sidebar lists notifications (sent / missed) |
 | **Live mission** | Drone icon with its heading, flown track (dashed amber where recorded offline), progress bar, battery, mode, altitude. Connection badge: *ONLINE* / *OFFLINE – drone continuing mission · last seen X s ago*. Start / Pause / Resume / Return home / Abort, with confirmation. **Simulate connection loss 30 s**. Trash markers colored by class: click one for its photo, class, confidence, size, GPS, time and the *received late (offline)* tag. Heatmap layer. Per-class counts and the duplicates-ignored counter |
 | **Detections** | Filter by mission, class, minimum confidence or "late only". Map and sortable table with photos. **CSV** and **GeoJSON** export (the current filters apply) |
 | **Mission history** | One card per mission: zone thumbnail, duration, distance flown, area covered (% of the zone), trash per class, late items and duplicates |
+| **My drones** | Claim a drone (serial number + claim code from the admin), rename it, release it. Live status, battery, model |
+| **Administration** | *Users* (create, role, disable, reset password) · *Drone models* (battery, power table, voltage curve, **energy calibration** list + reset) · *All drones* (register a drone: its MQTT account and claim code are created on the spot; assign owner, model, rotate credentials, disable) · *Fleet map* |
 
 ### Screenshots (taken during a real simulated mission, `scripts/screenshots.py`)
 
@@ -127,6 +155,14 @@ Two other options:
 | ![popup](docs/screenshots/05-detection-popup.png) Detection popup with photo and "received late" | ![heat](docs/screenshots/06-heatmap.png) Heatmap |
 | ![done](docs/screenshots/07-mission-done.png) Mission done: duration, distance flown, 100 % coverage | ![history](docs/screenshots/08-history.png) Mission history |
 | ![table](docs/screenshots/09-detections-table.png) Detections table, filters and export | |
+
+Accounts, battery and scheduling (`scripts/screenshots.py --only-new`):
+
+| | |
+|---|---|
+| ![login](docs/screenshots/10-login.png) Sign-in | ![my drones](docs/screenshots/11-my-drones.png) My drones |
+| ![feasibility](docs/screenshots/12-plan-feasibility-schedule.png) Live battery check before sending, and the Schedule option | ![agenda](docs/screenshots/13-agenda.png) Agenda: a daily sweep |
+| ![models](docs/screenshots/14-admin-models-calibration.png) Drone model + energy calibration (simulated S1 flight: predicted 6.3 Wh, measured 6.7 Wh) | ![admin drones](docs/screenshots/15-admin-drones.png) Fleet administration |
 
 ## How it works
 
@@ -139,7 +175,48 @@ Two other options:
    - spacing = `footprint · (1 − overlap)`
 4. Centre `n = ⌈height / spacing⌉` lines on the polygon. Each line covers the part of its strip that lies inside the polygon. This also handles concave shapes.
 5. Alternate the line directions (boustrophedon), rotate back, and convert to WGS84.
-6. Estimate distance, time and battery with the same energy model as the drone. A warning appears above 80 % battery.
+6. Estimate distance, time and a rough battery %. The drone model's feasibility check (below) is the real battery answer.
+
+### Battery feasibility ([backend/app/energy.py](backend/app/energy.py))
+
+`POST /api/missions/feasibility {polygon, altitude_m, speed_ms, overlap, drone_id, battery: "current" | "full"}`
+
+```
+energy_needed    = take-off/climb + transit home → first waypoint + survey distance / speed × P_cruise(speed)
+                   + turns × turn_s × hover power + transit back + landing           (all × correction factor)
+energy_available = capacity_Ah × nominal_V × SoC × usable% − capacity_Ah × nominal_V × reserve%
+```
+
+- **SoC** comes from the drone's live pack voltage through the model's per-cell curve (else its reported %),
+  or 100 % for "fresh battery". Home = the drone's position when it is within 5 km of the zone.
+- **Answer:** feasible, margin %, battery % at landing, duration, max area coverable on this charge.
+- **When it doesn't fit:** % of the zone the current charge covers, a greedy **split into sorties** at waypoints
+  (each one take-off → transit → survey part → transit back → landing; the first on the current charge, the
+  next on fresh packs), and suggestions recomputed with the real planner (higher altitude, less overlap,
+  fresh battery, the speed with the lowest energy per metre).
+- The **rig** model has no climb or landing cost and walks at 1.4 m/s: its need is the electronics' power
+  (Jetson + webcam + ESP32) over the walking time.
+
+### Scheduling ([backend/app/scheduler.py](backend/app/scheduler.py))
+
+- A scheduled mission is a row with `status = scheduled`, `scheduled_at`, `repeat` (none / daily / weekly) and
+  `repeat_until`. It survives restarts; the loop claims due rows with `SELECT … FOR UPDATE SKIP LOCKED`, so
+  several backend instances are safe.
+- **Booking** is refused when it overlaps another booking of the same drone (estimated duration + 10 min,
+  repeats included) or when one fresh battery can't fly it.
+- **At the time** the drone must be online, enabled, still yours, not busy, and the mission feasible on its
+  current battery. Then the mission is published and `start` follows the drone's ack. Otherwise the occurrence
+  is **missed** with the reason (e.g. "drone offline", "not enough battery: 10 Wh needed, 2 Wh available"),
+  and the owner gets a notification (WebSocket toast + bell). A repeating mission books its next occurrence.
+
+### Energy calibration ([backend/app/calibration.py](backend/app/calibration.py))
+
+After every mission that ends `done`, the energy **measured** from the first and last airborne pack voltages
+(through the model's curve) is stored next to the energy the model **predicted** for that mission. The model's
+correction factor becomes the **median ratio of its last 10 flights**; admins see the list and can reset it.
+The simulator draws exactly the model's power (take-off, cruise table at the current speed, hover, landing) and
+reports a matching voltage, so calibration also works on simulated flights: acceleration and braking make the
+simulated S1 draw about 7 % more than the straight-line prediction.
 
 ### Offline robustness (end to end)
 
@@ -173,10 +250,11 @@ capture → SQLite outbox (seq, id, payload, sent=0) → sender thread → MQTT 
 ## Tests
 
 ```bash
-# backend: planner, idempotent insert on a real PostGIS, rig telemetry fields, Alembic migrations (24 tests)
+# backend: planner, idempotent insert on a real PostGIS, rig telemetry, migrations, accounts + ownership,
+# battery feasibility, scheduling, energy calibration (40 tests)
 docker compose run --rm --no-deps backend pytest -q
 
-# drone agent: outbox, PUBACK-gated delivery, replay, geometry, failsafes, sim, ESP32 rig (52 tests)
+# drone agent: outbox, PUBACK-gated delivery, replay, geometry, failsafes, sim (model battery), ESP32 rig (53 tests)
 cd drone_agent && pip install -r requirements.txt pytest && pytest -q
 
 # end to end against the running stack (needs Python + requests + the docker CLI), ≈ 3 min
@@ -206,31 +284,34 @@ drone outbox: {'n': 5, 'sent': 5, 'offline': 2}
 
 ### Screenshots
 
-The screenshot script needs the stack running and Edge or Chrome installed. It flies a whole mission, about 4 minutes:
+The screenshot script needs the stack running and Edge or Chrome installed. It signs in with `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` (from `.env`), captures the account / battery / agenda pages, then flies a whole mission
+(about 4 minutes; `--only-new` skips the flight):
 
 ```bash
 pip install playwright
 python scripts/screenshots.py --url http://127.0.0.1:8080 --channel msedge
 ```
 
-## 3-minute jury demo
+## 4-minute jury demo
 
 Before you start:
-- `docker compose up -d`
-- open http://localhost:8080
-- `DETECTOR=gt` in `.env`
-- optional: `SIM_SPEEDUP=1.5` so the flight fits comfortably in the slot
+- `docker compose up -d`, open http://localhost:8080, signed out
+- `DETECTOR=gt` in `.env`; optional `SIM_SPEEDUP=1.5`
+- a second browser window signed in as the demo customer (optional)
+- the rig (ESP32 + Jetson + webcam) on the table, powered, if you show it
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | **Plan mission** → *Load demo zone: Mahdia beach*. Move the altitude slider | "An operator draws the beach. The backend computes a lawnmower path in metres, parallel to the shoreline. Spacing comes from altitude, camera field of view and overlap." |
-| 0:25 | **Plan mission**, then show distance / time / battery. **Send to drone** | "The mission goes to the drone over MQTT, retained, so the drone gets it even if it connects later. The drone stores it on board and acknowledges." |
-| 0:45 | **Start**. Trash markers appear. Click one | "Every 15 m the drone takes a frame and runs YOLO. It converts the bounding box into GPS using altitude, heading and the camera model. The photo goes to S3 through a presigned URL." |
-| 1:15 | **Simulate connection loss 30 s** | "4G on a beach is unreliable. The broker's Last Will flags the drone offline at once. Look: OFFLINE, drone continuing mission, last seen 8 s ago. The drone keeps flying and buffers everything in SQLite." |
-| 1:50 | Reconnection: amber dashed track, amber-ringed markers, event log, *duplicates ignored* | "The link is back. Everything recorded offline arrives, in order, flagged late. The drone resent a few messages it wasn't sure about. The backend ignored them, because every detection has a unique id. Exactly once, and our e2e test proves it." |
-| 2:15 | **Heatmap**, then **Detections**: filter on Plastic, export GeoJSON | "Cleanup teams get a heatmap and an export they can load into any GIS." |
-| 2:35 | Mission **done** summary, then **Mission history** | "Per-mission summary: trash per class, area covered, duration." |
-| 2:50 | Show the `drone_agent/` folder | "The simulator *is* the Jetson agent. On the drone we only switch to MAVSDK for ArduPilot and to the real camera. The backend doesn't change." |
+| 0:00 | **Sign in** as the admin. Show *Administration → All drones → New drone*: `ST-S1-0042` | "Every customer has an account. Registering a drone creates its own MQTT account in the broker, live, and a one-time claim code. A drone can only talk on its own topics." |
+| 0:30 | Customer window: **My drones → Add drone** with the serial + claim code | "The customer claims it. From now on they see only their drones, their missions, their detections. Anything else is a 404." |
+| 0:50 | Back as admin: **Plan mission** → *Load demo zone*. Pick drone-01. Move altitude and overlap | "The backend computes a lawnmower path in metres, parallel to the shoreline. And before anything flies, it checks the battery." |
+| 1:10 | Point at the **battery panel** (green). Switch *Current / Fresh*. Draw a much bigger zone → it turns **red** | "Energy needed from the drone model: take-off, transit, survey at the cruise power for this speed, turns, landing. Available: the live voltage through the model's curve, minus the reserve. Too big: it tells us what this charge covers, how to split it into sorties at which waypoints, and what to change." |
+| 1:45 | Back to the demo zone. **Schedule** in 1 minute, daily → **Agenda** | "Missions can be booked. Overlaps on one drone are refused. At the time, the platform re-checks the drone is online, free and charged, sends the mission and starts it after the ack. Otherwise: missed, with the reason, and a notification." |
+| 2:15 | The scheduled mission starts by itself (toast). **Live mission**: trash markers appear, click one | "Every 15 m the drone runs YOLO and turns the box into GPS. Photo to S3 through a presigned URL." |
+| 2:45 | **Simulate connection loss 30 s**, then the reconnection | "The Last Will flags it offline at once; the drone keeps flying and buffers in SQLite. Back online: offline track in amber, late detections, duplicates ignored. Exactly once, proven by our e2e test." |
+| 3:20 | **Drone models → SmallTrash S1 → Energy calibration** | "After each flight we compare predicted and measured energy from the voltages. The correction factor is the median of the last ten flights, so the battery check follows the real airframe." |
+| 3:40 | Show the **rig**: ESP32 + GPS → Jetson + webcam. Optionally *Jury rig* online in the sidebar | "Same agent on the Jetson. The ESP32 streams GPS and battery voltage; the operator walks the lines with guidance; each detection beeps. On the real drone only the flight back-end changes to ArduPilot." |
 
 ## Run the drone agent outside Docker / on the Jetson
 
@@ -264,22 +345,32 @@ PYTHONPATH=drone_agent MQTT_HOST=127.0.0.1 MQTT_PASSWORD=<DRONE_MQTT_PASSWORD> \
   - All secrets live in `.env`, which is gitignored. `.env.example` contains only placeholders.
   - `docker-compose.yml` has *dev-only* fallback values so that `docker compose up` works without a `.env`.
     **Always set real values before you expose the platform.**
-- **Not done yet:** the REST API and UI have no user login. Put the platform behind a VPN or a reverse proxy
-  with authentication when it leaves the hackathon network.
+- **Accounts:**
+  - Passwords hashed with **argon2id** (≥ 10 characters, 2 character classes). Login rate-limited per e-mail + IP
+    and per IP (`429` + `Retry-After`); claim codes too.
+  - Short-lived **JWT access token** (15 min, kept in memory, never in localStorage) + opaque **refresh token** in an
+    `httpOnly`, `SameSite=Strict` cookie scoped to `/api/auth`, rotated on every use; reusing an old one revokes
+    the whole session family. A password change voids existing tokens.
+  - **Roles:** `admin` sees and manages everything; `customer` only their own drones (`owner_id`) and missions.
+    Other users' objects answer **404**, admin routes **403**. The WebSocket authenticates with its first message
+    and only carries events of the user's own drones and missions.
+  - Set `JWT_SECRET` and `COOKIE_SECURE=true` (behind HTTPS) before exposing the platform.
 
 ### Adding drones
 
-- In `docker-compose.yml`, extend the `x-mqtt-drones` list (`drone-01:pass1,drone-02:pass2`) and `DRONE_TOKENS`
-  (`drone-01:tok1,drone-02:tok2`).
-- Then run `docker compose up -d broker backend`. New drones appear in the UI immediately.
-- The ACL needs no change, because it uses `%u` patterns.
+- **Fleet drones (recommended):** *Administration → All drones → New drone*. The backend creates the drone's MQTT
+  account in the broker's dynamic-security plugin (no restart) and shows the MQTT password, the HTTP upload
+  token and a claim code **once**. Put the first two in the drone's env file; give the claim code to the customer.
+- **Static drones** (`drone-01`, the simulator): `x-mqtt-drones` and `DRONE_TOKENS` in `docker-compose.yml`, then
+  `docker compose up -d broker backend`. The ACL uses `%u` patterns.
 
 ## Repository layout
 
 ```
 broker/        mosquitto.conf, ACL, entrypoint (password hashing, optional TLS), certs/README.md
 backend/       FastAPI: planner, MQTT ingest (idempotent), REST, WebSocket, PostGIS models, MinIO, seed, tests
-drone_agent/   simulator = Jetson agent: MQTT link, SQLite outbox, sender, detector chain, sim/MAVSDK flight, tests
+drone_agent/   simulator = Jetson agent: MQTT link, SQLite outbox, sender, detector chain, sim / ESP32 rig / MAVSDK flight, tests
+../firmware/   ESP32 GPS bridge (PlatformIO): NEO-7M GPS, battery voltage, buzzer + LED, JSON lines over USB
 frontend/      React + Vite + TypeScript + Tailwind + react-leaflet (+ leaflet-draw, leaflet.heat), nginx
 tests/e2e/     end-to-end outage test
 scripts/       screenshots.py (Playwright)
@@ -296,5 +387,6 @@ docs/          mqtt.md (contract), screenshots/
   **not** included.
 - **Small objects:** the model sees each dataset tile at 640 px. On a real 4K frame, use tiled inference
   (SAHI) or a TensorRT model at a higher `imgsz`, otherwise small trash will be missed.
-- **Battery model:** the battery estimate (1,500 s endurance, climb, descent and turn penalties) is shared
-  by the planner and the simulator. Calibrate it with real flight logs.
+- **Battery model:** the seeded S1 / rig models are reasonable placeholders, not measured airframes. Real
+  flights calibrate the correction factor automatically; the power table itself should come from a bench test.
+  Voltage is read under load, which slightly overstates the energy used (the median absorbs part of it).

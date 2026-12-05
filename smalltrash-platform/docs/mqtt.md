@@ -14,6 +14,12 @@ and receivers must ignore fields they don't know.
 - **Broker:** Eclipse Mosquitto 2. Every client has its own username and password.
   - The ACL lets drone `drone-01` use only `drones/drone-01/...`: it can read `mission` and `cmd`, and write the other topics.
   - The MQTT username of a drone is its drone id.
+  - Two kinds of drone accounts, with the same rights:
+    - **static**: drones listed in `.env` (`drone-01`), in the broker's password file + ACL file;
+    - **fleet**: drones an admin registers in the UI (*Administration → All drones*). The backend creates them live
+      in Mosquitto's **dynamic-security** plugin over `$CONTROL/dynamic-security/v1` (no broker restart): one client
+      per drone plus a role `drone-<id>` that may only publish `drones/<id>/{telemetry,detections,status,ack,track}`
+      and subscribe to `drones/<id>/{mission,cmd}`. Rotating the password or disabling the drone kicks its session.
 - **Encoding:** UTF-8 JSON, except `track.data`, which is gzip and then base64.
 - **Timestamps (`ts`):** Unix epoch seconds (float, UTC).
 - **Coordinates:** WGS84 decimal degrees. GeoJSON uses `[lon, lat]`.
@@ -57,7 +63,14 @@ The drone stores it in its on-board SQLite before acknowledging, so the flight n
   "waypoints": [{"lat": 35.5081925, "lon": 11.0589411, "alt": 20.0}, {"lat": 35.5067889, "lon": 11.0617429, "alt": 20.0}],
   "altitude_m": 20.0,
   "speed_ms": 8.0,
-  "overlap": 0.3
+  "overlap": 0.3,
+  "drone_model": {
+    "name": "SmallTrash S1", "chemistry": "LiPo", "cells": 4, "capacity_mah": 5000, "nominal_v": 14.8,
+    "soc_curve": [[3.27, 0], [3.61, 5], [3.84, 50], [4.20, 100]],
+    "usable_pct": 90, "reserve_pct": 20, "hover_power_w": 180,
+    "cruise_power": [[0, 180], [4, 168], [6, 160], [8, 162], [10, 175], [12, 205], [15, 290]],
+    "takeoff_climb_wh": 1.2, "landing_wh": 0.6, "turn_s": 4, "correction_factor": 1.066
+  }
 }
 ```
 
@@ -65,6 +78,24 @@ The drone stores it in its on-board SQLite before acknowledging, so the flight n
 - The drone uses `polygon` to build its geofence: the polygon plus a 50 m buffer.
 - An empty retained payload clears the mission; the backend sends one when a mission that was sent but never flown is deleted.
 - The retained copy is redelivered on every reconnection. The drone ignores a `mission_id` it already holds or has already finished.
+
+*Optional:* `drone_model` (added in Phase 4) is the energy model of the drone's type, as the admin defined it
+(*Administration → Drone models*). Absent when the drone has no model.
+
+| Field | Unit | Used by |
+|---|---|---|
+| `cells`, `soc_curve` | count, `[[volts per cell, %], …]` ascending | the drone: pack voltage → `battery` %. Empty / invalid curve = default LiPo curve |
+| `capacity_mah`, `nominal_v`, `usable_pct`, `reserve_pct` | mAh, V, % | pack energy = mAh / 1000 × V; `usable_pct` of it maps to 0–100 % |
+| `hover_power_w`, `cruise_power` | W, `[[m/s, W], …]` | power while hovering / at a ground speed (interpolated) |
+| `takeoff_climb_wh`, `landing_wh`, `turn_s` | Wh, Wh, s | fixed costs; a lawnmower turn costs `turn_s` at hover power |
+| `correction_factor` | × | measured / predicted energy learned by the backend (informative for the drone) |
+
+The simulator (`FLIGHT=sim`) draws exactly this power, so its `battery` and `battery_v` behave like the real
+model. The rig uses `cells` and `soc_curve` for its ESP32 voltage. A drone that ignores the block keeps working.
+
+**Scheduled missions** use the same message: the backend publishes it at the scheduled time (only if the drone is
+online, free and the battery is sufficient) and sends `cmd: start` as soon as the drone acks it. Nothing changes
+on the drone side.
 
 The drone answers on `ack` with `ref = mission_id`. `ok=false` means one of these:
 - the payload is invalid
@@ -108,12 +139,15 @@ delivered when the link comes back.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `battery_v` | float | pack voltage (V). `battery` is then the SoC from the drone model's voltage → SoC curve |
+| `battery_v` | float | pack voltage (V). `battery` is then the SoC from the drone model's voltage → SoC curve. The backend's energy calibration reads it: first and last airborne sample (`mode` TAKEOFF/AUTO/HOLD/RTL/LAND) of a mission that ends `done` |
 | `gps_fix` | int | 0 none, 2 = 2D, 3 = 3D |
 | `sats` | int | satellites used |
 | `hdop` | float | horizontal dilution of precision |
 | `mock` | bool | position comes from the ESP32 MOCK walker (indoor demo) |
 | `instruction` | string | operator guidance in rig mode, e.g. `"survey line 2: walk to its end - 12 m, bearing 302° (NW)"`. Absent means no instruction |
+
+The backend clears an optional field on the drone when a telemetry message no longer carries it (the controller
+changed, e.g. rig → simulator), so a stale `battery_v` never feeds the battery check.
 
 Two required fields can be `null`:
 - `heading`: unknown (rig without compass, standing still).

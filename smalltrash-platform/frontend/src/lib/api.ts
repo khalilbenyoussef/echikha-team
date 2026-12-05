@@ -1,5 +1,5 @@
 import { refresh, useAuth, type Session } from "./auth";
-import type { AppNotification, Credentials, Detection, Drone, DroneModel, Feasibility, GeoPolygon, Mission, Plan, Repeat, Summary, User } from "./types";
+import type { AppNotification, Calibration, Credentials, Detection, Drone, DroneModel, Feasibility, GeoPolygon, Mission, Plan, Repeat, Summary, User } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -115,6 +115,9 @@ export const api = {
   createModel: (m: Partial<DroneModel>) => req<DroneModel>("POST", "/api/admin/models", m),
   updateModel: (id: number, m: Partial<DroneModel>) => req<DroneModel>("PATCH", `/api/admin/models/${id}`, m),
   deleteModel: (id: number) => req<void>("DELETE", `/api/admin/models/${id}`),
+  calibrations: (id: number) =>
+    req<{ correction_factor: number; calibration_reset_at: string | null; window: number; samples: Calibration[] }>("GET", `/api/admin/models/${id}/calibrations`),
+  resetCalibration: (id: number) => req<DroneModel>("POST", `/api/admin/models/${id}/calibration/reset`),
   createDrone: (d: NewDrone) => req<Created>("POST", "/api/admin/drones", d),
   updateDrone: (id: string, d: { owner_id?: string | null; model_id?: number; name?: string; enabled?: boolean }) =>
     req<Drone>("PATCH", `/api/admin/drones/${id}`, d),

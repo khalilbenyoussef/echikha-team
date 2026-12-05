@@ -92,3 +92,32 @@ def test_sim_fits_a_charged_battery_before_each_take_off():
     drained = sim.battery
     sim.start_mission()                     # resume from HOLD: same pack, no swap mid-air
     assert sim.battery == pytest.approx(drained) and sim.mode != LANDED
+
+
+S1 = {"name": "SmallTrash S1", "cells": 4, "capacity_mah": 5000, "nominal_v": 14.8, "usable_pct": 90,
+      "reserve_pct": 20, "hover_power_w": 180, "takeoff_climb_wh": 1.2, "landing_wh": 0.6, "turn_s": 4,
+      "cruise_power": [[0, 180], [4, 168], [6, 160], [8, 162], [10, 175], [12, 205], [15, 290]], "soc_curve": None}
+
+
+def test_sim_drains_the_battery_like_the_drone_model_and_reports_its_voltage():
+    from agent.battery import soc_from_voltage
+
+    sim = SimFlight(LAT, LON)
+    sim.set_drone_model(S1)
+    end = offset(LAT, LON, 0, 800)
+    sim.upload_mission([{"lat": LAT, "lon": LON}, dict(zip(("lat", "lon"), end))], 20, 8)
+    sim.battery = 40.0
+    sim.start_mission()                                   # the battery swap before take-off is kept
+    assert sim.battery == 100.0
+    t = 0.0
+    while sim.mode != LANDED and t < 900:
+        sim.update(0.1)
+        t += 0.1
+    st = sim.state()
+    used_wh = (100.0 - st.battery) / 100.0 * 74.0 * 0.9
+    predicted = 1.2 + 0.6 + 1600 / 8 * 162 / 3600        # take-off + 800 m out and back at P(8 m/s) + landing
+    assert used_wh == pytest.approx(predicted, rel=0.15)  # (acceleration, braking and the turn cost a bit more)
+    assert used_wh > predicted * 0.98
+    assert st.battery_v is not None and 13.0 < st.battery_v < 16.8                       # a 4S pack
+    assert soc_from_voltage(st.battery_v, 4) == pytest.approx(st.battery, abs=1.0)        # same curve as the backend
+    assert SimFlight(LAT, LON).state().battery_v is None                                  # no model: no voltage

@@ -203,3 +203,22 @@ class Notification(Base):
                                                          ForeignKey("missions.id", ondelete="SET NULL"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class EnergyCalibration(Base):
+    """One finished mission: energy predicted by the model (correction factor 1) vs measured from the voltages."""
+    __tablename__ = "energy_calibrations"
+    __table_args__ = (Index("ix_energy_calibrations_model_created", "model_id", "created_at"),
+                      Index("ix_energy_calibrations_mission", "mission_id", unique=True))
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    model_id: Mapped[int] = mapped_column(Integer, ForeignKey("drone_models.id", ondelete="CASCADE"))
+    mission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("missions.id", ondelete="SET NULL"),
+                                                         nullable=True)
+    drone_id: Mapped[str] = mapped_column(String(64))
+    predicted_wh: Mapped[float] = mapped_column(Float)
+    measured_wh: Mapped[float] = mapped_column(Float)
+    ratio: Mapped[float] = mapped_column(Float)
+    start_v: Mapped[float] = mapped_column(Float)
+    end_v: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

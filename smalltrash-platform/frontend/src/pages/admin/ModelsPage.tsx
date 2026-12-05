@@ -4,7 +4,56 @@ import ConfirmDialog from "../../components/ConfirmDialog";
 import { btn, ErrorLine } from "../../components/Modal";
 import { api } from "../../lib/api";
 import { useStore } from "../../lib/store";
-import type { DroneModel } from "../../lib/types";
+import { fmtDateTime } from "../../lib/format";
+import type { Calibration, DroneModel } from "../../lib/types";
+
+/** Predicted vs measured energy of the model's finished missions; the factor = median ratio of the last 10. */
+function CalibrationPanel({ modelId, onReset }: { modelId: number; onReset: (m: DroneModel) => void }) {
+  const [data, setData] = useState<{ correction_factor: number; window: number; samples: Calibration[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setData(null);
+    api.calibrations(modelId).then(setData).catch((e) => setError((e as Error).message));
+  }, [modelId]);
+  async function reset() {
+    try {
+      const m = await api.resetCalibration(modelId);
+      onReset(m);
+      setData(await api.calibrations(modelId));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  return (
+    <div className="rounded-lg ring-1 ring-slate-200">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2">
+        <div className="text-sm font-medium text-slate-700">
+          Energy calibration <span className="font-normal text-slate-500">· correction ×{(data?.correction_factor ?? 1).toFixed(2)} = median measured / predicted of the last {data?.window ?? 10} finished missions</span>
+        </div>
+        <button className={btn.small} onClick={() => void reset()}>Reset to ×1.00</button>
+      </div>
+      <ErrorLine error={error} />
+      {data && data.samples.length === 0 && <p className="px-4 py-3 text-xs text-slate-500">No finished mission with battery voltages yet.</p>}
+      {data && data.samples.length > 0 && (
+        <table className="w-full text-xs">
+          <thead className="text-slate-500"><tr>{["Finished", "Drone", "Predicted", "Measured", "Ratio", "Voltage"].map((h) => <th key={h} className="px-4 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
+          <tbody>
+            {data.samples.map((c) => (
+              <tr key={c.id} className={`border-t border-slate-100 ${c.used ? "" : "text-slate-400"}`}>
+                <td className="px-4 py-1">{fmtDateTime(c.created_at)}</td>
+                <td className="px-4 py-1 font-mono">{c.drone_id}</td>
+                <td className="px-4 py-1 tabular-nums">{c.predicted_wh.toFixed(1)} Wh</td>
+                <td className="px-4 py-1 tabular-nums">{c.measured_wh.toFixed(1)} Wh</td>
+                <td className="px-4 py-1 tabular-nums font-medium">×{c.ratio.toFixed(2)}{!c.used && " (not counted)"}</td>
+                <td className="px-4 py-1 tabular-nums">{c.start_v.toFixed(2)} → {c.end_v.toFixed(2)} V</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
 
 type Draft = Partial<DroneModel>;
 const NUM: [keyof DroneModel, string, string][] = [
@@ -141,6 +190,9 @@ export default function ModelsPage() {
               <PointsTable title="Voltage → charge (per cell)" cols={["volts / cell", "charge (%)"]} rows={draft.soc_curve ?? []} onChange={(r) => setDraft({ ...draft, soc_curve: r })} />
             </div>
             {sel === "new" && !draft.soc_curve && <p className="text-xs text-slate-500">Empty voltage table = default LiPo curve.</p>}
+            {typeof sel === "number" && (
+              <CalibrationPanel modelId={sel} onReset={(m) => { setDraft((d) => ({ ...d, correction_factor: m.correction_factor })); void load(); }} />
+            )}
             <ErrorLine error={error} />
             <div className="flex justify-between">
               {sel !== "new" ? <button className={btn.danger} onClick={() => setConfirmDel(true)}>Delete model</button> : <span />}

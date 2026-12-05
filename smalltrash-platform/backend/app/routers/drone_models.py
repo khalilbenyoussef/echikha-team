@@ -1,14 +1,17 @@
 """Drone models (energy model of each drone type). Everyone signed in can read them; only admins edit."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..access import Principal, current_user, require_admin
 from ..battery import DEFAULT_LIPO_CURVE
+from ..calibration import WINDOW, calibration_dict, refresh_factor
 from ..db import get_db
-from ..models import Drone, DroneModel
+from ..models import Drone, DroneModel, EnergyCalibration
 from ..schemas import DroneModelIn, DroneModelUpdate
 from ..serializers import model_dict
 
@@ -74,3 +77,25 @@ def delete_model(model_id: int, _: Principal = Depends(require_admin), db: Sessi
         raise HTTPException(409, "drones use this model: change their model first")
     db.delete(m)
     db.commit()
+
+
+@router.get("/api/admin/models/{model_id}/calibrations")
+def list_calibrations(model_id: int, _: Principal = Depends(require_admin), db: Session = Depends(get_db)):
+    """Predicted vs measured energy of the model's finished missions; `used` = in the current median window."""
+    dm = _model(db, model_id)
+    rows = db.scalars(select(EnergyCalibration).where(EnergyCalibration.model_id == model_id)
+                      .order_by(EnergyCalibration.created_at.desc(), EnergyCalibration.id.desc()).limit(50)).all()
+    used = [c.id for c in rows if dm.calibration_reset_at is None or c.created_at > dm.calibration_reset_at][:WINDOW]
+    return {"correction_factor": dm.correction_factor,
+            "calibration_reset_at": dm.calibration_reset_at.isoformat() if dm.calibration_reset_at else None,
+            "window": WINDOW, "samples": [calibration_dict(c, c.id in used) for c in rows]}
+
+
+@router.post("/api/admin/models/{model_id}/calibration/reset")
+def reset_calibration(model_id: int, _: Principal = Depends(require_admin), db: Session = Depends(get_db)):
+    """Back to the nominal model (factor 1); older samples stay listed but no longer count."""
+    dm = _model(db, model_id)
+    dm.calibration_reset_at = datetime.now(timezone.utc)
+    refresh_factor(db, dm)
+    db.commit()
+    return model_dict(dm)

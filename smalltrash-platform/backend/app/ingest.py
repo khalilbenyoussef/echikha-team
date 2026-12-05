@@ -115,6 +115,7 @@ class Ingestor:
         self._lock = threading.Lock()
         self.pending_cmds: dict[str, dict] = {}  # cmd_id -> {"cmd", "mission_id", "drone_id"}
         self.publish_cmd: Callable[[str, dict], None] | None = None   # wired to mqtt_service.send_cmd
+        self.on_finished: Callable[[uuid.UUID], Any] | None = None    # wired to calibration.record
 
     def send_cmd(self, drone_id: str, payload: dict, mission_id: str | None) -> dict:
         """Publish a command on drones/{id}/cmd and remember it so its ack can drive the mission status."""
@@ -288,6 +289,11 @@ class Ingestor:
         self.emit({"type": "status", "drone_id": drone_id, "data": payload})
         if changed is not None:
             self._mission_event(changed)
+            if changed.status == "done" and self.on_finished is not None:
+                try:
+                    self.on_finished(changed.id)
+                except Exception:  # noqa: BLE001  (calibration must never break the ingest)
+                    log.exception("calibration of mission %s failed", changed.id)
 
     def on_ack(self, drone_id: str, a: dict) -> None:
         ref = str(a.get("ref") or "")

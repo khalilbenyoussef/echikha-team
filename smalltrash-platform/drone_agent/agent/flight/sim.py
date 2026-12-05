@@ -1,10 +1,17 @@
 """Kinematic multirotor simulator: take-off, waypoint following with acceleration and yaw-rate limits,
-hold, return-to-launch, landing and battery drain. Same energy model as the backend planner."""
+hold, return-to-launch, landing and battery drain.
+
+Without a drone model the pack drains linearly (ENDURANCE_S, like the backend planner's rough estimate). With the
+mission's `drone_model` block it draws the model's power: take-off / landing energy over the climb / descent, the
+cruise-power table at the current ground speed (hover power when slow or holding), on the usable part of the
+pack, and reports the pack voltage through the model's SoC curve, so the simulated battery behaves like the real
+model and the backend's calibration (predicted vs measured Wh) works on simulated flights too."""
 from __future__ import annotations
 
 import math
-from typing import Dict, List
+from typing import Dict, List, Optional
 
+from ..battery import voltage_from_soc
 from ..geo import bearing_deg, distance_m, offset
 from .base import AUTO, HOLD, LAND, LANDED, RTL, TAKEOFF, FlightController, VehicleState
 
@@ -14,6 +21,16 @@ DESCENT_RATE = 2.0     # m/s
 ACCEL = 2.5            # m/s^2
 YAW_RATE = 90.0        # deg/s
 ARRIVE_M = 0.5
+
+
+def interp(points, x: float) -> float:
+    pts = sorted((float(a), float(b)) for a, b in points)
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
 
 
 class SimFlight(FlightController):
@@ -35,6 +52,30 @@ class SimFlight(FlightController):
         self._resume_mode = AUTO
         self._cum: List[float] = [0.0]
         self._total = 0.0
+        self.model: Optional[Dict] = None
+        self._usable_wh = 0.0
+
+    def set_drone_model(self, model: Dict) -> None:
+        try:
+            usable = float(model["capacity_mah"]) / 1000.0 * float(model["nominal_v"]) *                 float(model.get("usable_pct") or 100.0) / 100.0
+            hover = float(model["hover_power_w"])
+            interp(model.get("cruise_power") or [[0, hover]], 1.0)
+        except (KeyError, TypeError, ValueError, IndexError):
+            return          # incomplete model: keep the linear drain
+        if usable > 0:
+            self.model, self._usable_wh = dict(model), usable
+
+    def power_w(self) -> float:
+        """Electrical power drawn now by the modelled airframe."""
+        m = self.model or {}
+        hover = float(m.get("hover_power_w") or 0.0)
+        if self.mode == TAKEOFF and float(m.get("takeoff_climb_wh") or 0) > 0:
+            return float(m["takeoff_climb_wh"]) * 3600.0 / max(self.mission_alt / CLIMB_RATE, 1.0)
+        if self.mode == LAND and float(m.get("landing_wh") or 0) > 0:
+            return float(m["landing_wh"]) * 3600.0 / max(self.mission_alt / DESCENT_RATE, 1.0)
+        if self.mode in (AUTO, RTL):
+            return interp(m.get("cruise_power") or [[0, hover]], self.speed)
+        return hover
 
     # ------------------------------------------------------------------ commands
     def upload_mission(self, waypoints, altitude_m, speed_ms):
@@ -133,7 +174,10 @@ class SimFlight(FlightController):
             if self.alt <= 0.0:
                 self.mode, self.speed = LANDED, 0.0
         if self.mode != LANDED:
-            self.battery = max(0.0, self.battery - 100.0 / ENDURANCE_S * dt)
+            if self.model:
+                self.battery = max(0.0, self.battery - self.power_w() * dt / 3600.0 / self._usable_wh * 100.0)
+            else:
+                self.battery = max(0.0, self.battery - 100.0 / ENDURANCE_S * dt)
 
     # ------------------------------------------------------------------ state
     def _progress(self) -> float:
@@ -148,8 +192,11 @@ class SimFlight(FlightController):
         return max(0.0, min(1.0, done / self._total))
 
     def state(self) -> VehicleState:
+        volts = (round(voltage_from_soc(self.battery, int(self.model.get("cells") or 4), self.model.get("soc_curve")), 2)
+                 if self.model else None)
         return VehicleState(self.lat, self.lon, self.alt, self.heading, self.speed, self.battery, self.mode,
-                            self.mode != LANDED, self._progress(), self.wp, self.odometer, self.mission_complete)
+                            self.mode != LANDED, self._progress(), self.wp, self.odometer, self.mission_complete,
+                            battery_v=volts)
 
     def snapshot(self) -> dict:
         return {k: getattr(self, k) for k in ("lat", "lon", "alt", "heading", "speed", "battery", "mode", "wp",

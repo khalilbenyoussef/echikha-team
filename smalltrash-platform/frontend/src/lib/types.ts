@@ -35,6 +35,19 @@ export type MissionStatus =
 
 export type Repeat = "none" | "daily" | "weekly";
 
+export interface Calibration {
+  id: number;
+  mission_id: string | null;
+  drone_id: string;
+  predicted_wh: number;
+  measured_wh: number;
+  ratio: number;
+  start_v: number;
+  end_v: number;
+  created_at: string;
+  used: boolean;
+}
+
 export interface AppNotification {
   id: number;
   kind: "missed" | "started" | "info";

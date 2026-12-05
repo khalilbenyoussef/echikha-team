@@ -114,7 +114,13 @@ class Mission(Base):
     owner_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"),
                                                        nullable=True, index=True)
     # planned -> sent -> ready (drone acked) -> flying <-> paused -> returning -> done|incomplete|aborted
+    # scheduled -> (at scheduled_at) sent -> ... | missed (status_reason) ; scheduled -> cancelled
     status: Mapped[str] = mapped_column(String(16), default="planned", index=True)
+    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    repeat: Mapped[str] = mapped_column(String(8), default="none", server_default="none")   # none | daily | weekly
+    repeat_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    autostart: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # start after the ack
     polygon = mapped_column(Geometry("POLYGON", srid=4326), nullable=False)
     path = mapped_column(Geometry("LINESTRING", srid=4326), nullable=True)
     waypoints: Mapped[list] = mapped_column(JSONB, default=list)
@@ -182,3 +188,18 @@ class Telemetry(Base):
         Index("ix_telemetry_drone_ts", "drone_id", "ts"),
         Index("ix_telemetry_mission_ts", "mission_id", "ts"),
     )
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notifications_user_created", "user_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))              # missed | started | info
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(String(500), default="")
+    mission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True),
+                                                         ForeignKey("missions.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

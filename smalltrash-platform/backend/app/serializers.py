@@ -142,6 +142,10 @@ def mission_dict(m: Mission, summary: dict | None = None, full: bool = True) -> 
         "sent_at": _iso(m.sent_at),
         "started_at": _iso(m.started_at),
         "finished_at": _iso(m.finished_at),
+        "scheduled_at": _iso(m.scheduled_at),
+        "repeat": m.repeat or "none",
+        "repeat_until": _iso(m.repeat_until),
+        "status_reason": m.status_reason,
         "polygon": mapping(to_shape(m.polygon)),
     }
     if full:

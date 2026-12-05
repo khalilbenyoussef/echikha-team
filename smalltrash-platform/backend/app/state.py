@@ -12,6 +12,7 @@ from .ws_hub import Audience, hub
 settings = get_settings()
 ingestor = Ingestor(SessionLocal, hub.emit, store_every_s=settings.telemetry_store_every_s)
 mqtt_service = MqttService(settings, ingestor, hub.emit)
+ingestor.publish_cmd = mqtt_service.send_cmd
 dynsec = DynSec(mqtt_service)
 mqtt_service.on_control = dynsec.on_response
 hub.audience = Audience(SessionLocal)

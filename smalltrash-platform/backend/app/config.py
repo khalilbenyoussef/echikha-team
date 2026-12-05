@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     login_max_failures: int = 5            # per e-mail + client IP ...
     login_window_s: int = 900              # ... in this window, then HTTP 429
     # fleet: drone MQTT accounts live in the broker's dynamic-security plugin (created live by the backend)
+    scheduler_enabled: bool = True
+    scheduler_interval_s: float = 5.0
     mqtt_dynsec: bool = True
 
     def token_map(self) -> dict[str, str]:

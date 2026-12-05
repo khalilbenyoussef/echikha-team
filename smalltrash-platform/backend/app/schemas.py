@@ -1,6 +1,8 @@
 """Request bodies (responses are plain dicts built in serializers.py)."""
 from __future__ import annotations
 
+from datetime import datetime
+
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -30,6 +32,13 @@ class MissionUpdate(BaseModel):
 
 class SendRequest(BaseModel):
     drone_id: str = "drone-01"
+
+
+class ScheduleRequest(BaseModel):
+    drone_id: str
+    scheduled_at: datetime = Field(description="ISO 8601; without a time zone it is read as UTC")
+    repeat: Literal["none", "daily", "weekly"] = "none"
+    repeat_until: datetime | None = None
 
 
 class CommandRequest(BaseModel):

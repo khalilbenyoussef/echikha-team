@@ -38,4 +38,7 @@ export const STATUS_STYLE: Record<string, string> = {
   incomplete: "bg-orange-100 text-orange-800 ring-orange-300",
   aborted: "bg-rose-100 text-rose-800 ring-rose-300",
   rejected: "bg-rose-100 text-rose-800 ring-rose-300",
+  scheduled: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  missed: "bg-rose-50 text-rose-700 ring-rose-300",
+  cancelled: "bg-slate-50 text-slate-500 ring-slate-200",
 };

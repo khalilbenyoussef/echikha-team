@@ -28,6 +28,8 @@ interface State {
   duplicates: Record<string, number>;
   events: LogEvent[];
   toasts: Toast[];
+  /** bumped on every notification addressed to me (the bell refetches) */
+  notifTick: number;
   setDrones: (d: Drone[]) => void;
   seedMission: (missionId: string, dets: Detection[], track: TrackPoint[]) => void;
   log: (level: LogEvent["level"], text: string, toast?: boolean) => void;
@@ -46,6 +48,7 @@ export const useStore = create<State>()((set) => ({
   duplicates: {},
   events: [],
   toasts: [],
+  notifTick: 0,
   setDrones: (list) =>
     set((s) => {
       // the list is the caller's whole fleet: drones released or reassigned disappear
@@ -81,7 +84,7 @@ export const useStore = create<State>()((set) => ({
 // ------------------------------------------------------------------ WebSocket
 export const AIR_MODES = ["TAKEOFF", "AUTO", "HOLD", "RTL", "LAND"];
 
-type WsMsg = { type: string; drone_id?: string; data: any };
+type WsMsg = { type: string; drone_id?: string; user_id?: string; data: any };
 
 function handle(msg: WsMsg) {
   const st = useStore.getState();
@@ -168,6 +171,11 @@ function handle(msg: WsMsg) {
     }
     case "mission":
       useStore.setState((s) => ({ missionStatus: { ...s.missionStatus, [msg.data.id]: msg.data.status } }));
+      break;
+    case "notification":
+      if (msg.user_id !== useAuth.getState().user?.id) break; // (admins also receive other users' events)
+      st.log(msg.data.kind === "missed" ? "error" : "ok", `${msg.data.title}: ${msg.data.body}`, true);
+      useStore.setState((s) => ({ notifTick: s.notifTick + 1 }));
       break;
   }
 }

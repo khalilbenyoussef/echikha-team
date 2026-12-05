@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from geoalchemy2.shape import from_shape
@@ -12,12 +12,13 @@ from sqlalchemy.orm import Session
 from ..access import Principal, current_user, get_drone, get_mission, mission_scope
 from ..db import get_db
 from ..ingest import TERMINAL
-from ..models import Detection, Drone, DroneModel, Mission, Telemetry
+from ..models import Detection, Drone, DroneModel, Mission, Telemetry, User
 from ..mqtt_service import BrokerUnavailable
 from ..planner import PlanError, plan_coverage
 from ..battery import soc_from_voltage
 from ..energy import Model, best_speed, dist_m, evaluate
-from ..schemas import FeasibilityRequest, MissionCreate, MissionUpdate, PlanRequest, SendRequest
+from ..schemas import FeasibilityRequest, MissionCreate, MissionUpdate, PlanRequest, ScheduleRequest, SendRequest
+from ..scheduler import HORIZON, MARGIN_S, find_overlap
 from ..serializers import mission_dict
 from ..state import mqtt_service, settings
 from ..summary import mission_summary
@@ -231,8 +232,68 @@ def send_mission(mission_id: str, req: SendRequest, user: Principal = Depends(cu
         raise HTTPException(503, str(exc)) from exc
     m.drone_id = req.drone_id
     m.status = "sent"
+    m.status_reason = None
     m.sent_at = datetime.now(timezone.utc)
     drone.mission_id = m.id
+    db.commit()
+    hub.emit({"type": "mission", "data": {"id": str(m.id), "status": m.status, "drone_id": m.drone_id}})
+    return mission_dict(m)
+
+
+def _utc(t: datetime) -> datetime:
+    return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+
+
+@router.post("/{mission_id}/schedule")
+def schedule_mission(mission_id: str, req: ScheduleRequest, user: Principal = Depends(current_user),
+                     db: Session = Depends(get_db)):
+    """Book the mission on a drone at a time (optionally daily / weekly). Refused when it overlaps another booking
+    of that drone (estimated duration + 10 min margin) or when one fresh battery cannot fly it."""
+    m = get_mission(db, user, mission_id)
+    if m.status not in ("planned", "scheduled"):
+        raise HTTPException(409, f"mission is {m.status}")
+    drone = get_drone(db, user, req.drone_id)
+    db.execute(select(Drone.id).where(Drone.id == drone.id).with_for_update())     # one booking at a time per drone
+    if not drone.enabled:
+        raise HTTPException(409, f"drone {drone.id} is disabled")
+    if drone.owner_id != m.owner_id and not user.is_admin:
+        raise HTTPException(409, "the drone and the mission must belong to the same account")
+    now = datetime.now(timezone.utc)
+    at = _utc(req.scheduled_at)
+    until = _utc(req.repeat_until) if req.repeat != "none" and req.repeat_until else None
+    if at < now - timedelta(minutes=1):
+        raise HTTPException(422, "the scheduled time is in the past")
+    if at > now + HORIZON or (until and until > at + HORIZON):
+        raise HTTPException(422, "schedule at most one year ahead")
+    if until and until < at:
+        raise HTTPException(422, "'repeat until' is before the first flight")
+    dm = db.get(DroneModel, drone.model_id) if drone.model_id else None
+    if dm is not None:
+        f = feasibility_of(drone, dm, m.waypoints, m.speed_ms, m.area_m2, m.altitude_m, "full")
+        if not f["feasible"]:
+            raise HTTPException(409, f"not feasible on one fresh battery ({f['coverable_pct']:.0f}% of the zone): "
+                                     f"split the zone into {len(f['sorties'])} sorties or raise the altitude")
+    clash = find_overlap(db, drone.id, at, req.repeat, until, m.est_time_s, exclude=m.id)
+    if clash is not None:
+        other, t = clash
+        raise HTTPException(409, f"overlaps '{other.name}' on {drone.id} at {t:%Y-%m-%d %H:%M} UTC "
+                                 f"(estimated duration + {MARGIN_S // 60} min margin)")
+    m.drone_id, m.status, m.status_reason = drone.id, "scheduled", None
+    m.scheduled_at, m.repeat, m.repeat_until = at, req.repeat, until
+    db.commit()
+    hub.emit({"type": "mission", "data": {"id": str(m.id), "status": m.status, "drone_id": m.drone_id}})
+    return mission_dict(m)
+
+
+@router.post("/{mission_id}/cancel")
+def cancel_mission(mission_id: str, user: Principal = Depends(current_user), db: Session = Depends(get_db)):
+    """Cancel a scheduled occurrence (and with it the following repeats)."""
+    m = get_mission(db, user, mission_id)
+    if m.status != "scheduled":
+        raise HTTPException(409, f"mission is {m.status}")
+    m.status = "cancelled"
+    who = db.get(User, user.id)
+    m.status_reason = f"cancelled by {who.name if who else 'user'}" + (" (repeats stopped)" if m.repeat != "none" else "")
     db.commit()
     hub.emit({"type": "mission", "data": {"id": str(m.id), "status": m.status, "drone_id": m.drone_id}})
     return mission_dict(m)

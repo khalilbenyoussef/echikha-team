@@ -1,4 +1,4 @@
-import { BatteryMedium, Cpu, History, KeyRound, LogOut, Map, MapPinned, Plane, Radar, Table2, Users } from "lucide-react";
+import { BatteryMedium, CalendarClock, Cpu, History, KeyRound, LogOut, Map, MapPinned, Plane, Radar, Table2, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { api } from "../lib/api";
@@ -6,11 +6,13 @@ import { applySession, isAdmin, logout, useAuth } from "../lib/auth";
 import { useStore } from "../lib/store";
 import ConnectionBadge from "./ConnectionBadge";
 import { btn, ErrorLine, Field, Modal } from "./Modal";
+import Notifications from "./Notifications";
 import Toasts from "./Toasts";
 
 const NAV = [
   { to: "/", label: "Plan mission", icon: Map, end: true },
   { to: "/live", label: "Live mission", icon: Radar, end: false },
+  { to: "/agenda", label: "Agenda", icon: CalendarClock, end: false },
   { to: "/detections", label: "Detections", icon: Table2, end: false },
   { to: "/history", label: "Mission history", icon: History, end: false },
   { to: "/drones", label: "My drones", icon: Plane, end: false },
@@ -151,6 +153,7 @@ export default function Layout() {
               <div className="truncate text-sm text-white">{user?.name}</div>
               <div className="truncate text-[11px] text-slate-500">{user?.email} · {user?.role}</div>
             </div>
+            <Notifications />
           </div>
           <div className="mt-2 flex gap-1">
             <button onClick={() => setPwOpen(true)} className="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs hover:bg-slate-800 hover:text-white">

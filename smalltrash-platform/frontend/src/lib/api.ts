@@ -1,5 +1,5 @@
 import { refresh, useAuth, type Session } from "./auth";
-import type { Credentials, Detection, Drone, DroneModel, Feasibility, GeoPolygon, Mission, Plan, Summary, User } from "./types";
+import type { AppNotification, Credentials, Detection, Drone, DroneModel, Feasibility, GeoPolygon, Mission, Plan, Repeat, Summary, User } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -86,6 +86,11 @@ export const api = {
   mission: (id: string) => req<Mission>("GET", `/api/missions/${id}`),
   deleteMission: (id: string) => req<void>("DELETE", `/api/missions/${id}`),
   sendMission: (id: string, drone_id: string) => req<Mission>("POST", `/api/missions/${id}/send`, { drone_id }),
+  scheduleMission: (id: string, body: { drone_id: string; scheduled_at: string; repeat: Repeat; repeat_until?: string | null }) =>
+    req<Mission>("POST", `/api/missions/${id}/schedule`, body),
+  cancelMission: (id: string) => req<Mission>("POST", `/api/missions/${id}/cancel`),
+  notifications: () => req<{ unread: number; items: AppNotification[] }>("GET", "/api/notifications"),
+  readNotifications: () => req<void>("POST", "/api/notifications/read"),
   track: (id: string) =>
     req<{ points: [number, number, number, number | null, string | null, string][] }>("GET", `/api/missions/${id}/track`),
   summary: (id: string) => req<Summary>("GET", `/api/missions/${id}/summary`),

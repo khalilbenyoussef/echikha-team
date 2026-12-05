@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import { isAdmin, useAuth } from "./lib/auth";
 import AdminDronesPage from "./pages/admin/AdminDronesPage";
+import AgendaPage from "./pages/AgendaPage";
 import FleetMapPage from "./pages/admin/FleetMapPage";
 import ModelsPage from "./pages/admin/ModelsPage";
 import UsersPage from "./pages/admin/UsersPage";
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="live/:missionId" element={<LivePage />} />
           <Route path="detections" element={<DetectionsPage />} />
           <Route path="history" element={<HistoryPage />} />
+          <Route path="agenda" element={<AgendaPage />} />
           <Route path="drones" element={<MyDronesPage />} />
           <Route path="admin" element={<RequireAuth admin />}>
             <Route index element={<Navigate to="users" replace />} />

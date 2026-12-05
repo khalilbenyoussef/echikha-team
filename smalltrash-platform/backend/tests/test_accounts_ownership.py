@@ -37,7 +37,7 @@ def env():
 
     init_db(engine)
     with engine.begin() as c:
-        c.execute(text("TRUNCATE users, refresh_tokens, drones, missions, detections, telemetry, drone_models CASCADE"))
+        c.execute(text("TRUNCATE users, refresh_tokens, notifications, drones, missions, detections, telemetry, drone_models CASCADE"))
     seed_models()
     with SessionLocal() as s, s.begin():
         for email, pw in PW.items():

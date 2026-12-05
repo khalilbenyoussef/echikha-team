@@ -31,7 +31,19 @@ export interface Summary {
 
 export type MissionStatus =
   | "planned" | "sent" | "ready" | "flying" | "paused" | "returning"
-  | "done" | "incomplete" | "aborted" | "rejected";
+  | "done" | "incomplete" | "aborted" | "rejected" | "scheduled" | "missed" | "cancelled";
+
+export type Repeat = "none" | "daily" | "weekly";
+
+export interface AppNotification {
+  id: number;
+  kind: "missed" | "started" | "info";
+  title: string;
+  body: string;
+  mission_id: string | null;
+  created_at: string;
+  read: boolean;
+}
 
 export interface Mission {
   id: string;
@@ -55,6 +67,10 @@ export interface Mission {
   sent_at: string | null;
   started_at: string | null;
   finished_at: string | null;
+  scheduled_at?: string | null;
+  repeat?: Repeat;
+  repeat_until?: string | null;
+  status_reason?: string | null;
   polygon: GeoPolygon;
   path?: GeoLine | null;
   waypoints?: Waypoint[];

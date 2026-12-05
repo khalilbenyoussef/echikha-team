@@ -1,4 +1,4 @@
-import { AlertTriangle, BatteryCharging, Clock, Grid3x3, Loader2, MapPinned, Route, Send, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, BatteryCharging, CalendarClock, Clock, Grid3x3, Loader2, MapPinned, Route, Send, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DrawControl from "../components/DrawControl";
@@ -8,7 +8,7 @@ import { Stat } from "../components/ui";
 import { api } from "../lib/api";
 import { LOCALE, fmtArea, fmtDistance, fmtDuration } from "../lib/format";
 import { useStore } from "../lib/store";
-import type { GeoPolygon, Plan } from "../lib/types";
+import type { GeoPolygon, Plan, Repeat } from "../lib/types";
 
 const HFOV_DEG = 68.9; // camera of the drone (1/2.3" sensor, 4.5 mm lens), same as the backend default
 
@@ -33,6 +33,12 @@ function Slider({ label, value, min, max, step, unit, onChange, hint }: {
   );
 }
 
+/** "YYYY-MM-DDTHH:mm" in local time, for <input type="datetime-local"> */
+function localInput(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 export default function PlanPage() {
   const navigate = useNavigate();
   const drones = useStore((s) => s.drones);
@@ -46,6 +52,10 @@ export default function PlanPage() {
   const [name, setName] = useState(() => `Beach scan ${new Date().toLocaleDateString(LOCALE)}`);
   const [droneId, setDroneId] = useState("");
   const [battery, setBattery] = useState<"current" | "full">("current");
+  const [mode, setMode] = useState<"now" | "schedule">("now");
+  const [when, setWhen] = useState(() => localInput(new Date(Date.now() + 60 * 60 * 1000)));
+  const [repeat, setRepeat] = useState<Repeat>("none");
+  const [until, setUntil] = useState(() => localInput(new Date(Date.now() + 7 * 86400 * 1000)).slice(0, 10));
   // default: the first drone of the user's fleet (online ones first)
   useEffect(() => {
     if (droneId && drones[droneId]) return;
@@ -85,6 +95,19 @@ export default function PlanPage() {
     setError(null);
     try {
       const m = await api.createMission({ ...params, name });
+      if (mode === "schedule") {
+        try {
+          await api.scheduleMission(m.id, {
+            drone_id: droneId, scheduled_at: new Date(when).toISOString(), repeat,
+            repeat_until: repeat === "none" ? null : new Date(`${until}T23:59:59`).toISOString(),
+          });
+        } catch (e) {
+          await api.deleteMission(m.id).catch(() => undefined); // refused (overlap...): do not keep a stray draft
+          throw e;
+        }
+        navigate("/agenda");
+        return;
+      }
       await api.sendMission(m.id, droneId);
       navigate(`/live/${m.id}`);
     } catch (e) {
@@ -175,11 +198,39 @@ export default function PlanPage() {
                   <span className="font-medium text-slate-700">Mission name</span>
                   <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500" />
                 </label>
+                <div className="flex rounded-lg bg-white p-0.5 text-sm ring-1 ring-slate-200">
+                  {(["now", "schedule"] as const).map((v) => (
+                    <button key={v} onClick={() => setMode(v)} className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 ${mode === v ? "bg-slate-900 font-medium text-white" : "text-slate-600"}`}>
+                      {v === "now" ? <Send className="h-3.5 w-3.5" /> : <CalendarClock className="h-3.5 w-3.5" />} {v === "now" ? "Send now" : "Schedule"}
+                    </button>
+                  ))}
+                </div>
+                {mode === "schedule" && (
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <label className="col-span-2 block">
+                      <span className="font-medium text-slate-700">Take-off</span>
+                      <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+                    </label>
+                    <label className="block">
+                      <span className="font-medium text-slate-700">Repeat</span>
+                      <select value={repeat} onChange={(e) => setRepeat(e.target.value as Repeat)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+                        <option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="font-medium text-slate-700">Until</span>
+                      <input type="date" value={until} disabled={repeat === "none"} onChange={(e) => setUntil(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm disabled:bg-slate-100" />
+                    </label>
+                  </div>
+                )}
                 <button onClick={send} disabled={busy !== null || !droneId}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:opacity-50">
-                  {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send to drone
+                  {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "now" ? <Send className="h-4 w-4" /> : <CalendarClock className="h-4 w-4" />}
+                  {mode === "now" ? "Send to drone" : "Schedule mission"}
                 </button>
-                <p className="text-xs text-slate-500">Published as a retained MQTT message (QoS 1): the drone receives it as soon as it is online and stores it on board.</p>
+                <p className="text-xs text-slate-500">{mode === "now"
+                  ? "Published as a retained MQTT message (QoS 1): the drone receives it as soon as it is online and stores it on board."
+                  : "At that time the platform checks the drone is online, free and has enough battery, sends the mission and starts it after the drone's ack. Otherwise it is marked missed and you are notified."}</p>
               </div>
             </div>
           )}

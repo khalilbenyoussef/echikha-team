@@ -28,7 +28,7 @@ from .serializers import detection_dict
 
 log = logging.getLogger(__name__)
 
-TERMINAL = {"done", "incomplete", "aborted", "rejected"}
+TERMINAL = {"done", "incomplete", "aborted", "rejected", "missed", "cancelled"}
 ACTIVE = {"sent", "ready", "flying", "paused", "returning"}
 MODE_TO_STATUS = {"TAKEOFF": "flying", "AUTO": "flying", "HOLD": "paused", "RTL": "returning", "LAND": "returning"}
 
@@ -114,6 +114,20 @@ class Ingestor:
         self._last_mode: dict[str, str | None] = {}
         self._lock = threading.Lock()
         self.pending_cmds: dict[str, dict] = {}  # cmd_id -> {"cmd", "mission_id", "drone_id"}
+        self.publish_cmd: Callable[[str, dict], None] | None = None   # wired to mqtt_service.send_cmd
+
+    def send_cmd(self, drone_id: str, payload: dict, mission_id: str | None) -> dict:
+        """Publish a command on drones/{id}/cmd and remember it so its ack can drive the mission status."""
+        cmd_id = str(uuid.uuid4())
+        payload = {**payload, "mission_id": mission_id, "cmd_id": cmd_id}
+        self.pending_cmds[cmd_id] = {"cmd": payload["cmd"], "mission_id": mission_id, "drone_id": drone_id}
+        try:
+            assert self.publish_cmd is not None, "MQTT not wired"
+            self.publish_cmd(drone_id, payload)
+        except Exception:
+            self.pending_cmds.pop(cmd_id, None)
+            raise
+        return {"cmd_id": cmd_id, "sent": payload}
 
     # ------------------------------------------------------------------ dispatch
     def handle(self, drone_id: str, kind: str, raw: bytes) -> None:
@@ -280,6 +294,7 @@ class Ingestor:
         ok = bool(a.get("ok"))
         cmd = self.pending_cmds.pop(ref, None)
         changed: Mission | None = None
+        autostart: str | None = None
         with self.sf() as s, s.begin():
             if cmd is not None:
                 mid = parse_uuid(cmd.get("mission_id"))
@@ -297,7 +312,15 @@ class Ingestor:
                 if m is not None and m.status == "sent":
                     m.status = "ready" if ok else "rejected"
                     changed = m
+                    if ok and m.autostart:          # a scheduled mission starts as soon as the drone has it
+                        autostart = str(m.id)
         self.emit({"type": "ack", "drone_id": drone_id, "data": {
             **a, "cmd": cmd["cmd"] if cmd else ("mission" if changed is not None or parse_uuid(ref) else None)}})
         if changed is not None:
             self._mission_event(changed)
+        if autostart:
+            try:
+                self.send_cmd(drone_id, {"cmd": "start"}, autostart)
+                log.info("scheduled mission %s acked by %s: start sent", autostart, drone_id)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("could not start scheduled mission %s: %s", autostart, exc)

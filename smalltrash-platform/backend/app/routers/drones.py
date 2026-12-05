@@ -97,15 +97,10 @@ def release(drone_id: str, user: Principal = Depends(current_user), db: Session 
 
 
 def _send_cmd(drone_id: str, payload: dict, mission_id: str | None) -> dict:
-    cmd_id = str(uuid.uuid4())
-    payload = {**payload, "mission_id": mission_id, "cmd_id": cmd_id}
-    ingestor.pending_cmds[cmd_id] = {"cmd": payload["cmd"], "mission_id": mission_id, "drone_id": drone_id}
     try:
-        mqtt_service.send_cmd(drone_id, payload)
+        return ingestor.send_cmd(drone_id, payload, mission_id)
     except BrokerUnavailable as exc:
-        ingestor.pending_cmds.pop(cmd_id, None)
         raise HTTPException(503, str(exc)) from exc
-    return {"cmd_id": cmd_id, "sent": payload}
 
 
 @router.post("/api/drones/{drone_id}/cmd")

@@ -40,7 +40,7 @@ def sf():
 @pytest.fixture()
 def clean(sf):
     with sf() as s, s.begin():
-        s.execute(text("TRUNCATE detections, telemetry, missions, drones"))
+        s.execute(text("TRUNCATE notifications, detections, telemetry, missions, drones"))
     return sf
 
 

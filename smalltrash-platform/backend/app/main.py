@@ -10,7 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from .db import SessionLocal, init_db
-from .routers import auth, detections, drone_models, drones, images, missions, stats, users, ws
+from . import scheduler
+from .routers import auth, detections, drone_models, drones, images, missions, notifications, stats, users, ws
 from .seed import register_drones, seed_accounts, seed_demo, seed_models
 from .state import mqtt_service, settings
 from .storage import get_storage
@@ -31,8 +32,13 @@ async def lifespan(app: FastAPI):
         await asyncio.to_thread(seed_demo)
     hub.loop = asyncio.get_running_loop()
     mqtt_service.start()
+    sched = (asyncio.create_task(scheduler.run(SessionLocal, mqtt_service.send_mission, hub.emit,
+                                               settings.scheduler_interval_s))
+             if settings.scheduler_enabled else None)
     log.info("backend ready")
     yield
+    if sched is not None:
+        sched.cancel()
     mqtt_service.stop()
 
 
@@ -41,7 +47,7 @@ app = FastAPI(title="SmallTrash-Net drone platform", version="1.0.0", lifespan=l
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
                    allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth, users, drone_models, missions, drones, detections, images, stats, ws):
+for r in (auth, users, drone_models, missions, drones, detections, images, stats, notifications, ws):
     app.include_router(r.router)
 
 

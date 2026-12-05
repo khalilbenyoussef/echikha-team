@@ -407,7 +407,8 @@ def sanity_checks(info: DatasetInfo, strict=False, hash_check=True):
 def prepare(data_root, work_dir, need=("yolo",), smoke=False, smoke_n=None, prefer=None, strict=False,
             search_roots=("/kaggle/input",)):
     """One call for the notebooks: locate -> (smoke subset) -> sanity checks -> conversions.
-    Returns dict(info, yolo_yaml, coco_root, report). `need` is a subset of {"yolo", "coco"}.
+    Returns dict(info, yolo_yaml, coco_root, report, source_root). `need` is a subset of {"yolo", "coco"}.
+    source_root = the located dataset root (UW-prepared/: train_noext.txt, coco_test.json), also in SMOKE mode.
     Caches go to work_dir/smoke or work_dir/full and are rebuilt when the source dataset changes."""
     root = find_dataset(data_root, search_roots=search_roots, prefer=prefer)
     work_dir = _fresh_cache(Path(work_dir) / ("smoke" if smoke else "full"), str(Path(root).resolve()))
@@ -419,7 +420,7 @@ def prepare(data_root, work_dir, need=("yolo",), smoke=False, smoke_n=None, pref
             make_subset(info, sub, smoke_n)
         info = DatasetInfo(sub)
         sanity_checks(info, hash_check=False)
-    out = {"info": info, "report": report, "yolo_yaml": None, "coco_root": None}
+    out = {"info": info, "report": report, "yolo_yaml": None, "coco_root": None, "source_root": Path(root)}
     if "yolo" in need:
         yinfo = info
         if not info.has_yolo:
@@ -484,3 +485,61 @@ def apply_preproc(data, preproc, work_dir, workers=None, examples_dir=None, n_ex
     data = dict(data, info=uinfo, yolo_info=uinfo, yolo_yaml=write_yolo_yaml(uinfo, Path(work_dir) / "data_uw.yaml"),
                 preproc=report)
     return data
+
+
+SUBSETS = ("all", "noext", "nocp")
+
+
+def apply_subset(data, subset, work_dir):
+    """Data ablations (from teammate's notebook 04), on the TRAIN split only (val/test untouched):
+      "noext": train without the external Seaclear images = only the files listed in <root>/train_noext.txt
+      "nocp" : train without the copy-paste images = every train image whose name does not start with "cp_"
+    Writes an image-list file (Ultralytics finds each label via /images/ -> /labels/) and a data.yaml whose train
+    entry points at it; nothing is copied. Applied after apply_preproc, so UW-Enh copies are filtered the same way.
+    Raises (never falls back to the full train set) when the list file or the cp_ files are missing."""
+    if subset in (None, "", "all"):
+        data["subset"] = {"name": "all"}
+        return data
+    if subset not in SUBSETS:
+        raise ValueError(f"SUBSET must be one of {SUBSETS}, got {subset!r}")
+    yinfo = data.get("yolo_info")
+    if not yinfo or "train" not in yinfo.splits:
+        raise ValueError(f'SUBSET="{subset}" needs the YOLO layout with a train split')
+    imgs = list_images(yinfo.splits["train"]["images"])
+    src = Path(data.get("source_root") or yinfo.root)
+    rep = {"name": subset, "train_before": len(imgs)}
+    if subset == "noext":
+        lst = src / "train_noext.txt"
+        if not lst.is_file():
+            raise FileNotFoundError(f'SUBSET="noext" needs train_noext.txt in the dataset root; not found in {src}')
+        listed = {Path(line.strip()).name for line in lst.read_text(encoding="utf-8").splitlines() if line.strip()}
+        keep = [p for p in imgs if p.name in listed]
+        src_train = DatasetInfo(src).splits.get("train")
+        n_src = {p.name for p in list_images(src_train["images"])} if src_train else set()
+        rep.update(list_file=lst.name, listed=len(listed), listed_not_in_train=len(listed - n_src) if n_src else None,
+                   rule="keep the train images listed in train_noext.txt (= without the Seaclear images)")
+        if rep["listed_not_in_train"]:
+            print(f"[subset] WARNING: {rep['listed_not_in_train']} names of {lst.name} are not in {src}/train")
+    else:
+        keep = [p for p in imgs if not p.name.startswith("cp_")]
+        rep["rule"] = 'drop the train images whose name starts with "cp_" (copy-paste balancing)'
+        if len(keep) == len(imgs):
+            raise ValueError(f'SUBSET="nocp": no cp_* image in {yinfo.splits["train"]["images"]}: nothing to remove')
+    if not keep or len(keep) == len(imgs):
+        raise ValueError(f'SUBSET="{subset}" would keep {len(keep)} of {len(imgs)} train images: check the dataset')
+    rep.update(train_after=len(keep), removed=len(imgs) - len(keep))
+    smoke = "data_smoke" in str(yinfo.root) or "data_smoke" in str(data["info"].root)
+    tag = f"{subset}{'_uw' if 'data_uw' in str(yinfo.root) else ''}{'_smoke' if smoke else ''}"
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    lst_out = work_dir / f"train_{tag}.txt"
+    tmp = lst_out.with_suffix(".tmp")
+    tmp.write_text("".join(f"{p}\n" for p in keep), encoding="utf-8")
+    os.replace(tmp, lst_out)
+    d = _yaml_load(data["yolo_yaml"])
+    d["train"] = str(lst_out)
+    yaml_out = work_dir / f"data_{tag}.yaml"
+    _yaml_dump(d, yaml_out)
+    rep.update(list=str(lst_out), yaml=str(yaml_out))
+    print(f"[subset] {subset}: train {len(keep)} of {len(imgs)} images ({rep['removed']} removed; {rep['rule']})")
+    return dict(data, yolo_yaml=yaml_out, subset=rep)

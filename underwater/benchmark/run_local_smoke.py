@@ -20,7 +20,7 @@ UNDERWATER = HERE.parent
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("notebooks", nargs="*", help="nb_ultralytics nb_rfdetr_nano nb_deim_dfine_n (default: all built)")
-    ap.add_argument("--data", default=str(UNDERWATER / "data" / "raw"), help="dataset root (searched recursively)")
+    ap.add_argument("--data", default=str(UNDERWATER / "data" / "standin"), help="dataset root (searched recursively); the real data is checked on Kaggle with SMOKE=True")
     ap.add_argument("--device", default="0", help='"0" or "cpu"')
     ap.add_argument("--batch", default="4", help="small batch for the 4 GB laptop GPU")
     ap.add_argument("--model", default="yolo11n", help="nb_ultralytics model")

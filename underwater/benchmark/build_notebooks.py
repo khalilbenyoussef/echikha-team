@@ -162,7 +162,7 @@ PATIENCE        = 20
 BATCH           = 32          # halved automatically on CUDA OOM
 SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
 ACCOUNT_TAG     = "account-1" # which Kaggle account ran this (stored in the results json)
-TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+TIME_BUDGET_H   = 5.0         # whole notebook budget (h): training stops early so results are back in time
 DEVICE          = 0           # 0 = one GPU, "0,1" = both T4s (DDP), "cpu"
 ''',
     pkgs=PINS["ultralytics"], runner="ultralytics_runner", need=("yolo",),
@@ -186,7 +186,7 @@ PATIENCE        = 10          # rfdetr early-stopping patience (epochs)
 BATCH_SIZE      = 8           # x grad_accum_steps = 16 effective; halved automatically on CUDA OOM
 SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
 ACCOUNT_TAG     = "account-2"
-TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+TIME_BUDGET_H   = 5.0         # whole notebook budget (h): training stops early so results are back in time
 DEVICE          = 0           # 0 = GPU, "cpu"
 ''',
     pkgs=PINS["rfdetr"], runner="rfdetr_runner", need=("coco",),
@@ -211,7 +211,7 @@ EPOCHS          = 100         # the DEIM schedule (aug policy, mixup, no-aug las
 BATCH           = 32          # total batch; lr scaled linearly from the official 128
 SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
 ACCOUNT_TAG     = "account-3"
-TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+TIME_BUDGET_H   = 5.0         # whole notebook budget (h): training stops early so results are back in time
 DEVICE          = 0           # 0 = GPU, "cpu"
 PATIENCE        = None        # (DEIM keeps the best checkpoint; no early stopping)
 ''',

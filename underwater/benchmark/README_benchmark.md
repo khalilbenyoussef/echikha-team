@@ -31,10 +31,13 @@ Edit code only in `src/`, then run `python build_notebooks.py`. Never edit the g
 | `nb_ultralytics.ipynb` `MODEL="yolo12n"` | same notebook | teammate | GPU T4 x2 | a bit more than yolo11n (attention) |
 | `nb_deim_dfine_n.ipynb` (optional) | `DATA_ROOT`, `ACCOUNT_TAG` | account 3 | GPU T4 x2 | 2-6 h |
 
-Expected times are filled in by the smoke runs (section "Run-time estimates"). Each notebook has a
-`TIME_BUDGET_H = 10.5` guard: training stops cleanly in time to leave room for evaluation, profiling and ONNX before
-Kaggle's 12 h limit. Use **T4 x2** rather than P100: some recent PyTorch builds dropped the P100 (sm_60). If a
-P100 run fails with `no kernel image is available`, switch to T4.
+Each notebook has a `TIME_BUDGET_H = 5.0` guard (default): the whole notebook, pip install included, is
+planned to end within 5 h. Training stops cleanly after the epoch that crosses the budget, leaving 0.4 h per
+seed for evaluation, profiling and ONNX. Started by about 22:00, results are back by about 03:00, before the
+Jetson measurement at 9:00. The first epoch prints `[train] epoch 1 took X min -> N epochs ~ Y h`: if Y is far
+above 5 h, the run will stop on the budget rather than on early stopping, and the json says so through
+`epochs_trained` < `epochs`. Use **T4 x2** rather than P100: some recent PyTorch builds dropped the P100 (sm_60).
+If a P100 run fails with `no kernel image is available`, switch to T4.
 
 ## Share the dataset with every account
 
@@ -53,8 +56,11 @@ P100 run fails with `no kernel image is available`, switch to T4.
 
 1. kaggle.com -> **Create -> New Notebook -> File -> Import Notebook** -> upload the `.ipynb`.
 2. Right panel: **Accelerator: GPU T4 x2**, **Internet: On** (the account needs phone verification). Add the dataset input.
-3. Edit only the CONFIG cell (first code cell). To test first: `SMOKE = True` -> **Run All** (about 5 min). Then set
-   `SMOKE = False`.
+3. Edit only the CONFIG cell (first code cell). **Real-data check first**: `SMOKE = True` -> **Run All**
+   (interactive session, about 5-10 min including pip). It runs the whole pipeline on 50 train / 20 val / 20 test
+   images of the real dataset for 1 epoch and prints `dataset_report` (counts, class order, MD5 overlap between
+   splits) and `errors: []` at the end. This is the only check on the real data: it is never downloaded to the
+   laptop. Then set `SMOKE = False`.
 4. **Save Version -> Save & Run All (Commit) -> Save**. The run continues with the browser closed. Its progress
    is under **View Versions**.
 5. When it is done: open the version -> **Output** -> download the single file
@@ -84,19 +90,24 @@ Teammates training other models elsewhere can score them with the same evaluator
 (`file_name`, `category_name`, `bbox` [x,y,w,h] px, `score`), then
 `python src/common/coco_eval.py <split>/_annotations.coco.json preds.json --out metrics.json`.
 
-## Local smoke test (laptop, before Kaggle)
+## Local smoke test (laptop, code only)
 
 ```bash
 .venv/Scripts/python underwater/benchmark/build_notebooks.py
-.venv/Scripts/python underwater/benchmark/run_local_smoke.py --data underwater/data/raw --device 0 --batch 4
+.venv/Scripts/python underwater/benchmark/run_local_smoke.py --device 0 --batch 4      # default data: underwater/data/standin
 .venv/Scripts/python underwater/benchmark/aggregate.py underwater/data/smoke --include-smoke --out underwater/data/smoke/summary
 ```
-Each notebook runs top to bottom on 50 train / 20 val / 20 test images for 1 epoch, with `workers=0` (Windows
-paging-file limit) and no pip. Executed notebooks and results go to `underwater/data/smoke/` (git-ignored).
+The laptop only checks the code, on a 90-image stand-in dataset (50 train / 20 val / 20 test, 1 epoch,
+`workers=0` for the Windows paging-file limit, no pip). The real dataset is checked on Kaggle with `SMOKE = True`
+(step 3 above). Executed notebooks and results go to `underwater/data/smoke/` (git-ignored).
 
 ## Run-time estimates
 
-(filled in after the smoke runs on the real data)
+The stand-in smoke runs (laptop RTX 3050 4 GB, 1 epoch on 50 images) only prove the pipeline. They say nothing
+about the real-data epoch time. The real figure is the first-epoch line of each Kaggle run
+(`[train] epoch 1 took X min -> N epochs ~ Y h`). Expect RF-DETR Nano (30 M parameters, 97 GFLOPs at 640) to be
+by far the slowest per epoch and the most likely to stop on the 5 h budget; the YOLO nano models (2.4-2.6 M
+parameters, 5-7 GFLOPs) are more likely to stop on early stopping. This is why RF-DETR is started first.
 
 ## Paragraph for the report
 

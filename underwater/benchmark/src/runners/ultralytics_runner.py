@@ -77,7 +77,7 @@ def train(cfg, seed, data_yaml, project):
             "train_time_min": round((time.time() - t0) / 60, 2), "epochs_trained": epochs_trained, "batch": batch}
 
 
-def predict_coco(weights, image_dir, device=None, imgsz=640, chunk=64, half=True):
+def predict_coco(weights, image_dir, device=None, imgsz=640, chunk=64, half=True, batch=16):
     """Run the model on every image of a folder -> COCO-style prediction dicts (file_name + category_name)."""
     from ultralytics import YOLO
     model = YOLO(str(weights))
@@ -86,7 +86,7 @@ def predict_coco(weights, image_dir, device=None, imgsz=640, chunk=64, half=True
     out = []
     for i in range(0, len(images), chunk):
         for r in model.predict(images[i:i + chunk], imgsz=imgsz, device=device, half=half, verbose=False,
-                               stream=True, **PRED):
+                               stream=True, batch=batch, **PRED):
             if r.boxes is None or len(r.boxes) == 0:
                 continue
             fn = Path(r.path).name
@@ -131,6 +131,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
                         dataset_report={k: v for k, v in data["report"].items() if k != "splits"})
     names = list(data["info"].names)
     half = cfg["device"] != "cpu"
+    dev1 = str(cfg["device"]).split(",")[0]  # predict / val / profile on one GPU even when training used "0,1"
 
     def stage(name, fn):
         try:
@@ -160,7 +161,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
             continue
 
         def ev(split=split):
-            preds = predict_coco(best, data["info"].splits[split]["images"], device=cfg["device"], half=half)
+            preds = predict_coco(best, data["info"].splits[split]["images"], device=dev1, half=half)
             coco_eval.save_predictions(preds, preds_dir / f"{model_name}_seed{seed}_{split}.json")
             gt = Path(data["coco_root"]) / split / "_annotations.coco.json"
             return coco_eval.evaluate(gt, preds, class_names=names)
@@ -175,7 +176,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
         from ultralytics import YOLO
         split = "test" if "test" in data["info"].splits else "val"
         mv = YOLO(str(best)).val(data=str(data["yolo_yaml"]), split=split, imgsz=PARAMS["imgsz"], batch=16,
-                                 device=cfg["device"], half=half, workers=cfg["workers"], plots=False, verbose=False,
+                                 device=dev1, half=half, workers=cfg["workers"], plots=False, verbose=False,
                                  project=str(cfg["runs_dir"]), name=f"{model_name}_seed{seed}_val", exist_ok=True)
         return {"split": split, "map": round(float(mv.box.map), 5), "map50": round(float(mv.box.map50), 5)}
 

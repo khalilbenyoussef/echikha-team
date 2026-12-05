@@ -128,6 +128,7 @@ def summarize(runs, boards, quants):
             "map": lambda r: r["test"]["map"], "map50": lambda r: r["test"]["map50"],
             "recall": lambda r: r["test"]["recall"], "val_map": lambda r: r["val"]["map"],
             "params_m": lambda r: r["params_m"], "gflops": lambda r: r["gflops"],
+            "gflops_fc": lambda r: r["gflops_flopcounter"],
             "size_mb": lambda r: r.get("onnx_size_mb") or r["size_mb"],
             "lat_p50": lambda r: r["latency_p50_ms"], "lat_p95": lambda r: r["latency_p95_ms"],
             "fps_gpu": lambda r: r["fps_gpu"], "train_min": lambda r: r["train_time_min"],
@@ -206,7 +207,7 @@ def write_table(rows, pick, out):
                  _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
                  str(r.get("fps_level") or "-"), r.get("lat_points") or "-", mark]
         lines.append("| " + " | ".join(cells) + " |")
-        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "smoke", "params_m", "gflops", "size_mb",
+        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "smoke", "params_m", "gflops", "gflops_fc", "size_mb",
                                                "map", "map_std", "map50", "map50_std", "recall", "recall_std",
                                                "val_map", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
@@ -218,6 +219,7 @@ def write_table(rows, pick, out):
     notes = [
         "", f"Test split, common evaluator (pycocotools, classes matched by name). mean ± std over seeds when > 1.",
         f"GPU latency: bare forward, batch 1, 640x640, FP16, 30 warm-up + 200 runs on {', '.join(acc) or '-'}.",
+        "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
         "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS).",
         f"Jury scale: FPS level {JURY['fps_levels']}; latency points (p95 below) {JURY['latency_points']}.",
     ]

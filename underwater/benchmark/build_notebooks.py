@@ -37,8 +37,10 @@ DEVICE = E("BENCH_DEVICE", str(DEVICE))
 SEEDS = json.loads(E("BENCH_SEEDS", json.dumps(SEEDS)))
 ACCOUNT_TAG = E("BENCH_ACCOUNT_TAG", ACCOUNT_TAG)
 WORKERS = int(E("BENCH_WORKERS", "0" if platform.system() == "Windows" else "4"))  # Windows: workers>0 -> paging-file crash
-WORK = Path(E("BENCH_WORK", "/kaggle/working")).resolve()
+WORK = Path(E("BENCH_WORK", "/kaggle/working")).resolve()  # saved as notebook output: results, zip, predictions
+SCRATCH = Path(E("BENCH_SCRATCH", "/tmp/bench" if ON_KAGGLE and not LOCAL else str(WORK))).resolve()  # data copies, runs
 WORK.mkdir(parents=True, exist_ok=True)
+SCRATCH.mkdir(parents=True, exist_ok=True)
 os.chdir(WORK)
 for d in ("bench_src/common", "bench_src/runners"):
     Path(d).mkdir(parents=True, exist_ok=True)
@@ -71,7 +73,7 @@ for m in (ds, coco_eval, res, prof, R):
 '''
 
 DATA_CELL = '''# ---- dataset: locate (auto-detect under /kaggle/input), sanity checks, smoke subset, conversions
-data = ds.prepare(DATA_ROOT, WORK / "data_work", need={need!r}, smoke=SMOKE)
+data = ds.prepare(DATA_ROOT, SCRATCH / "data_work", need={need!r}, smoke=SMOKE)
 print("COCO ground truth:", data["coco_root"])
 print("YOLO data.yaml   :", data["yolo_yaml"])
 '''
@@ -80,7 +82,7 @@ RUN_CELL = '''# ---- train -> predict val+test -> common evaluator -> profile ->
 OUT = WORK / OUT_NAME
 OUT.mkdir(parents=True, exist_ok=True)
 cfg = dict({cfg_items}, device=DEVICE, workers=WORKERS, dataset_version=DATASET_VERSION, account_tag=ACCOUNT_TAG,
-           smoke=SMOKE, runs_dir=str(WORK / "runs"), lat_warmup=LAT_WARMUP, lat_runs=LAT_RUNS)
+           smoke=SMOKE, runs_dir=str(SCRATCH / "runs"), lat_warmup=LAT_WARMUP, lat_runs=LAT_RUNS)
 R.write_params(OUT / "params.yaml", cfg)
 (OUT / "dataset_report.json").write_text(json.dumps(data["report"], indent=2, default=str))
 deadline = T_START + TIME_BUDGET_H * 3600
@@ -174,7 +176,7 @@ NB_RFDETR = dict(
 RF-DETR Nano (rfdetr 1.13) trained on the COCO export at **resolution 640**: rfdetr requires a multiple of
 patch_size x num_windows = 16 x 2 = 32 for Nano (and its training resize uses multiples of 64), so 640 is used
 as-is. Effective batch 16 (batch_size x grad_accum_steps), rfdetr early stopping (patience 10) and best
-checkpoint. ONNX with rfdetr's exporter (opset 12 tried, opset 17 fallback: GridSample needs >= 16).''',
+checkpoint. ONNX with rfdetr's exporter: opset 12 is tried, opset 17 is used (attention needs >= 14, GridSample >= 16).''',
     config_src='''# ================================ CONFIG (edit here) ================================
 DATA_ROOT       = "/kaggle/input/smalltrash-a"  # folder with data.yaml or <split>/_annotations.coco.json (auto-detected under /kaggle/input if wrong)
 DATASET_VERSION = "A"         # "A" = balanced (benchmark) | "B" = balanced + underwater augmentation
@@ -193,16 +195,36 @@ DEVICE          = 0           # 0 = GPU, "cpu"
     out_name_expr='"rfdetr_nano"', zip_name="rfdetr_nano_results.zip",
 )
 
-NOTEBOOKS = {"nb_ultralytics.ipynb": NB_ULTRA, "nb_rfdetr_nano.ipynb": NB_RFDETR}
+NB_DEIM = dict(
+    title_md="# SmallTrash-Net benchmark (OPTIONAL): D-FINE-N trained with DEIM\n" + COMMON_MD + '''
+
+Clones the official DEIM repo (github.com/ShihuaHuang95/DEIM), writes a COCO dataset config
+(`remap_mscoco_category: False`) and a D-FINE-N + DEIM config whose epoch schedule is the official N recipe scaled
+to EPOCHS, fine-tunes from the COCO DEIM-D-FINE-N checkpoint (Google Drive; falls back to the ImageNet backbone),
+then exports ONNX with the repo's `tools/deployment/export_onnx.py` (opset 16). Every stage is guarded: if
+something fails, the notebook prints `STAGE '...' FAILED -> skipped` and still produces the results zip.''',
+    config_src='''# ================================ CONFIG (edit here) ================================
+DATA_ROOT       = "/kaggle/input/smalltrash-a"  # folder with data.yaml or <split>/_annotations.coco.json (auto-detected under /kaggle/input if wrong)
+DATASET_VERSION = "A"         # "A" = balanced (benchmark) | "B" = balanced + underwater augmentation
+SEEDS           = [0]
+EPOCHS          = 100         # the DEIM schedule (aug policy, mixup, no-aug last epochs) is scaled to this
+BATCH           = 32          # total batch; lr scaled linearly from the official 128
+SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
+ACCOUNT_TAG     = "account-3"
+TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+DEVICE          = 0           # 0 = GPU, "cpu"
+PATIENCE        = None        # (DEIM keeps the best checkpoint; no early stopping)
+''',
+    pkgs=PINS["deim"] + ["gdown"], runner="deim_runner", need=("coco",),
+    cfg_items='epochs=max(EPOCHS, 2), batch=int(E("BENCH_BATCH", BATCH))',
+    out_name_expr='"dfine_n_deim"', zip_name="dfine_n_deim_results.zip",
+)
+
+NOTEBOOKS = {"nb_ultralytics.ipynb": NB_ULTRA, "nb_rfdetr_nano.ipynb": NB_RFDETR, "nb_deim_dfine_n.ipynb": NB_DEIM}
 
 
 def main(names=None):
     OUT.mkdir(parents=True, exist_ok=True)
-    try:  # optional third notebook, added once its runner exists
-        from build_notebooks_deim import NB_DEIM  # noqa: F401
-        NOTEBOOKS["nb_deim_dfine_n.ipynb"] = NB_DEIM
-    except ImportError:
-        pass
     for fname, spec in NOTEBOOKS.items():
         if names and fname not in names:
             continue

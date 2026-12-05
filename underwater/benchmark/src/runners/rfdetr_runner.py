@@ -103,16 +103,16 @@ def load_best(best):
     return RFDETR.from_checkpoint(str(best), trust_checkpoint=True)
 
 
-def epochs_trained(best):
+def epochs_trained(run_dir):
+    """Number of epochs in rfdetr's metrics.csv (one row per epoch and phase; column 'epoch' is 0-based)."""
+    import csv
+    f = Path(run_dir) / "metrics.csv"
     try:
-        import torch
-        ck = torch.load(str(best), map_location="cpu", weights_only=False)
-        for k in ("epoch", "current_epoch"):
-            if k in ck:
-                return int(ck[k]) + 1
+        with open(f, newline="", encoding="utf-8") as fh:
+            epochs = {int(float(row["epoch"])) for row in csv.DictReader(fh) if row.get("epoch")}
+        return max(epochs) + 1 if epochs else None
     except Exception:  # noqa: BLE001
-        pass
-    return None
+        return None
 
 
 def predict_coco(model, image_dir, chunk=8):
@@ -137,8 +137,9 @@ def predict_coco(model, image_dir, chunk=8):
 
 
 def export_onnx(model, out_path, tmp_dir):
-    """rfdetr's own exporter. Opset 12 is tried first for parity with the YOLO exports; RF-DETR's deformable
-    attention uses GridSample, which ONNX only has from opset 16, so it falls back to opset 17 (rfdetr default)."""
+    """rfdetr's own exporter. Opset 12 is tried first for parity with the YOLO exports; it fails on RF-DETR
+    (scaled_dot_product_attention needs opset 14, deformable attention's GridSample needs 16), so the export falls
+    back to opset 17, rfdetr's default. The reason is recorded in the json ("fallback_from")."""
     errors = {}
     for opset in (12, 17):
         try:
@@ -149,8 +150,8 @@ def export_onnx(model, out_path, tmp_dir):
             shutil.copy2(f, out_path)
             info = {"opset": opset, "input": f"1x3x{RESOLUTION}x{RESOLUTION}",
                     "nms": "none (DETR set prediction: top-300 queries, no NMS)", "end2end": True,
-                    "note": "uses GridSample (ONNX opset >= 16); TensorRT 8.2 (Jetson Nano, JetPack 4.6) has no "
-                            "native GridSample, so this model is benchmarked on the Kaggle GPU only"}
+                    "note": "needs opset >= 16 (attention + GridSample); TensorRT 8.2 (Jetson Nano, JetPack 4.6) has "
+                            "no native GridSample, so this model is benchmarked on the Kaggle GPU only"}
             if errors:
                 info["fallback_from"] = errors
             try:
@@ -210,7 +211,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
     if not t or not t["best"]:
         return res.write_result(r, out_dir)
     r.update(train_time_min=t["train_time_min"], batch_used=t["batch_size"], grad_accum_used=t["grad_accum_steps"],
-             epochs_trained=epochs_trained(t["best"]), best_checkpoint=t["best"].name)
+             epochs_trained=epochs_trained(run_dir), best_checkpoint=t["best"].name)
     best = out_dir / f"{name}_seed{seed}_best.pth"
     shutil.copy2(t["best"], best)
     for f in list(run_dir.glob("*.png")) + list(run_dir.glob("*.csv")) + list(run_dir.glob("log*.txt")):
@@ -255,6 +256,6 @@ def write_params(path, cfg):
     d = {"rfdetr_nano": {**PARAMS, "epochs": cfg["epochs"], "early_stopping_patience": cfg["patience"],
                          "effective_batch": EFFECTIVE_BATCH},
          "prediction": {"threshold": PRED_THRESHOLD, "max_det": 300},
-         "export": {"format": "onnx", "opset": "12, else 17 (GridSample needs >= 16)", "shape": [640, 640], "batch": 1}}
+         "export": {"format": "onnx", "opset": "12 tried, 17 used (SDPA needs >= 14, GridSample >= 16)", "shape": [640, 640], "batch": 1}}
     Path(path).write_text(yaml.safe_dump(d, sort_keys=False), encoding="utf-8")
     return d

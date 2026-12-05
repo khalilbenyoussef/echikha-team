@@ -20,7 +20,7 @@ from pathlib import Path
 
 from common import coco_eval, results as res
 from common import profile as prof
-from common.dataset import list_images
+from common.dataset import EVAL_SPLITS, list_images
 
 REPO_URL = "https://github.com/ShihuaHuang95/DEIM.git"
 BASE_CFG = "deim_dfine/deim_hgnetv2_n_coco.yml"        # D-FINE-N architecture + DEIM training (README model zoo)
@@ -320,7 +320,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
     mp = stage("load_best", lambda: load_model(repo, cfg_path, best, device))
     if mp:
         model, post = mp
-        for split, key in (("valid", "val"), ("test", "test")):
+        for split, key in EVAL_SPLITS:
             if split not in data["info"].splits:
                 continue
 
@@ -331,7 +331,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
 
             m = stage(f"eval_{split}", ev)
             if m:
-                r[key] = res.metrics_block(m, per_class=(key == "test"))
+                r[key] = res.metrics_block(m, per_class=(key != "val"))
                 r[key]["n_images"] = m["n_images"]
             res.write_result(r, out_dir)
         p = stage("profile", lambda: prof.profile_torch(model, weights=best, imgsz=IMGSZ, warmup=cfg["lat_warmup"],

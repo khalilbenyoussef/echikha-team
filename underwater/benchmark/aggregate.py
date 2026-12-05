@@ -3,10 +3,12 @@
     .venv/Scripts/python underwater/benchmark/aggregate.py                     # reads underwater/benchmark/results/
     .venv/Scripts/python underwater/benchmark/aggregate.py path/to/zips_or_jsons ... --include-smoke
 
-Inputs (searched recursively, also inside *.zip): <model>_seed<k>.json from the notebooks,
-bench_jetson_<model>.json from jetson/bench_jetson.py, quant_eval_<model>.json from jetson/quant_eval_jetson.py.
-Outputs (--out, default results/summary/): benchmark_table.md / .csv, map_vs_latency.png, map_vs_params.png,
-map_vs_nano_latency.png (when board files exist), embedded_pick.json.
+Inputs (searched recursively, also inside *.zip): <run>_seed<k>.json from the notebooks (<run> = <model> for
+the benchmark config A0, <model>_A1 ... for pre-processing ablation runs), bench_jetson_<engine>[_uw].json from
+jetson/bench_jetson.py, quant_eval_<model>.json from jetson/quant_eval_jetson.py.
+Outputs (--out, default results/summary/): benchmark_table.md / .csv, map_vs_latency.png, map_vs_params.png
+(benchmark config A0 only), map_vs_nano_latency.png (when board files exist), embedded_pick.json,
+ablation_table.md / .csv (when a model has runs other than A0).
 """
 from __future__ import annotations
 
@@ -20,6 +22,10 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "src"))
+from common.results import ABLATION_IDS, ablation_id  # noqa: E402  (same mapping as the notebooks)
+
+ABLATION_DROP_PTS = 1.0  # flag an ablation config whose mAP drops more than this (points) vs A0
 
 # ---- Jury scale for the embedded part (Jetson Nano, 640x640). Full points: FPS >= 30 and p95 < 40 ms.
 # The intermediate steps below are placeholders: replace them with the official grid if it differs.
@@ -61,7 +67,9 @@ def load(paths, include_smoke=False):
         if not isinstance(d, dict):
             continue
         if name.startswith("bench_jetson_"):
-            key = _model_key(d.get("model") or name[len("bench_jetson_"):-5])
+            # speed depends on the architecture and the pre-processing, not on the training data:
+            # key (model, preproc), so yolo26n_A1 and yolo26n_A3 engines share the (yolo26n, uw) measurement
+            key = (_model_key(d.get("model") or name[len("bench_jetson_"):-5]), d.get("preproc") or "none")
             if d.get("precision") == "fp32":  # FP32 engine of the final model: quantization comparison only
                 boards.setdefault("_fp32", {})[key] = {**d, "_src": src}
             else:
@@ -71,16 +79,19 @@ def load(paths, include_smoke=False):
         elif re.match(r".+_seed\d+\.json$", name) and "model" in d and "test" in d:
             if d.get("smoke") and not include_smoke:
                 continue
-            k = (d["model"], d.get("dataset_version"), d.get("seed"))
+            d = {**d, "preproc": d.get("preproc") or "none"}
+            d["ablation_id"] = d.get("ablation_id") or ablation_id(d.get("dataset_version"), d["preproc"])
+            k = (d["model"], d.get("dataset_version"), d["preproc"], d.get("seed"))
             if k not in runs or str(d.get("created")) > str(runs[k].get("created")):
                 runs[k] = {**d, "_src": src}
     return list(runs.values()), boards, quants
 
 
 def _model_key(s):
-    """'yolo11n_seed0_best_fp16' -> 'yolo11n' (board files are named after the weights)."""
+    """'yolo11n_seed0_best_fp16' -> 'yolo11n', 'yolo26n_A1_seed0_best' -> 'yolo26n' (board files are named after
+    the weights)."""
     s = Path(str(s)).stem.lower()
-    return re.split(r"_seed\d+|_best|_fp16|_fp32|\.engine", s)[0]
+    return re.split(r"_a[0-3](?=_|$)|_seed\d+|_best|_fp16|_fp32|_uw$|\.engine", s)[0]
 
 
 # ---------------------------------------------------------------------------------------------- stats
@@ -117,16 +128,19 @@ def latency_points(p95):
 def summarize(runs, boards, quants):
     groups = {}
     for r in runs:
-        groups.setdefault((r["model"], r.get("dataset_version")), []).append(r)
+        groups.setdefault((r["model"], r.get("dataset_version"), r["preproc"]), []).append(r)
     rows = []
-    for (model, dv), rs in groups.items():
+    for (model, dv, pp), rs in groups.items():
         rs = sorted(rs, key=lambda r: r.get("seed", 0))
-        row = {"model": model, "family": rs[0].get("family"), "dataset": dv, "seeds": [r.get("seed") for r in rs],
+        row = {"model": model, "family": rs[0].get("family"), "dataset": dv, "preproc": pp,
+               "ablation_id": rs[0].get("ablation_id"), "run_name": rs[0].get("run_name") or model,
+               "seeds": [r.get("seed") for r in rs],
                "smoke": any(r.get("smoke") for r in rs), "accelerator": rs[0].get("accelerator"),
                "errors": sorted({e["stage"] for r in rs for e in r.get("errors", [])})}
         for key, getter in {
             "map": lambda r: r["test"]["map"], "map50": lambda r: r["test"]["map50"],
             "recall": lambda r: r["test"]["recall"], "val_map": lambda r: r["val"]["map"],
+            "unseen_map": lambda r: r["test_unseen"]["map"], "unseen_map50": lambda r: r["test_unseen"]["map50"],
             "params_m": lambda r: r["params_m"], "gflops": lambda r: r["gflops"],
             "gflops_fc": lambda r: r["gflops_flopcounter"],
             "size_mb": lambda r: r.get("onnx_size_mb") or r["size_mb"],
@@ -134,7 +148,13 @@ def summarize(runs, boards, quants):
             "fps_gpu": lambda r: r["fps_gpu"], "train_min": lambda r: r["train_time_min"],
         }.items():
             row[key], row[key + "_std"] = _mean_std(_vals(rs, getter))
-        b = boards.get(_model_key(model))
+        per_class = {}
+        for r in rs:
+            for cname, v in (r.get("test", {}).get("per_class") or {}).items():
+                if isinstance(v, dict) and isinstance(v.get("ap"), (int, float)):
+                    per_class.setdefault(cname, []).append(float(v["ap"]))
+        row["per_class_ap"] = {c: statistics.fmean(v) for c, v in per_class.items()}
+        b = boards.get((_model_key(model), pp))
         if b:
             e2e = b.get("end_to_end", {})
             row.update(nano_fps=e2e.get("fps"), nano_p50=e2e.get("p50_ms"), nano_p95=e2e.get("p95_ms"),
@@ -143,7 +163,7 @@ def summarize(runs, boards, quants):
             row["fps_level"], row["lat_points"] = fps_level(row["nano_fps"]), latency_points(row["nano_p95"])
             row["meets_target"] = bool(row["nano_fps"] and row["nano_p95"] and row["nano_fps"] >= JURY["target_fps"]
                                        and row["nano_p95"] < JURY["target_p95_ms"])
-        b32 = boards.get("_fp32", {}).get(_model_key(model))
+        b32 = boards.get("_fp32", {}).get((_model_key(model), pp))
         if b32:
             row["nano_fp32_fps"] = b32.get("end_to_end", {}).get("fps")
         q = quants.get(_model_key(model))
@@ -151,7 +171,8 @@ def summarize(runs, boards, quants):
             row["fp32_map"], row["fp16_map"] = q.get("fp32", {}).get("map"), q.get("fp16", {}).get("map")
         rows.append(row)
     fam_rank = {f: i for i, f in enumerate(FAMILY_ORDER)}
-    rows.sort(key=lambda r: (fam_rank.get(r["family"], 99), r["model"], str(r["dataset"])))
+    rows.sort(key=lambda r: (fam_rank.get(r["family"], 99), r["model"], r["ablation_id"] or "~", str(r["dataset"]),
+                             r["preproc"]))
     return rows
 
 
@@ -184,6 +205,10 @@ def pareto(points):
 
 
 # ---------------------------------------------------------------------------------------------- output
+def _data_label(r):
+    return f"{r['dataset'] or '-'}{'+' + r['preproc'] if r['preproc'] != 'none' else ''}"
+
+
 def _f(v, d=3, std=None):
     if v is None:
         return "-"
@@ -192,24 +217,25 @@ def _f(v, d=3, std=None):
 
 
 def write_table(rows, pick, out):
-    cols = ["Model", "Family", "Data", "Seeds", "Params (M)", "GFLOPs", "Size (MB)", "mAP50-95", "mAP50",
-            "Recall", "GPU p50 (ms)", "GPU p95 (ms)", "FPS (GPU)", "Train (min)",
+    cols = ["Model", "Family", "Data", "Abl.", "Seeds", "Params (M)", "GFLOPs", "Size (MB)", "mAP50-95", "mAP50",
+            "Recall", "Unseen mAP50-95", "GPU p50 (ms)", "GPU p95 (ms)", "FPS (GPU)", "Train (min)",
             "Nano FPS e2e", "Nano p95 (ms)", "FPS level", "Latency pts", "Embedded"]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     csv_rows = []
     for r in rows:
         mark = "**pick**" if pick and r is pick else ""
         name = r["model"] + (" (smoke)" if r["smoke"] else "")
-        cells = [name, r["family"] or "-", r["dataset"] or "-", ",".join(map(str, r["seeds"])),
+        cells = [name, r["family"] or "-", _data_label(r), r["ablation_id"] or "-", ",".join(map(str, r["seeds"])),
                  _f(r["params_m"], 2), _f(r["gflops"], 1), _f(r["size_mb"], 1),
                  _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]), _f(r["recall"], 3, r["recall_std"]),
-                 _f(r["lat_p50"], 2), _f(r["lat_p95"], 2), _f(r["fps_gpu"], 0), _f(r["train_min"], 0),
+                 _f(r["unseen_map"], 3, r["unseen_map_std"]), _f(r["lat_p50"], 2), _f(r["lat_p95"], 2), _f(r["fps_gpu"], 0), _f(r["train_min"], 0),
                  _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
                  str(r.get("fps_level") or "-"), r.get("lat_points") or "-", mark]
         lines.append("| " + " | ".join(cells) + " |")
-        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "smoke", "params_m", "gflops", "gflops_fc", "size_mb",
+        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "preproc", "ablation_id", "smoke",
+                                               "params_m", "gflops", "gflops_fc", "size_mb",
                                                "map", "map_std", "map50", "map50_std", "recall", "recall_std",
-                                               "val_map", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
+                                               "val_map", "unseen_map", "unseen_map50", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
                                                "fps_level", "lat_points", "meets_target", "fp32_map", "fp16_map", "nano_fp32_fps",
                                                "accelerator")} | {"seeds": " ".join(map(str, r["seeds"])),
@@ -218,12 +244,16 @@ def write_table(rows, pick, out):
     acc = sorted({r["accelerator"] for r in rows if r.get("accelerator")})
     notes = [
         "", f"Test split, common evaluator (pycocotools, classes matched by name). mean ± std over seeds when > 1.",
+        "Unseen mAP50-95: the dataset's test_unseen split (a subset of test, by its name the images unlike the training scenes), when present.",
         f"GPU latency: bare forward, batch 1, 640x640, FP16, 30 warm-up + 200 runs on {', '.join(acc) or '-'}.",
         "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
-        "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS).",
+        "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS;"
+        " + uw colour correction for +uw rows).",
+        "Data: dataset version (A balanced, B + underwater augmentation), +uw = common/underwater.py correction on "
+        "every image. Abl.: A0 = A, A1 = A+uw, A2 = B, A3 = B+uw.",
         f"Jury scale: FPS level {JURY['fps_levels']}; latency points (p95 below) {JURY['latency_points']}.",
     ]
-    errs = [f"- {r['model']}: failed stages {r['errors']}" for r in rows if r["errors"]]
+    errs = [f"- {r['run_name']}: failed stages {r['errors']}" for r in rows if r["errors"]]
     if errs:
         notes += ["", "Stages that failed (see the result json):", *errs]
     (out / "benchmark_table.md").write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
@@ -232,6 +262,75 @@ def write_table(rows, pick, out):
         w.writeheader()
         w.writerows(csv_rows)
     return "\n".join(lines)
+
+
+def _pts(v):
+    return f"{v:+.1f}" if v is not None else "-"
+
+
+def ablation_table(rows, out):
+    """Per model: one line per (dataset version, preproc) = A0..A3, mean ± std over seeds, delta vs A0 in mAP points
+    (x100), and a flag when mAP50-95 or mAP50 drops more than ABLATION_DROP_PTS vs A0. Classes whose AP50-95 drops
+    more than that are listed. Written only for models with at least one run other than A0."""
+    by_model = {}
+    for r in rows:
+        by_model.setdefault(r["model"], []).append(r)
+    models = [m for m, rs in by_model.items() if any(r["ablation_id"] != "A0" for r in rs)]
+    if not models:
+        return None
+    order = {a: i for i, a in enumerate(sorted(ABLATION_IDS.values()))}
+    cols = ["Model", "Abl.", "Data", "Pre-proc", "Seeds", "mAP50-95", "mAP50", "Recall", "Unseen mAP50-95",
+            "Δ mAP50-95 (pts)",
+            "Δ mAP50 (pts)", "Nano p95 (ms)", f"Flag (drop > {ABLATION_DROP_PTS:g} pt vs A0)", "Classes down > 1 pt"]
+    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    csv_rows, missing = [], []
+    for m in models:
+        rs = sorted(by_model[m], key=lambda r: (order.get(r["ablation_id"], 99), str(r["dataset"]), r["preproc"]))
+        a0 = next((r for r in rs if r["ablation_id"] == "A0"), None)
+        have = {r["ablation_id"] for r in rs}
+        missing += [f"{m} {a}" for a in sorted(ABLATION_IDS.values()) if a not in have]
+        for r in rs:
+            d_map = d_map50 = None
+            flag, down = "", []
+            if a0 is not None and r is not a0:
+                if r["map"] is not None and a0["map"] is not None:
+                    d_map = (r["map"] - a0["map"]) * 100
+                if r["map50"] is not None and a0["map50"] is not None:
+                    d_map50 = (r["map50"] - a0["map50"]) * 100
+                worst = min(v for v in (d_map, d_map50, 0.0) if v is not None)
+                if worst < -ABLATION_DROP_PTS:
+                    flag = f"DROP {worst:+.1f} pt"
+                for c, ap in r["per_class_ap"].items():
+                    ap0 = a0["per_class_ap"].get(c)
+                    if ap0 is not None and (ap - ap0) * 100 < -ABLATION_DROP_PTS:
+                        down.append(f"{c} {(ap - ap0) * 100:+.1f}")
+            elif a0 is None:
+                flag = "no A0 run"
+            cells = [m + (" (smoke)" if r["smoke"] else ""), r["ablation_id"] or "-", r["dataset"] or "-", r["preproc"],
+                     ",".join(map(str, r["seeds"])), _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]),
+                     _f(r["recall"], 3, r["recall_std"]), _f(r["unseen_map"], 3, r["unseen_map_std"]),
+                     "ref" if r is a0 else _pts(d_map),
+                     "ref" if r is a0 else _pts(d_map50), _f(r.get("nano_p95"), 1), flag or "ok", ", ".join(down) or "-"]
+            lines.append("| " + " | ".join(cells) + " |")
+            csv_rows.append({"model": m, "ablation_id": r["ablation_id"], "dataset": r["dataset"], "preproc": r["preproc"],
+                             "seeds": " ".join(map(str, r["seeds"])), "map": r["map"], "map_std": r["map_std"],
+                             "map50": r["map50"], "map50_std": r["map50_std"], "recall": r["recall"],
+                             "unseen_map": r["unseen_map"],
+                             "delta_map_pts": d_map, "delta_map50_pts": d_map50, "nano_p95": r.get("nano_p95"),
+                             "flag": flag, "classes_down": "; ".join(down), "smoke": r["smoke"]})
+    notes = ["", "Pre-processing ablation, test split, common evaluator; mean ± std over seeds when > 1. "
+             "Δ = config minus A0 of the same model, in mAP points (x100).",
+             "A0 = data A (balanced), A1 = A + uw, A2 = data B (balanced + underwater augmentation), A3 = B + uw. "
+             "uw = red-channel compensation + gray-world white balance + CLAHE on LAB L (common/underwater.py), "
+             "applied to every train/val/test image; on the Jetson it is timed inside the end-to-end latency."]
+    if missing:
+        notes.append("Not run yet: " + ", ".join(missing) + ".")
+    (out / "ablation_table.md").write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
+    with open(out / "ablation_table.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
+        w.writeheader()
+        w.writerows(csv_rows)
+    return "\n".join(lines + notes)
 
 
 def _style(ax, xlabel, ylabel, title):
@@ -263,7 +362,8 @@ def scatter(rows, xkey, xlabel, title, path, front=False, vline=None):
                     fmt=MARKERS[i % len(MARKERS)], ms=8, color=COLORS[i % len(COLORS)], ecolor=COLORS[i % len(COLORS)],
                     elinewidth=1.5, capsize=3, mec="white", mew=1.5, label=fam, zorder=3)
     for r in pts:
-        ax.annotate(r["model"] + (" *" if r["smoke"] else ""), (r[xkey], r["map"]), xytext=(6, 5),
+        label = r["model"] if r["ablation_id"] in ("A0", None) else f"{r['model']} {r['ablation_id']}"
+        ax.annotate(label + (" *" if r["smoke"] else ""), (r[xkey], r["map"]), xytext=(6, 5),
                     textcoords="offset points", fontsize=8, color=TEXT)
     if front and len(pts) > 1:
         fi = pareto([(r[xkey], r["map"]) for r in pts])
@@ -298,17 +398,26 @@ def main():
     rows = summarize(runs, boards, quants)
     pick, why = pick_embedded(rows)
     print(write_table(rows, pick, out))
-    print(f"\nembedded pick: {pick['model'] if pick else '-'} ({why})")
+    print(f"\nembedded pick: {pick['run_name'] if pick else '-'} ({why})")
     (out / "embedded_pick.json").write_text(json.dumps(
-        {"model": pick["model"] if pick else None, "reason": why, "jury": JURY,
+        {"model": pick["model"] if pick else None, "run": pick["run_name"] if pick else None,
+         "ablation_id": pick["ablation_id"] if pick else None, "reason": why, "jury": JURY,
          "row": {k: v for k, v in (pick or {}).items() if not k.startswith("_")}}, indent=2, default=str), encoding="utf-8")
-    n_fam = len({r["family"] for r in rows})
-    made = [scatter(rows, "lat_p50", "GPU latency p50 (ms, FP16, batch 1, 640x640)",
-                    f"Accuracy vs speed: {len(rows)} models, {n_fam} families", out / "map_vs_latency.png", front=True),
-            scatter(rows, "params_m", "Parameters (M)", "Accuracy vs model size", out / "map_vs_params.png"),
+    bench_rows = [r for r in rows if r["ablation_id"] == "A0"] or rows  # architecture comparison: config A0 only
+    n_fam = len({r["family"] for r in bench_rows})
+    made = [scatter(bench_rows, "lat_p50", "GPU latency p50 (ms, FP16, batch 1, 640x640)",
+                    f"Accuracy vs speed: {len(bench_rows)} models, {n_fam} families", out / "map_vs_latency.png",
+                    front=True),
+            scatter(bench_rows, "params_m", "Parameters (M)", "Accuracy vs model size", out / "map_vs_params.png"),
             scatter(rows, "nano_p95", "Jetson Nano end-to-end latency p95 (ms, TensorRT FP16)",
                     "Accuracy vs board latency", out / "map_vs_nano_latency.png", front=True,
                     vline=(JURY["target_p95_ms"], f"jury target p95 < {JURY['target_p95_ms']:.0f} ms"))]
+    abl = ablation_table(rows, out)
+    if abl:
+        print("\n" + abl)
+        made += [out / "ablation_table.md", out / "ablation_table.csv"]
+    else:
+        print("\n(no ablation runs: every model only has A0)")
     print("wrote", out / "benchmark_table.md", out / "benchmark_table.csv", *[m for m in made if m])
 
 

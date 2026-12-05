@@ -2,6 +2,8 @@
 
 train -> predict val + test (conf 0.001, max_det 300) -> common.coco_eval -> common.profile
       -> ONNX (opset 12, 1x3x640x640, classic head + external NMS: nms=None) -> results json
+With PREPROC="uw" (ablation A1/A3), data["info"] / data["yolo_yaml"] already point at the corrected copies
+(common.dataset.apply_preproc), so training, prediction and the native val all see corrected images.
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ from pathlib import Path
 
 from common import coco_eval, results as res
 from common import profile as prof
-from common.dataset import list_images
+from common.dataset import EVAL_SPLITS, list_images
 
 # Shared by every YOLO run of the benchmark (also written to params.yaml next to the results)
 PARAMS = {
@@ -59,7 +61,7 @@ def train(cfg, seed, data_yaml, project):
         model.add_callback("on_fit_epoch_end", stop_on_budget)
         args = dict(PARAMS, data=str(data_yaml), epochs=cfg["epochs"], patience=cfg["patience"], batch=batch,
                     seed=seed, workers=cfg["workers"], device=cfg["device"], project=str(project),
-                    name=f"{cfg['model']}_seed{seed}", exist_ok=True, verbose=False)
+                    name=f"{cfg.get('run_name') or cfg['model']}_seed{seed}", exist_ok=True, verbose=False)
         if cfg.get("fraction"):
             args["fraction"] = cfg["fraction"]
         try:
@@ -129,10 +131,13 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     preds_dir.mkdir(parents=True, exist_ok=True)
     r = res.make_result(model_name, FAMILY.get(model_name, "YOLO"), seed, epochs=cfg["epochs"], imgsz=PARAMS["imgsz"],
-                        dataset_version=cfg["dataset_version"], kaggle_account_tag=cfg["account_tag"], smoke=cfg["smoke"],
+                        dataset_version=cfg["dataset_version"], preproc=cfg.get("preproc", "none"),
+                        preproc_report=data.get("preproc"), kaggle_account_tag=cfg["account_tag"], smoke=cfg["smoke"],
                         hyperparameters={**PARAMS, "epochs": cfg["epochs"], "patience": cfg["patience"],
                                          "batch": cfg["batch"]}, prediction=PRED, evaluator="common/coco_eval.py (pycocotools)",
                         dataset_report={k: v for k, v in data["report"].items() if k != "splits"})
+    run = r["run_name"]  # yolo26n (A0) or yolo26n_A1 ...: weights, ONNX and predictions are named after it
+    cfg = dict(cfg, run_name=run)
     names = list(data["info"].names)
     half = cfg["device"] != "cpu"
     dev1 = str(cfg["device"]).split(",")[0]  # predict / val / profile on one GPU even when training used "0,1"
@@ -151,7 +156,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
     if not t or not Path(t["best"]).is_file():
         return res.write_result(r, out_dir)
     r.update(train_time_min=t["train_time_min"], epochs_trained=t["epochs_trained"], batch_used=t["batch"])
-    best = out_dir / f"{model_name}_seed{seed}_best.pt"
+    best = out_dir / f"{run}_seed{seed}_best.pt"
     shutil.copy2(t["best"], best)
     for f in ("results.csv", "results.png", "args.yaml", "confusion_matrix_normalized.png", "BoxPR_curve.png",
               "BoxF1_curve.png", "labels.jpg", "val_batch0_pred.jpg"):
@@ -160,19 +165,19 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
             shutil.copy2(t["run_dir"] / f, out_dir / "plots" / f"seed{seed}_{f}")
     res.write_result(r, out_dir)
 
-    for split, key in (("valid", "val"), ("test", "test")):
+    for split, key in EVAL_SPLITS:
         if split not in data["info"].splits:
             continue
 
         def ev(split=split):
             preds = predict_coco(best, data["info"].splits[split]["images"], device=dev1, half=half)
-            coco_eval.save_predictions(preds, preds_dir / f"{model_name}_seed{seed}_{split}.json")
+            coco_eval.save_predictions(preds, preds_dir / f"{run}_seed{seed}_{split}.json")
             gt = Path(data["coco_root"]) / split / "_annotations.coco.json"
             return coco_eval.evaluate(gt, preds, class_names=names)
 
         m = stage(f"eval_{split}", ev)
         if m:
-            r[key] = res.metrics_block(m, per_class=(key == "test"))
+            r[key] = res.metrics_block(m, per_class=(key != "val"))
             r[key]["n_images"] = m["n_images"]
         res.write_result(r, out_dir)
 
@@ -181,7 +186,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
         split = "test" if "test" in data["info"].splits else "val"
         mv = YOLO(str(best)).val(data=str(data["yolo_yaml"]), split=split, imgsz=PARAMS["imgsz"], batch=16,
                                  device=dev1, half=half, workers=cfg["workers"], plots=False, verbose=False,
-                                 project=str(cfg["runs_dir"]), name=f"{model_name}_seed{seed}_val", exist_ok=True)
+                                 project=str(cfg["runs_dir"]), name=f"{run}_seed{seed}_val", exist_ok=True)
         return {"split": split, "map": round(float(mv.box.map), 5), "map50": round(float(mv.box.map50), 5)}
 
     r["ultralytics_val_crosscheck"] = stage("native_val", native)
@@ -189,7 +194,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
                                                           runs=cfg["lat_runs"]))
     if p:
         r.update(p)
-    onnx_path = out_dir / f"{model_name}_seed{seed}.onnx"
+    onnx_path = out_dir / f"{run}_seed{seed}.onnx"
     o = stage("onnx", lambda: export_onnx(best, onnx_path, imgsz=PARAMS["imgsz"]))
     if o:
         r["onnx"], r["onnx_path"] = o, onnx_path.name
@@ -200,6 +205,7 @@ def run_seed(cfg, seed, data, out_dir, preds_dir):
 def write_params(path, cfg):
     import yaml
     d = {"ultralytics": {**PARAMS, "epochs": cfg["epochs"], "patience": cfg["patience"], "batch": cfg["batch"]},
-         "prediction": PRED, "export": {"format": "onnx", "opset": 12, "imgsz": 640, "batch": 1, "nms": None}}
+         "prediction": PRED, "export": {"format": "onnx", "opset": 12, "imgsz": 640, "batch": 1, "nms": None},
+         "preproc": cfg.get("preproc", "none")}
     Path(path).write_text(yaml.safe_dump(d, sort_keys=False), encoding="utf-8")
     return d

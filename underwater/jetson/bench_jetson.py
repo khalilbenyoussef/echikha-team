@@ -4,13 +4,20 @@ ultralytics/ultralytics:latest-jetson-jetpack4). Python 3.8 compatible.
 
 For each engine: 640x640, batch 1, test images preloaded in RAM, 30 warm-up + 300 timed runs:
   (a) TensorRT inference only   (Ultralytics' CUDA-synchronised 'inference' timer)
-  (b) end-to-end                (wall clock of predict(): letterbox pre-process + inference + NMS + results)
+  (b) end-to-end                (wall clock of [uw colour correction] + predict(): letterbox pre-process +
+                                 inference + NMS + results)
 plus RAM (process RSS + system), GPU/CPU temperature and clocks before/after (throttling check),
 board power POM_5V_IN (tegrastats or INA3221 sysfs) as a cross-check of the USB wattmeter reading you type in
 (-> J/image and FPS/W), model size, params and GFLOPs. Writes <out>/bench_jetson_<engine stem>.json.
 
     python3 bench_jetson.py --engines models/*.engine --images data/test/images --out out
     python3 bench_jetson.py --engines models/yolo11n_seed0_best.engine --images data/test/images --watts 6.8
+    python3 bench_jetson.py --engines models/yolo26n_A1_seed0_best.engine --images data/test/images --preproc uw
+
+--preproc auto (default): "uw" for engines trained on corrected images (name contains _A1 or _A3, see the ablation
+ids in benchmark/src/common/results.py), "none" otherwise. With "uw", common/underwater.py correct() runs on every
+raw test image INSIDE the timed end-to-end loop (needs underwater.py next to this script or in
+../benchmark/src/common/).
 """
 from __future__ import annotations
 
@@ -31,6 +38,29 @@ from pathlib import Path
 import numpy as np
 
 TARGET_FPS, TARGET_P95_MS = 30.0, 40.0  # jury: full points at 640x640
+UW_RUN = re.compile(r"_A[13](?:_|$)")      # ablation runs trained on uw-corrected images
+
+
+def load_underwater():
+    """Import underwater.py by file path: putting benchmark/src/common on sys.path would let its profile.py
+    shadow the standard-library profile module (imported by torch)."""
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    for d in (here, here.parent / "benchmark" / "src" / "common"):
+        f = d / "underwater.py"
+        if f.is_file():
+            spec = importlib.util.spec_from_file_location("underwater_preproc", str(f))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    raise SystemExit("--preproc uw: underwater.py not found. Copy underwater/benchmark/src/common/underwater.py "
+                     "next to bench_jetson.py")
+
+
+def resolve_preproc(arg, engine):
+    if arg != "auto":
+        return arg
+    return "uw" if UW_RUN.search(Path(engine).stem) else "none"
 
 
 # ------------------------------------------------------------------------------------------- board probes
@@ -290,8 +320,9 @@ def stats_ms(v):
     return {"p50_ms": pct(v, 50), "p95_ms": pct(v, 95), "mean_ms": round(m, 3), "fps": round(1000.0 / m, 2)}
 
 
-def ask_watts(model, kw, images, args):
-    """Keep the model running in a background thread while you read the USB wattmeter."""
+def ask_watts(model, kw, images, args, prep=None):
+    """Keep the model (and the uw correction, if any) running in a background thread while you read the USB
+    wattmeter."""
     if args.watts is not None:
         return args.watts, "argument"
     if args.no_prompt or not sys.stdin.isatty():
@@ -301,7 +332,8 @@ def ask_watts(model, kw, images, args):
     def loop():
         i = 0
         while not stop.is_set():
-            model.predict(images[i % len(images)], **kw)
+            img = images[i % len(images)]
+            model.predict(prep(img) if prep else img, **kw)
             i += 1
 
     th = threading.Thread(target=loop, daemon=True)
@@ -322,17 +354,24 @@ def bench(engine, images, args, mon):
     from ultralytics import YOLO
     e = Path(engine)
     precision = "fp32" if e.stem.endswith("_fp32") else "fp16"
-    print(f"\n=== {e.name} ({precision})")
+    preproc = resolve_preproc(args.preproc, e)
+    prep = load_underwater().correct if preproc == "uw" else None
+    print(f"\n=== {e.name} ({precision}, preproc {preproc})")
     model = YOLO(str(e), task="detect")
     kw = dict(imgsz=args.imgsz, device=0, conf=args.conf, iou=0.7, max_det=300, verbose=False)
     before = snapshot()
     for i in range(args.warmup):
-        model.predict(images[i % len(images)], **kw)
-    pre, inf, post, e2e = [], [], [], []
+        img = images[i % len(images)]
+        model.predict(prep(img) if prep else img, **kw)
+    pre, inf, post, e2e, uw_ms = [], [], [], [], []
     t0 = mon.mark()
     for i in range(args.runs):
+        img = images[i % len(images)]
         a = time.perf_counter()
-        r = model.predict(images[i % len(images)], **kw)[0]
+        if prep:  # colour correction of the raw frame, inside the end-to-end time
+            img = prep(img)
+            uw_ms.append((time.perf_counter() - a) * 1000.0)
+        r = model.predict(img, **kw)[0]
         e2e.append((time.perf_counter() - a) * 1000.0)
         pre.append(r.speed["preprocess"])
         inf.append(r.speed["inference"])
@@ -340,14 +379,16 @@ def bench(engine, images, args, mon):
     t1 = mon.mark()
     after = snapshot()
     win = mon.window(t0, t1)
-    watts, wsrc = ask_watts(model, kw, images, args)
+    watts, wsrc = ask_watts(model, kw, images, args, prep)
     res = {
         "model": e.stem, "engine": e.name, "precision": precision, "imgsz": args.imgsz, "batch": 1,
+        "preproc": preproc,
         "conf": args.conf, "iou": 0.7, "protocol": f"{args.warmup} warm-up + {args.runs} runs, {len(images)} test "
                                                   "images preloaded in RAM (JPEG decode excluded)",
         "inference_only": stats_ms(inf),
         "end_to_end": dict(stats_ms(e2e), preprocess_ms=round(float(np.mean(pre)), 3),
                            postprocess_ms=round(float(np.mean(post)), 3)),
+        "uw_correction": dict(stats_ms(uw_ms), included_in_end_to_end=True) if uw_ms else None,
         "ram": {"process_rss_mb_max": win["rss_mb_max"], "system_used_mb_max": win["ram_used_mb_max"],
                 "system_total_mb": win["ram_total_mb"]},
         "thermal": {"before_c": before["temps_c"], "after_c": after["temps_c"], "max_during_c": win["temps_c_max"]},
@@ -378,6 +419,9 @@ def bench(engine, images, args, mon):
                    "meets_target": fps >= TARGET_FPS and res["end_to_end"]["p95_ms"] < TARGET_P95_MS}
     print(f"    inference only: {res['inference_only']['fps']:.1f} FPS, p50 {res['inference_only']['p50_ms']:.1f} ms, "
           f"p95 {res['inference_only']['p95_ms']:.1f} ms")
+    if uw_ms:
+        print(f"    uw correction : p50 {res['uw_correction']['p50_ms']:.1f} ms, p95 {res['uw_correction']['p95_ms']:.1f} ms "
+              "(included in end-to-end)")
     print(f"    end-to-end    : {fps:.1f} FPS, p50 {res['end_to_end']['p50_ms']:.1f} ms, "
           f"p95 {res['end_to_end']['p95_ms']:.1f} ms -> jury target {'MET' if res['jury']['meets_target'] else 'not met'}")
     print(f"    power: USB {watts} W, POM_5V_IN {res['power']['pom_5v_in_w_mean']} W | "
@@ -398,6 +442,8 @@ def main():
     ap.add_argument("--watts", type=float, default=None, help="USB wattmeter reading (skips the prompt)")
     ap.add_argument("--no-prompt", action="store_true")
     ap.add_argument("--tegrastats-log", default=None, help="log written by 'tegrastats --logfile' on the host")
+    ap.add_argument("--preproc", default="auto", choices=["auto", "none", "uw"],
+                    help="uw: underwater colour correction timed inside end-to-end; auto: uw for *_A1/*_A3 engines")
     ap.add_argument("--out", default="out")
     a = ap.parse_args()
     out = Path(a.out)
@@ -417,14 +463,14 @@ def main():
             print(f"    FAILED {eng}: {type(ex).__name__}: {ex}")
             continue
         r["board"], r["created"] = info, time.strftime("%Y-%m-%d %H:%M:%S")
-        p = out / f"bench_jetson_{r['model']}.json"
+        p = out / f"bench_jetson_{r['model']}{'_uw' if r['preproc'] == 'uw' else ''}.json"
         p.write_text(json.dumps(r, indent=2))
-        summary.append((r["model"], r["precision"], r["end_to_end"]["fps"], r["end_to_end"]["p95_ms"],
+        summary.append((r["model"], r["precision"], r["preproc"], r["end_to_end"]["fps"], r["end_to_end"]["p95_ms"],
                         r["jury"]["meets_target"]))
     mon.stop()
-    print("\nmodel                          prec   e2e FPS   p95 ms   target")
-    for m, p, f, l, ok in summary:
-        print(f"{m:30s} {p:5s} {f:8.1f} {l:8.1f}   {'yes' if ok else 'no'}")
+    print("\nmodel                          prec  pre    e2e FPS   p95 ms   target")
+    for m, p, pp, f, l, ok in summary:
+        print(f"{m:30s} {p:5s} {pp:5s} {f:8.1f} {l:8.1f}   {'yes' if ok else 'no'}")
 
 
 if __name__ == "__main__":

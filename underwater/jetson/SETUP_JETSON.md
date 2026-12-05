@@ -47,7 +47,9 @@ Folder on the Nano: `~/smalltrash/` = this `jetson/` folder + `models/` + `data/
 ```
 ~/smalltrash/
   bench_jetson.py  quant_eval_jetson.py  build_engines.sh  run_all.sh
+  underwater.py                (copy of benchmark/src/common/underwater.py: uw colour correction)
   models/yolo11n_seed0_best.pt  yolo26n_seed0_best.pt  yolo12n_seed0_best.pt   (from the Kaggle result zips)
+  models/yolo26n_A1_seed0_best.pt ...  (ablation runs trained on uw-corrected images, if any)
   data/test/images/            (test images, for the speed benchmark)
   data/valid/images/  data/valid/labels/   (for the FP32 vs FP16 mAP check)
   data/data.yaml
@@ -55,7 +57,7 @@ Folder on the Nano: `~/smalltrash/` = this `jetson/` folder + `models/` + `data/
 From the laptop (replace `<ip>`):
 ```bash
 ssh jetson@<ip> mkdir -p smalltrash/models smalltrash/data
-scp underwater/jetson/*.py underwater/jetson/*.sh jetson@<ip>:smalltrash/
+scp underwater/jetson/*.py underwater/jetson/*.sh underwater/benchmark/src/common/underwater.py jetson@<ip>:smalltrash/
 scp yolo11n/yolo11n_seed0_best.pt yolo26n/yolo26n_seed0_best.pt yolo12n/yolo12n_seed0_best.pt jetson@<ip>:smalltrash/models/
 scp -r <dataset>/test <dataset>/valid jetson@<ip>:smalltrash/data/
 ```
@@ -91,9 +93,14 @@ FINAL=yolo11n_seed0_best bash run_all.sh
    - RAM, temperatures and clocks before/after (throttling check), `POM_5V_IN` power, size, params, GFLOPs.
    - While the model keeps running, it asks for the **USB wattmeter reading (W)**. It then computes J/image
      and FPS/W.
+   - Engines trained on uw-corrected images (`*_A1_*`, `*_A3_*`) get `--preproc uw` automatically: the colour
+     correction (`underwater.py`) runs on every raw frame inside the end-to-end time, and is also reported
+     alone (`uw_correction` p50/p95). To measure the cost of uw on any engine:
+     `python3 bench_jetson.py --engines models/yolo26n_seed0_best.engine --images data/test/images --preproc uw`
+     (writes `bench_jetson_<engine>_uw.json`).
 3. `quant_eval_jetson.py`: mAP50-95 / mAP50 of the FP32 vs FP16 engine on 200 val images (Ultralytics val).
 
-Output: `out/bench_jetson_<model>.json`, `out/quant_eval_<model>.json`. Copy them to
+Output: `out/bench_jetson_<model>[_uw].json`, `out/quant_eval_<model>.json`. Copy them to
 `underwater/benchmark/results/board/` on the laptop and run `python underwater/benchmark/aggregate.py`. It adds the
 Nano columns and the jury FPS level, then picks the embedded model: the best test mAP50-95 among models with
 end-to-end FPS >= 30 and p95 < 40 ms.
@@ -110,3 +117,6 @@ take about 5-7 min. Non-interactive: `WATTS=6.4 NO_PROMPT=1 bash run_all.sh`. Fe
   (edit `build_engines.sh`), or connect the Nano once before the event.
 - End-to-end FPS well below the inference-only FPS: the 4-core A57 CPU (letterbox + NMS) is the bottleneck.
   `--conf 0.25` (the default) keeps NMS cheap. Report both numbers.
+- `--preproc uw: underwater.py not found`: copy `underwater/benchmark/src/common/underwater.py` next to
+  `bench_jetson.py`. The uw correction runs on the CPU (laptop: about 4-7 ms per 640x640 frame). On the A57 it
+  costs several times more and may push p95 above 40 ms: `uw_correction` in the json shows exactly how much.

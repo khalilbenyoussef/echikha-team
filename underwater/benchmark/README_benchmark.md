@@ -11,11 +11,12 @@ benchmark/
     dataset.py           find dataset, YOLO<->COCO, class list, sanity checks (class order, counts, MD5 overlap)
     coco_eval.py         THE evaluator (pycocotools): mAP50-95, mAP50, AR@100, per-class AP; classes by name
     profile.py           params, GFLOPs, size, GPU latency FP16 bs1 640 (30 warm-up + 200 runs), peak VRAM
-    results.py           results/<model>_seed<k>.json + result zip
+    results.py           results/<run>_seed<k>.json + result zip; ablation ids A0-A3, run names
+    underwater.py        uw colour correction (pre-processing ablation; also used on the Jetson)
   src/runners/           one file per family (train -> predict -> evaluate -> profile -> ONNX)
   build_notebooks.py     -> notebooks/nb_ultralytics.ipynb, nb_rfdetr_nano.ipynb (+ nb_deim_dfine_n.ipynb)
   run_local_smoke.py     executes the notebooks locally in SMOKE mode (BENCH_* environment variables)
-  aggregate.py           all results (+ Jetson files) -> table (md/csv), charts, embedded-model pick
+  aggregate.py           all results (+ Jetson files) -> table (md/csv), charts, embedded-model pick, ablation table
   requirements_benchmark.txt
 ../jetson/               Jetson Nano measurement (SETUP_JETSON.md, build_engines.sh, bench_jetson.py, ...)
 ```
@@ -41,15 +42,18 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 
 ## Share the dataset with every account
 
-1. The teammate's cleaned dataset is a Kaggle **Dataset** (version A = balanced, B = balanced + underwater
-   augmentation). Its owner opens it -> **Settings -> Sharing -> Add collaborators** and adds each Kaggle username
-   (Viewer is enough). Or make it public.
-2. In each notebook: **Add Input** (right panel) -> search the dataset -> **Add**. It appears under
-   `/kaggle/input/<dataset-slug>/`. Copy that path into `DATA_ROOT`. If the path is wrong, the notebook searches
-   `/kaggle/input` for `data.yaml` / `_annotations.coco.json` and prints what it picked.
+1. The teammate's cleaned dataset is the Kaggle **Dataset** `uw-prepared` (version A = balanced; B = balanced +
+   underwater augmentation comes later). Its owner opens it -> **Settings -> Sharing -> Add collaborators** and
+   adds each Kaggle username (Viewer is enough). Or make it public.
+2. In each notebook: **Add Input** (right panel) -> search `uw-prepared` -> **Add**. Attach only the dataset of
+   that run. The dataset root is the folder **`UW-prepared`** (it holds `data.yaml`), one level inside the
+   dataset: `DATA_ROOT = "/kaggle/input/uw-prepared/UW-prepared"` (the default), or
+   `/kaggle/input/datasets/<owner>/uw-prepared/UW-prepared` if Kaggle mounts it there. Copy the exact path from
+   the Input panel. If the path is wrong, the notebook searches under `DATA_ROOT`, then `/kaggle/input`, for
+   `data.yaml` / `_annotations.coco.json`, and prints what it picked.
 3. Set `DATASET_VERSION = "A"` for the benchmark. It is stored in every results json.
-   Both layouts are accepted: YOLO (`train|valid|test/images+labels`, `data.yaml`) and Roboflow COCO
-   (`train|valid|test/_annotations.coco.json`). Missing formats are converted into `/kaggle/working`.
+   Both layouts are accepted: YOLO (`train|val|test/images+labels`, `data.yaml`) and Roboflow COCO
+   (`train|valid|test/_annotations.coco.json`). Missing formats are converted into `/tmp/bench/data_work`.
    The input dataset is never modified.
 
 ## Launch (runs in the background)
@@ -69,7 +73,7 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 6. Put every zip (mine and the teammates') in `underwater/benchmark/results/` and run
    `python underwater/benchmark/aggregate.py`. Output: `results/summary/benchmark_table.md|csv`,
    `map_vs_latency.png` (Pareto front), `map_vs_params.png`. With Jetson files: `map_vs_nano_latency.png` and
-   `embedded_pick.json`.
+   `embedded_pick.json`. With ablation runs: `ablation_table.md|csv`.
 
 ## Standardized conditions
 
@@ -82,9 +86,31 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 | Training | each family's recommended recipe, same epoch cap (100) and early stopping; YOLO models share one `params.yaml` |
 | Predictions | conf/threshold 0.001, at most 300 boxes per image |
 | Evaluator | `src/common/coco_eval.py` (pycocotools), the same file for everyone; classes matched by name, images by file name |
-| Metrics | test mAP50-95 (main), mAP50, recall = AR@100, per-class AP; val metrics kept for model selection |
+| Metrics | test mAP50-95 (main), mAP50, recall = AR@100, per-class AP; val metrics kept for model selection; test_unseen mAP when the dataset has that split (in uw-prepared: 242 of the 532 test images; by its name, the ones unlike the training scenes; confirm with whoever prepared it) |
 | Speed | bare forward pass, batch 1, FP16, 30 warm-up + 200 timed runs, p50/p95 and FPS on the same Kaggle GPU type; board numbers from the Jetson Nano (TensorRT FP16, end-to-end) |
 | Export | ONNX opset 12, 1x3x640x640, YOLO with classic head + NMS after inference (`nms=None`); RF-DETR opset 17 (GridSample) |
+
+## Pre-processing ablation (A0-A3)
+
+`nb_ultralytics.ipynb` has `PREPROC = "none" | "uw"`. With `"uw"`, every train/valid/test image is corrected by
+`src/common/underwater.py` (red-channel compensation, gray-world white balance, CLAHE on the L channel of LAB;
+OpenCV/NumPy only, no per-pixel Python loop, about 4-7 ms per 640x640 image on a laptop CPU). The corrected copies
+are cached in `/tmp/bench/data_work/data_uw/` with the same file names and sizes. Training, prediction and the
+native val use them; the COCO ground truth is unchanged. Three before/after examples from the test split go to
+`plots/uw_example_*.jpg` in the result zip.
+
+| Ablation id | `DATASET_VERSION` | `PREPROC` | Run / zip name (yolo26n) |
+|---|---|---|---|
+| A0 (benchmark) | `"A"` | `"none"` | `yolo26n` / `yolo26n_results.zip` |
+| A1 | `"A"` | `"uw"` | `yolo26n_A1` / `yolo26n_A1_results.zip` |
+| A2 | `"B"` (`DATA_ROOT` = dataset B) | `"none"` | `yolo26n_A2` / `yolo26n_A2_results.zip` |
+| A3 | `"B"` | `"uw"` | `yolo26n_A3` / `yolo26n_A3_results.zip` |
+
+`preproc`, `ablation_id` and `run_name` are stored in every results json. `aggregate.py` writes
+`ablation_table.md|csv` per model, grouped by (dataset version, preproc): mean ± std over seeds, Δ mAP50-95 and
+Δ mAP50 vs A0 in points, a `DROP` flag when either drops more than 1 point, and the classes whose AP50-95 drops
+more than 1 point. The GPU charts compare architectures on A0 only. On the Jetson, `bench_jetson.py` applies the
+same correction inside the end-to-end time for `*_A1` / `*_A3` engines (`--preproc auto`).
 
 Teammates training other models elsewhere can score them with the same evaluator: predictions as a COCO json
 (`file_name`, `category_name`, `bbox` [x,y,w,h] px, `score`), then

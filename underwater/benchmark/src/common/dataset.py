@@ -17,8 +17,12 @@ from collections import Counter
 from pathlib import Path
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
-SPLITS = ("train", "valid", "test")
-SPLIT_ALIASES = {"train": ("train",), "valid": ("valid", "val", "validation"), "test": ("test",)}
+SPLITS = ("train", "valid", "test", "test_unseen")
+SPLIT_ALIASES = {"train": ("train",), "valid": ("valid", "val", "validation"), "test": ("test",),
+                 "test_unseen": ("test_unseen",)}
+# (split, results-json key) scored by every runner. test_unseen (optional): the dataset's own extra test split (in
+# UW-prepared: 242 of the 532 test images, by its name the unseen-scene ones); evaluated when present, never trained on.
+EVAL_SPLITS = (("valid", "val"), ("test", "test"), ("test_unseen", "test_unseen"))
 COCO_JSON = "_annotations.coco.json"
 
 
@@ -85,6 +89,19 @@ def _looks_like_root(p: Path):
     return any((p / s / COCO_JSON).is_file() for a in SPLIT_ALIASES.values() for s in a)
 
 
+def _fresh_cache(work_dir, source):
+    """Conversion caches (smoke subset, YOLO/COCO copies) are reused only for the same source dataset: running
+    SMOKE=True then SMOKE=False in one session, or another dataset, must never reuse stale ground truth."""
+    work_dir = Path(work_dir)
+    stamp = work_dir / "source.txt"
+    if work_dir.exists() and (not stamp.is_file() or stamp.read_text(encoding="utf-8") != source):
+        print(f"[dataset] cache {work_dir} was built from another dataset -> rebuilding")
+        shutil.rmtree(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(source, encoding="utf-8")
+    return work_dir
+
+
 def find_dataset(data_root=None, search_roots=("/kaggle/input",), prefer=None, max_depth=6):
     """Return the dataset root. Uses data_root if it holds data.yaml or <split>/_annotations.coco.json,
     otherwise searches data_root and search_roots for one (the CONFIG path may be wrong on another account).
@@ -105,6 +122,9 @@ def find_dataset(data_root=None, search_roots=("/kaggle/input",), prefer=None, m
     found = sorted(set(found), key=lambda p: (len(p.parts), str(p)))
     if not found:
         raise FileNotFoundError(f"no data.yaml or {COCO_JSON} under {[str(r) for r in roots]}")
+    if data_root and Path(data_root).exists():  # DATA_ROOT one level too high: keep what is under it
+        under = [p for p in found if Path(data_root).resolve() in p.resolve().parents]
+        found = under or found
     if len(found) > 1:
         print("[dataset] several candidates:", *[f"  {p}" for p in found], sep="\n")
         if prefer:
@@ -357,7 +377,10 @@ def sanity_checks(info: DatasetInfo, strict=False, hash_check=True):
         rep["splits"][split] = r
     if hash_check:
         hashes = {split: {file_md5(p): p.name for p in list_images(s["images"])} for split, s in info.splits.items()}
-        for a, b in (("train", "test"), ("train", "valid"), ("valid", "test")):
+        if "test_unseen" in hashes and "test" in hashes:  # expected: a subset of test, not a leak
+            rep["test_unseen_in_test"] = len(set(hashes["test_unseen"]) & set(hashes["test"]))
+        for a, b in (("train", "test"), ("train", "valid"), ("valid", "test"), ("train", "test_unseen"),
+                     ("valid", "test_unseen")):
             if a in hashes and b in hashes:
                 shared = set(hashes[a]) & set(hashes[b])
                 rep[f"shared_{a}_{b}"] = len(shared)
@@ -372,6 +395,8 @@ def sanity_checks(info: DatasetInfo, strict=False, hash_check=True):
         print(f"[sanity] {split:5s} {extra}")
         if "instances" in r:
             print(f"[sanity]       instances: {r['instances']}")
+    if "test_unseen_in_test" in rep:
+        print(f"[sanity] test_unseen: {rep['test_unseen_in_test']} of its images are also in test (expected: a subset)")
     for p in rep["problems"]:
         print("[sanity] WARNING:", p)
     if strict and rep["problems"]:
@@ -382,9 +407,11 @@ def sanity_checks(info: DatasetInfo, strict=False, hash_check=True):
 def prepare(data_root, work_dir, need=("yolo",), smoke=False, smoke_n=None, prefer=None, strict=False,
             search_roots=("/kaggle/input",)):
     """One call for the notebooks: locate -> (smoke subset) -> sanity checks -> conversions.
-    Returns dict(info, yolo_yaml, coco_root, report). `need` is a subset of {"yolo", "coco"}."""
-    work_dir = Path(work_dir)
-    info = DatasetInfo(find_dataset(data_root, search_roots=search_roots, prefer=prefer))
+    Returns dict(info, yolo_yaml, coco_root, report). `need` is a subset of {"yolo", "coco"}.
+    Caches go to work_dir/smoke or work_dir/full and are rebuilt when the source dataset changes."""
+    root = find_dataset(data_root, search_roots=search_roots, prefer=prefer)
+    work_dir = _fresh_cache(Path(work_dir) / ("smoke" if smoke else "full"), str(Path(root).resolve()))
+    info = DatasetInfo(root)
     report = sanity_checks(info, strict=strict)
     if smoke:
         sub = work_dir / "data_smoke"
@@ -407,4 +434,53 @@ def prepare(data_root, work_dir, need=("yolo",), smoke=False, smoke_n=None, pref
         if not (dst / "train" / COCO_JSON).is_file():
             yolo_to_coco(info, dst)
         out["coco_root"] = dst
+    out["preproc"] = {"name": "none"}
     return out
+
+
+def apply_preproc(data, preproc, work_dir, workers=None, examples_dir=None, n_examples=3):
+    """PREPROC = "uw": corrected copies of EVERY split (train, valid, test) of the YOLO layout, cached in
+    work_dir/data_uw[_smoke]/, used for training AND prediction. File names and image sizes are unchanged and the
+    labels are linked, so the COCO ground truth (left untouched) and the evaluator still match by file name.
+    The cache is rebuilt when the correction parameters change. Returns the updated `data` dict."""
+    if preproc in (None, "", "none"):
+        data["preproc"] = {"name": "none"}
+        return data
+    if preproc != "uw":
+        raise ValueError(f'PREPROC must be "none" or "uw", got {preproc!r}')
+    if not data.get("yolo_info"):
+        raise ValueError('PREPROC="uw" needs the YOLO layout (prepare(..., need=("yolo",)))')
+    from . import underwater as uw
+    import time as _time
+    src = data["yolo_info"]
+    smoke = "data_smoke" in str(src.root) or "data_smoke" in str(data["info"].root)
+    root = Path(work_dir) / ("data_uw_smoke" if smoke else "data_uw")
+    params = {"name": uw.NAME, **uw.PARAMS, "source": str(src.root)}
+    stamp = root / "uw_params.json"
+    if root.exists() and (not stamp.is_file() or json.loads(stamp.read_text(encoding="utf-8")) != params):
+        print(f"[preproc] parameters or source changed -> rebuilding {root}")
+        shutil.rmtree(root)
+    t0 = _time.time()
+    report = {"name": "uw", "description": uw.NAME, "params": dict(uw.PARAMS), "cache": str(root), "splits": {}}
+    for split, s in src.splits.items():
+        st = uw.correct_dir(s["images"], root / split / "images", workers=workers)
+        if s["labels"]:
+            for lbl in Path(s["labels"]).glob("*.txt"):
+                link_or_copy(lbl, root / split / "labels" / lbl.name)
+        report["splits"][split] = st
+        print(f"[preproc] uw {split:5s}: {st['images']} images ({st['corrected']} new), "
+              f"correct() p50 {st.get('p50_ms', '-')} ms/image, {st['workers']} threads")
+    _yaml_dump({"names": list(src.names), "nc": len(src.names)}, root / "data.yaml")
+    stamp.write_text(json.dumps(params, indent=2), encoding="utf-8")
+    uinfo = DatasetInfo(root)
+    report["total_s"] = round(_time.time() - t0, 1)
+    # per-split timings above run in parallel threads (contention): also time correct() alone, one image at a time
+    first = "test" if "test" in src.splits else next(iter(src.splits))
+    report["bench_cpu_sequential"] = uw.bench(src.splits[first]["images"], n=30, repeat=2)
+    print(f"[preproc] correct() alone: {report['bench_cpu_sequential']}")
+    if examples_dir and n_examples and "test" in src.splits:
+        report["examples"] = [p.name for p in uw.save_examples(src.splits["test"]["images"], examples_dir, n_examples)]
+        print(f"[preproc] before/after examples -> {examples_dir}")
+    data = dict(data, info=uinfo, yolo_info=uinfo, yolo_yaml=write_yolo_yaml(uinfo, Path(work_dir) / "data_uw.yaml"),
+                preproc=report)
+    return data

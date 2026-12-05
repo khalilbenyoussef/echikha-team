@@ -1,0 +1,22 @@
+# competition dataset and training scratch space (large, not redistributed)
+data/
+work/
+# training checkpoints (the exported model is out/best.pt / out/best.onnx)
+out/runs/**/weights/
+
+# python / tools
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pio/
+.vscode/
+.idea/
+
+# secrets (also listed in smalltrash-platform/.gitignore)
+.env
+jetson.env
+*.pem
+*.key
+
+*.log

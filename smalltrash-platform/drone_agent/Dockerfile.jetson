@@ -1,0 +1,32 @@
+# Drone agent for the Jetson Nano (JetPack 4.6.x / L4T r32.7, aarch64).
+# Base: Ultralytics' JetPack 4 image = Python 3.8 + CUDA-enabled torch + ultralytics + OpenCV (V4L2 + GStreamer).
+#   docker build -f Dockerfile.jetson -t smalltrash-agent:jetson .
+#   docker run ... --env-file jetson.env smalltrash-agent:jetson      (full command: README.md "Run on the Jetson")
+# Defaults = the jury prototype: ESP32 GPS bridge on /dev/ttyUSB0 + USB webcam on /dev/video0, operator-guided.
+FROM ultralytics/ultralytics:latest-jetson-jetpack4
+
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+COPY requirements.txt requirements-jetson.txt ./
+RUN python3 -m pip install -r requirements.txt -r requirements-jetson.txt
+
+COPY agent ./agent
+
+ENV SIMULATED=false \
+    FLIGHT=rig \
+    SERIAL_PORT=/dev/ttyUSB0 \
+    CAMERA=opencv \
+    CAMERA_SOURCE=/dev/video0 \
+    CAMERA_WIDTH=1280 \
+    CAMERA_HEIGHT=720 \
+    CAMERA_HFOV_DEG=60 \
+    CAMERA_HEIGHT_M=1.5 \
+    DETECTOR=auto \
+    MODEL_PATH=/models/best.engine \
+    ONNX_PATH=/models/best.onnx \
+    CAPTURE_EVERY_M=3 \
+    CAPTURE_EVERY_S=2 \
+    DATA_DIR=/data
+
+CMD ["python3", "-m", "agent"]

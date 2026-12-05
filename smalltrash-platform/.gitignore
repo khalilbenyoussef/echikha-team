@@ -1,0 +1,21 @@
+# secrets
+.env
+broker/certs/*
+!broker/certs/README.md
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+agent_data/
+*.sqlite3
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# misc
+*.log
+.DS_Store
+drone_agent/jetson.env

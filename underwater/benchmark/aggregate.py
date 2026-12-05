@@ -3,12 +3,16 @@
     .venv/Scripts/python underwater/benchmark/aggregate.py                     # reads underwater/benchmark/results/
     .venv/Scripts/python underwater/benchmark/aggregate.py path/to/zips_or_jsons ... --include-smoke
 
-Inputs (searched recursively, also inside *.zip): <run>_seed<k>.json from the notebooks (<run> = <model> for
-the benchmark config A0, <model>_A1 ... for pre-processing ablation runs), bench_jetson_<engine>[_uw].json from
+Inputs (searched recursively, also inside *.zip, from either version of nb_ultralytics): <run>_seed<k>.json
+(<run> = <model> for the benchmark config A0, <model>_A1 / _A2 / _A3 / _noext / _nocp for ablation runs; jsons
+without the aug / subset fields count as aug "none", subset "all"), bench_jetson_<engine>[_uw].json from
 jetson/bench_jetson.py, quant_eval_<model>.json from jetson/quant_eval_jetson.py.
 Outputs (--out, default results/summary/): benchmark_table.md / .csv, map_vs_latency.png, map_vs_params.png
 (benchmark config A0 only), map_vs_nano_latency.png (when board files exist), embedded_pick.json,
-ablation_table.md / .csv (when a model has runs other than A0).
+ablation_table.md / .csv + ablation_per_class.csv (when a model has runs other than A0), final_vs_base.md / .json
+(FINAL_CFG recommendation on VAL, and the Welch t-test FINAL vs base once both have >= 2 seeds).
+Selection rule (from teammate's notebook 04): choose on VAL, the test split is only reported; UW-Enh (A1, A3) must
+win by >= 1 point of val mAP50-95 because it costs CPU time on the Nano.
 """
 from __future__ import annotations
 
@@ -23,9 +27,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))
-from common.results import ABLATION_IDS, ablation_id  # noqa: E402  (same mapping as the notebooks)
+from common.results import ABLATION_LABELS, ablation_id  # noqa: E402  (same mapping as the notebooks)
 
 ABLATION_DROP_PTS = 1.0  # flag an ablation config whose mAP drops more than this (points) vs A0
+ABLATION_ORDER = ["noext", "nocp", "A0", "A1", "A2", "A3"]
+ENH_PENALTY_PTS = 1.0  # UW-Enh (A1, A3) must win by >= 1 pt of val mAP50-95 (CPU cost on the Nano; notebook 04's rule)
 
 # ---- Jury scale for the embedded part (Jetson Nano, 640x640). Full points: FPS >= 30 and p95 < 40 ms.
 # The intermediate steps below are placeholders: replace them with the official grid if it differs.
@@ -79,9 +85,10 @@ def load(paths, include_smoke=False):
         elif re.match(r".+_seed\d+\.json$", name) and "model" in d and "test" in d:
             if d.get("smoke") and not include_smoke:
                 continue
-            d = {**d, "preproc": d.get("preproc") or "none"}
-            d["ablation_id"] = d.get("ablation_id") or ablation_id(d.get("dataset_version"), d["preproc"])
-            k = (d["model"], d.get("dataset_version"), d["preproc"], d.get("seed"))
+            d = {**d, "preproc": d.get("preproc") or "none", "aug": d.get("aug") or "none",
+                 "subset": d.get("subset") or "all"}  # older notebook: no aug / subset fields
+            d["ablation_id"] = ablation_id(d.get("dataset_version"), d["preproc"], d["aug"], d["subset"])
+            k = (d["model"], d.get("dataset_version"), d["preproc"], d["aug"], d["subset"], d.get("seed"))
             if k not in runs or str(d.get("created")) > str(runs[k].get("created")):
                 runs[k] = {**d, "_src": src}
     return list(runs.values()), boards, quants
@@ -91,7 +98,7 @@ def _model_key(s):
     """'yolo11n_seed0_best_fp16' -> 'yolo11n', 'yolo26n_A1_seed0_best' -> 'yolo26n' (board files are named after
     the weights)."""
     s = Path(str(s)).stem.lower()
-    return re.split(r"_a[0-3](?=_|$)|_seed\d+|_best|_fp16|_fp32|_uw$|\.engine", s)[0]
+    return re.split(r"_a[0-3](?=_|$)|_noext|_nocp|_seed\d+|_best|_fp16|_fp32|_uw$|\.engine", s)[0]
 
 
 # ---------------------------------------------------------------------------------------------- stats
@@ -128,11 +135,14 @@ def latency_points(p95):
 def summarize(runs, boards, quants):
     groups = {}
     for r in runs:
-        groups.setdefault((r["model"], r.get("dataset_version"), r["preproc"]), []).append(r)
+        groups.setdefault((r["model"], r.get("dataset_version"), r["preproc"], r["aug"], r["subset"]), []).append(r)
     rows = []
-    for (model, dv, pp), rs in groups.items():
+    for (model, dv, pp, aug, subset), rs in groups.items():
         rs = sorted(rs, key=lambda r: r.get("seed", 0))
-        row = {"model": model, "family": rs[0].get("family"), "dataset": dv, "preproc": pp,
+        row = {"model": model, "family": rs[0].get("family"), "dataset": dv, "preproc": pp, "aug": aug, "subset": subset,
+               "cut": [r.get("seed") for r in rs if r.get("cut")],
+               "coco_test_map": _mean_std(_vals(rs, lambda r: r["coco_submission"]["pycocotools"]["map"]))[0],
+               "coco_test_flag": any((r.get("coco_submission") or {}).get("flag") for r in rs),
                "ablation_id": rs[0].get("ablation_id"), "run_name": rs[0].get("run_name") or model,
                "seeds": [r.get("seed") for r in rs],
                "smoke": any(r.get("smoke") for r in rs), "accelerator": rs[0].get("accelerator"),
@@ -148,6 +158,12 @@ def summarize(runs, boards, quants):
             "fps_gpu": lambda r: r["fps_gpu"], "train_min": lambda r: r["train_time_min"],
         }.items():
             row[key], row[key + "_std"] = _mean_std(_vals(rs, getter))
+        row["_seed_vals"] = {k: {r.get("seed"): v for r in rs for v in _vals([r], g)} for k, g in {
+            "map": lambda r: r["test"]["map"], "map50": lambda r: r["test"]["map50"],
+            "val_map": lambda r: r["val"]["map"], "recall": lambda r: r["test"]["recall"]}.items()}
+        row["_per_seed_class"] = {r.get("seed"): {c: v["ap"] for c, v in (r.get("test", {}).get("per_class") or {}).items()
+                                                  if isinstance(v, dict) and isinstance(v.get("ap"), (int, float))}
+                                  for r in rs}
         per_class = {}
         for r in rs:
             for cname, v in (r.get("test", {}).get("per_class") or {}).items():
@@ -171,8 +187,9 @@ def summarize(runs, boards, quants):
             row["fp32_map"], row["fp16_map"] = q.get("fp32", {}).get("map"), q.get("fp16", {}).get("map")
         rows.append(row)
     fam_rank = {f: i for i, f in enumerate(FAMILY_ORDER)}
-    rows.sort(key=lambda r: (fam_rank.get(r["family"], 99), r["model"], r["ablation_id"] or "~", str(r["dataset"]),
-                             r["preproc"]))
+    abl_rank = {a: i for i, a in enumerate(ABLATION_ORDER)}
+    rows.sort(key=lambda r: (fam_rank.get(r["family"], 99), r["model"], abl_rank.get(r["ablation_id"], 99),
+                             str(r["dataset"]), r["preproc"], r["aug"], r["subset"]))
     return rows
 
 
@@ -206,7 +223,14 @@ def pareto(points):
 
 # ---------------------------------------------------------------------------------------------- output
 def _data_label(r):
-    return f"{r['dataset'] or '-'}{'+' + r['preproc'] if r['preproc'] != 'none' else ''}"
+    s = f"{r['dataset'] or '-'}"
+    if r["preproc"] != "none":
+        s += "+enh" if r["preproc"] == "uw" else f"+{r['preproc']}"
+    if r.get("aug", "none") != "none":
+        s += "+aug" if r["aug"] == "uw" else f"+aug-{r['aug']}"
+    if r.get("subset", "all") != "all":
+        s += f" ({r['subset']})"
+    return s
 
 
 def _f(v, d=3, std=None):
@@ -232,13 +256,15 @@ def write_table(rows, pick, out):
                  _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
                  str(r.get("fps_level") or "-"), r.get("lat_points") or "-", mark]
         lines.append("| " + " | ".join(cells) + " |")
-        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "preproc", "ablation_id", "smoke",
+        csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "preproc", "aug", "subset", "ablation_id", "smoke",
                                                "params_m", "gflops", "gflops_fc", "size_mb",
                                                "map", "map_std", "map50", "map50_std", "recall", "recall_std",
                                                "val_map", "unseen_map", "unseen_map50", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
                                                "fps_level", "lat_points", "meets_target", "fp32_map", "fp16_map", "nano_fp32_fps",
-                                               "accelerator")} | {"seeds": " ".join(map(str, r["seeds"])),
+                                               "coco_test_map", "coco_test_flag", "accelerator")} | {
+                                                                  "seeds": " ".join(map(str, r["seeds"])),
+                                                                  "cut_seeds": " ".join(map(str, r["cut"])),
                                                                   "errors": " ".join(r["errors"]),
                                                                   "embedded_pick": bool(pick and r is pick)})
     acc = sorted({r["accelerator"] for r in rows if r.get("accelerator")})
@@ -249,11 +275,20 @@ def write_table(rows, pick, out):
         "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
         "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS;"
         " + uw colour correction for +uw rows).",
-        "Data: dataset version (A balanced, B + underwater augmentation), +uw = common/underwater.py correction on "
-        "every image. Abl.: A0 = A, A1 = A+uw, A2 = B, A3 = B+uw.",
+        "Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = "
+        "UW-Aug (common/uw_aug.py, training images only); (noext) / (nocp) = train without the Seaclear / copy-paste "
+        "images. Abl.: A0 base, A1 UW-Enh, A2 UW-Aug, A3 UW-Aug + UW-Enh, noext, nocp.",
         f"Jury scale: FPS level {JURY['fps_levels']}; latency points (p95 below) {JURY['latency_points']}.",
     ]
     errs = [f"- {r['run_name']}: failed stages {r['errors']}" for r in rows if r["errors"]]
+    cuts = [f"- {r['run_name']}: training cut by the time budget (seed {', '.join(map(str, r['cut']))})"
+            for r in rows if r["cut"]]
+    if cuts:
+        notes += ["", "Runs whose training the safety time budget ended before EPOCHS:", *cuts]
+    flags = [f"- {r['run_name']}: coco_test.json score differs from our evaluator by > 1 pt (or unknown ids)"
+             for r in rows if r["coco_test_flag"]]
+    if flags:
+        notes += ["", "Submission-file check:", *flags]
     if errs:
         notes += ["", "Stages that failed (see the result json):", *errs]
     (out / "benchmark_table.md").write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
@@ -268,61 +303,72 @@ def _pts(v):
     return f"{v:+.1f}" if v is not None else "-"
 
 
+def _d(r, a0, key):
+    return (r[key] - a0[key]) * 100 if r.get(key) is not None and a0.get(key) is not None else None
+
+
 def ablation_table(rows, out):
-    """Per model: one line per (dataset version, preproc) = A0..A3, mean ± std over seeds, delta vs A0 in mAP points
-    (x100), and a flag when mAP50-95 or mAP50 drops more than ABLATION_DROP_PTS vs A0. Classes whose AP50-95 drops
-    more than that are listed. Written only for models with at least one run other than A0."""
+    """Per model with runs other than A0: rows noext, nocp, A0, A1, A2, A3 (mean ± std over seeds), delta vs A0 in
+    points (x100) for val / test mAP50-95, test mAP50, recall and test_unseen mAP50-95, a flag when test mAP50-95 or
+    mAP50 drops more than ABLATION_DROP_PTS, and the classes whose AP50-95 moves more than 1 pt
+    (ablation_per_class.csv has every class)."""
     by_model = {}
     for r in rows:
         by_model.setdefault(r["model"], []).append(r)
     models = [m for m, rs in by_model.items() if any(r["ablation_id"] != "A0" for r in rs)]
     if not models:
         return None
-    order = {a: i for i, a in enumerate(sorted(ABLATION_IDS.values()))}
-    cols = ["Model", "Abl.", "Data", "Pre-proc", "Seeds", "mAP50-95", "mAP50", "Recall", "Unseen mAP50-95",
-            "Δ mAP50-95 (pts)",
-            "Δ mAP50 (pts)", "Nano p95 (ms)", f"Flag (drop > {ABLATION_DROP_PTS:g} pt vs A0)", "Classes down > 1 pt"]
+    order = {a: i for i, a in enumerate(ABLATION_ORDER)}
+    cols = ["Model", "Abl.", "Technique", "Seeds", "val mAP50-95", "mAP50-95", "mAP50", "Recall", "Unseen mAP50-95",
+            "Δ val", "Δ mAP50-95", "Δ mAP50", "Δ Recall", "Δ Unseen", "Nano p95 (ms)",
+            f"Flag (drop > {ABLATION_DROP_PTS:g} pt vs A0)", "Classes moved > 1 pt"]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    csv_rows, missing = [], []
+    csv_rows, pc_rows, missing = [], [], []
     for m in models:
         rs = sorted(by_model[m], key=lambda r: (order.get(r["ablation_id"], 99), str(r["dataset"]), r["preproc"]))
         a0 = next((r for r in rs if r["ablation_id"] == "A0"), None)
         have = {r["ablation_id"] for r in rs}
-        missing += [f"{m} {a}" for a in sorted(ABLATION_IDS.values()) if a not in have]
+        missing += [f"{m} {a}" for a in ABLATION_ORDER if a not in have]
         for r in rs:
-            d_map = d_map50 = None
-            flag, down = "", []
+            dl = {k: None for k in ("val_map", "map", "map50", "recall", "unseen_map")}
+            flag, moved = "", []
             if a0 is not None and r is not a0:
-                if r["map"] is not None and a0["map"] is not None:
-                    d_map = (r["map"] - a0["map"]) * 100
-                if r["map50"] is not None and a0["map50"] is not None:
-                    d_map50 = (r["map50"] - a0["map50"]) * 100
-                worst = min(v for v in (d_map, d_map50, 0.0) if v is not None)
+                dl = {k: _d(r, a0, k) for k in dl}
+                worst = min(v for v in (dl["map"], dl["map50"], 0.0) if v is not None)
                 if worst < -ABLATION_DROP_PTS:
                     flag = f"DROP {worst:+.1f} pt"
-                for c, ap in r["per_class_ap"].items():
+                for c, ap in sorted(r["per_class_ap"].items(), key=lambda kv: kv[1] - a0["per_class_ap"].get(kv[0], kv[1])):
                     ap0 = a0["per_class_ap"].get(c)
-                    if ap0 is not None and (ap - ap0) * 100 < -ABLATION_DROP_PTS:
-                        down.append(f"{c} {(ap - ap0) * 100:+.1f}")
+                    if ap0 is None:
+                        continue
+                    pc_rows.append({"model": m, "ablation_id": r["ablation_id"], "class": c, "ap_a0": round(ap0, 5),
+                                    "ap": round(ap, 5), "delta_pts": round((ap - ap0) * 100, 2)})
+                    if abs(ap - ap0) * 100 > ABLATION_DROP_PTS:
+                        moved.append(f"{c} {(ap - ap0) * 100:+.1f}")
             elif a0 is None:
                 flag = "no A0 run"
-            cells = [m + (" (smoke)" if r["smoke"] else ""), r["ablation_id"] or "-", r["dataset"] or "-", r["preproc"],
-                     ",".join(map(str, r["seeds"])), _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]),
+            ref = r is a0
+            label = ABLATION_LABELS.get(r["ablation_id"], _data_label(r))
+            cells = [m + (" (smoke)" if r["smoke"] else ""), r["ablation_id"] or "-", label, ",".join(map(str, r["seeds"])),
+                     _f(r["val_map"], 3, r["val_map_std"]), _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]),
                      _f(r["recall"], 3, r["recall_std"]), _f(r["unseen_map"], 3, r["unseen_map_std"]),
-                     "ref" if r is a0 else _pts(d_map),
-                     "ref" if r is a0 else _pts(d_map50), _f(r.get("nano_p95"), 1), flag or "ok", ", ".join(down) or "-"]
+                     *["ref" if ref else _pts(dl[k]) for k in ("val_map", "map", "map50", "recall", "unseen_map")],
+                     _f(r.get("nano_p95"), 1), flag or "ok", ", ".join(moved) or "-"]
             lines.append("| " + " | ".join(cells) + " |")
-            csv_rows.append({"model": m, "ablation_id": r["ablation_id"], "dataset": r["dataset"], "preproc": r["preproc"],
-                             "seeds": " ".join(map(str, r["seeds"])), "map": r["map"], "map_std": r["map_std"],
-                             "map50": r["map50"], "map50_std": r["map50_std"], "recall": r["recall"],
-                             "unseen_map": r["unseen_map"],
-                             "delta_map_pts": d_map, "delta_map50_pts": d_map50, "nano_p95": r.get("nano_p95"),
-                             "flag": flag, "classes_down": "; ".join(down), "smoke": r["smoke"]})
-    notes = ["", "Pre-processing ablation, test split, common evaluator; mean ± std over seeds when > 1. "
-             "Δ = config minus A0 of the same model, in mAP points (x100).",
-             "A0 = data A (balanced), A1 = A + uw, A2 = data B (balanced + underwater augmentation), A3 = B + uw. "
-             "uw = red-channel compensation + gray-world white balance + CLAHE on LAB L (common/underwater.py), "
-             "applied to every train/val/test image; on the Jetson it is timed inside the end-to-end latency."]
+            csv_rows.append({"model": m, "ablation_id": r["ablation_id"], "technique": label, "dataset": r["dataset"],
+                             "preproc": r["preproc"], "aug": r["aug"], "subset": r["subset"],
+                             "seeds": " ".join(map(str, r["seeds"])), "val_map": r["val_map"], "val_map_std": r["val_map_std"],
+                             "map": r["map"], "map_std": r["map_std"], "map50": r["map50"], "map50_std": r["map50_std"],
+                             "recall": r["recall"], "unseen_map": r["unseen_map"],
+                             **{f"delta_{k}_pts": dl[k] for k in dl}, "nano_p95": r.get("nano_p95"),
+                             "flag": flag, "classes_moved": "; ".join(moved), "smoke": r["smoke"]})
+    notes = ["", "Ablation, common evaluator; mean ± std over seeds when > 1. Δ = config minus A0 of the same model, in "
+             "mAP points (x100). Choose on VAL; the test columns are reported only.",
+             "A0 base (dataset A, default Ultralytics augmentation), A1 + UW-Enh (red compensation + gray-world + CLAHE, "
+             "common/underwater.py, on every train/val/test image and on the board), A2 + UW-Aug (physics-based underwater "
+             "degradation + blur / low contrast on training images, common/uw_aug.py, from teammate's notebook 04), "
+             "A3 UW-Aug + UW-Enh, noext = A0 trained without the Seaclear (external) images, nocp = A0 trained without "
+             "the copy-paste images."]
     if missing:
         notes.append("Not run yet: " + ", ".join(missing) + ".")
     (out / "ablation_table.md").write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
@@ -330,7 +376,83 @@ def ablation_table(rows, out):
         w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
         w.writeheader()
         w.writerows(csv_rows)
+    if pc_rows:
+        with open(out / "ablation_per_class.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(pc_rows[0].keys()))
+            w.writeheader()
+            w.writerows(pc_rows)
     return "\n".join(lines + notes)
+
+
+def recommend_final(rows, model="yolo26n"):
+    """FINAL_CFG = best of A1 / A2 / A3 on VAL mAP50-95 (seed 0 when present, so every config is compared on the
+    same seed), UW-Enh configs (A1, A3) minus ENH_PENALTY_PTS. Returns (cfg or None, explanation dict)."""
+    by = {r["ablation_id"]: r for r in rows if r["model"] == model and r["ablation_id"] and not r["smoke"]} or \
+         {r["ablation_id"]: r for r in rows if r["model"] == model and r["ablation_id"]}
+
+    def val(r):
+        sv = r["_seed_vals"]["val_map"]
+        return sv.get(0, r["val_map"]) if sv else r["val_map"]
+
+    sc = {a: val(by[a]) for a in ("A1", "A2", "A3") if a in by and val(by[a]) is not None}
+    if not sc:
+        return None, {"reason": f"no A1 / A2 / A3 run of {model} with a val score yet"}
+    pen = {a: ENH_PENALTY_PTS / 100 if a in ("A1", "A3") else 0.0 for a in sc}
+    best = max(sc, key=lambda a: sc[a] - pen[a])
+    a0 = val(by["A0"]) if "A0" in by else None
+    info = {"model": model, "val_map_seed0": sc, "penalty": pen, "a0_val_map": a0, "pick": best,
+            "rule": f"max val mAP50-95 (seed 0); A1/A3 (UW-Enh) minus {ENH_PENALTY_PTS:g} pt (Nano CPU cost)",
+            "missing": [a for a in ("A1", "A2", "A3") if a not in sc]}
+    if a0 is not None and sc[best] - pen[best] <= a0:
+        info["warning"] = (f"{best} does not beat A0 on val after the rule ({(sc[best] - pen[best]) * 100:.2f} vs "
+                           f"{a0 * 100:.2f}): the base recipe is as good; seeds-final adds nothing over seeds-base")
+    return best, info
+
+
+def final_vs_base(rows, final_cfg, out, model="yolo26n"):
+    """FINAL vs A0 of one model over all seeds: means, gains in points, Welch t-test (scipy.stats.ttest_ind,
+    equal_var=False, as in notebook 04) when both have >= 2 seeds, and the per-class change."""
+    real = [r for r in rows if r["model"] == model and not r["smoke"]] or [r for r in rows if r["model"] == model]
+    base = next((r for r in real if r["ablation_id"] == "A0"), None)
+    fin = next((r for r in real if r["ablation_id"] == final_cfg), None)
+    res = {"model": model, "final_cfg": final_cfg, "base_seeds": base["seeds"] if base else [],
+           "final_seeds": fin["seeds"] if fin else []}
+    if not base or not fin or base is fin:
+        res["note"] = "need A0 and FINAL runs of the same model (and FINAL != A0)"
+        return res
+    for k in ("val_map", "map", "map50", "recall"):
+        xb, xf = list(base["_seed_vals"][k].values()), list(fin["_seed_vals"][k].values())
+        e = {"base_mean": statistics.fmean(xb) if xb else None, "final_mean": statistics.fmean(xf) if xf else None,
+             "n_base": len(xb), "n_final": len(xf)}
+        if xb and xf:
+            e["gain_pts"] = round((e["final_mean"] - e["base_mean"]) * 100, 2)
+        if len(xb) >= 2 and len(xf) >= 2:
+            try:
+                from scipy import stats
+                t = stats.ttest_ind(xf, xb, equal_var=False)
+                e.update(welch_t=round(float(t.statistic), 3), welch_p=round(float(t.pvalue), 4))
+            except ImportError:
+                e["welch"] = "scipy not installed"
+        else:
+            e["welch"] = "needs >= 2 seeds on both sides"
+        res[k] = e
+    res["per_class_change_pts"] = {c: round((fin["per_class_ap"][c] - ap) * 100, 2)
+                                   for c, ap in base["per_class_ap"].items() if c in fin["per_class_ap"]}
+    names = {"val_map": "val mAP50-95 (choice)", "map": "test mAP50-95", "map50": "test mAP50", "recall": "test recall"}
+    lines = [f"# FINAL ({final_cfg}: {ABLATION_LABELS.get(final_cfg, final_cfg)}) vs base (A0), {model}", "",
+             f"Seeds: base {res['base_seeds']}, final {res['final_seeds']}.", "",
+             "| Metric | base mean | final mean | gain (pts) | Welch p |", "|---|---|---|---|---|"]
+    for k, n in names.items():
+        e = res[k]
+        lines.append(f"| {n} | {_f(e['base_mean'], 4)} | {_f(e['final_mean'], 4)} | {_pts(e.get('gain_pts'))} | "
+                     f"{e.get('welch_p', e.get('welch', '-'))} |")
+    moved = [f"{c} {v:+.1f}" for c, v in sorted(res["per_class_change_pts"].items(), key=lambda kv: kv[1]) if abs(v) >= 0.05]
+    lines += ["", "Per-class AP50-95 change (pts, test; unchanged classes omitted, all in final_vs_base.json): "
+              + (", ".join(moved) or "none")]
+    if res["map50"].get("gain_pts") is not None and res["map50"]["gain_pts"] < -ABLATION_DROP_PTS:
+        lines.append(f"WARNING: test mAP50 degraded by more than {ABLATION_DROP_PTS:g} pt.")
+    (out / "final_vs_base.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return res
 
 
 def _style(ax, xlabel, ylabel, title):
@@ -387,6 +509,8 @@ def main():
     ap.add_argument("paths", nargs="*", default=[str(HERE / "results")])
     ap.add_argument("--out", default=str(HERE / "results" / "summary"))
     ap.add_argument("--include-smoke", action="store_true", help="also aggregate SMOKE runs (pipeline tests)")
+    ap.add_argument("--final", default=None, help="FINAL_CFG for the Welch test (default: the recommendation)")
+    ap.add_argument("--ablation-model", default="yolo26n", help="model of the ablation / seeds runs")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # Windows console: '±' in the table
@@ -418,6 +542,19 @@ def main():
         made += [out / "ablation_table.md", out / "ablation_table.csv"]
     else:
         print("\n(no ablation runs: every model only has A0)")
+    rec, info = recommend_final(rows, a.ablation_model)
+    final = a.final or rec
+    print(f"\nrecommended FINAL_CFG = {rec} ({info.get('rule', info.get('reason'))}; val seed 0: "
+          f"{ {k: round(v, 4) for k, v in info.get('val_map_seed0', {}).items()} }, A0 {info.get('a0_val_map')})")
+    if info.get("warning"):
+        print("  NOTE:", info["warning"])
+    fvb = final_vs_base(rows, final, out, a.ablation_model) if final else {"note": "no FINAL config yet"}
+    if final and (out / "final_vs_base.md").is_file() and "note" not in fvb:
+        print((out / "final_vs_base.md").read_text(encoding="utf-8"))
+        made.append(out / "final_vs_base.md")
+    (out / "final_vs_base.json").write_text(json.dumps({"recommended_final_cfg": rec, "recommendation": info,
+                                                        "final_cfg_used": final, "final_vs_base": fvb},
+                                                       indent=2, default=str), encoding="utf-8")
     print("wrote", out / "benchmark_table.md", out / "benchmark_table.csv", *[m for m in made if m])
 
 

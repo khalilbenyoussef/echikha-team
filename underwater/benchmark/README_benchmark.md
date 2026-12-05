@@ -11,12 +11,16 @@ benchmark/
     dataset.py           find dataset, YOLO<->COCO, class list, sanity checks (class order, counts, MD5 overlap)
     coco_eval.py         THE evaluator (pycocotools): mAP50-95, mAP50, AR@100, per-class AP; classes by name
     profile.py           params, GFLOPs, size, GPU latency FP16 bs1 640 (30 warm-up + 200 runs), peak VRAM
-    results.py           results/<run>_seed<k>.json + result zip; ablation ids A0-A3, run names
-    underwater.py        uw colour correction (pre-processing ablation; also used on the Jetson)
+    results.py           results/<run>_seed<k>.json + result zip; ablation ids (A0-A3, noext, nocp), run names
+    underwater.py        UW-Enh colour correction (pre-processing ablation; also used on the Jetson)
+    uw_aug.py            UW-Aug training augmentation (from teammate's notebook 04)
+    submission.py        official-format test predictions + pycocotools check (logic from teammate's notebook 04)
   src/runners/           one file per family (train -> predict -> evaluate -> profile -> ONNX)
   build_notebooks.py     -> notebooks/nb_ultralytics.ipynb, nb_rfdetr_nano.ipynb (+ nb_deim_dfine_n.ipynb)
   run_local_smoke.py     executes the notebooks locally in SMOKE mode (BENCH_* environment variables)
-  aggregate.py           all results (+ Jetson files) -> table (md/csv), charts, embedded-model pick, ablation table
+  aggregate.py           all results (+ Jetson files) -> table (md/csv), charts, embedded-model pick, ablation table,
+                         FINAL_CFG recommendation (val) and Welch t-test FINAL vs base
+  make_submission.py     --team <name>: <team>_predictions.json from the best finished run on val
   requirements_benchmark.txt
 ../jetson/               Jetson Nano measurement (SETUP_JETSON.md, build_engines.sh, bench_jetson.py, ...)
 ```
@@ -42,8 +46,8 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 
 ## Share the dataset with every account
 
-1. The teammate's cleaned dataset is the Kaggle **Dataset** `uw-prepared` (version A = balanced; B = balanced +
-   underwater augmentation comes later). Its owner opens it -> **Settings -> Sharing -> Add collaborators** and
+1. The teammate's cleaned dataset is the Kaggle **Dataset** `uw-prepared` (version A; the underwater augmentation
+   is now done at training time by UW-Aug, so no dataset B is needed). Its owner opens it -> **Settings -> Sharing -> Add collaborators** and
    adds each Kaggle username (Viewer is enough). Or make it public.
 2. In each notebook: **Add Input** (right panel) -> search `uw-prepared` -> **Add**. Attach only the dataset of
    that run. The dataset root is the folder **`UW-prepared`** (it holds `data.yaml`), one level inside the
@@ -68,8 +72,9 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 4. **Save Version -> Save & Run All (Commit) -> Save**. The run continues with the browser closed. Its progress
    is under **View Versions**.
 5. When it is done: open the version -> **Output** -> download the single file
-   `<model>_results.zip` (`yolo11n_results.zip`, `rfdetr_nano_results.zip`, ...). It holds the results json,
-   ONNX, best weights, plots, `params.yaml` and `dataset_report.json`.
+   `<model>_results.zip` (`yolo11n_results.zip`, `rfdetr_nano_results.zip`, ...; for a nb_ultralytics preset
+   `<PLAN>-job<JOB>_<ACCOUNT_TAG>_results.zip`). It holds the results json, ONNX, best weights, plots,
+   `params.yaml`, `dataset_report.json` and, for nb_ultralytics, the `<run>_seed<k>_coco_test.json` submission file.
 6. Put every zip (mine and the teammates') in `underwater/benchmark/results/` and run
    `python underwater/benchmark/aggregate.py`. Output: `results/summary/benchmark_table.md|csv`,
    `map_vs_latency.png` (Pareto front), `map_vs_params.png`. With Jetson files: `map_vs_nano_latency.png` and
@@ -90,27 +95,88 @@ If a P100 run fails with `no kernel image is available`, switch to T4.
 | Speed | bare forward pass, batch 1, FP16, 30 warm-up + 200 timed runs, p50/p95 and FPS on the same Kaggle GPU type; board numbers from the Jetson Nano (TensorRT FP16, end-to-end) |
 | Export | ONNX opset 12, 1x3x640x640, YOLO with classic head + NMS after inference (`nms=None`); RF-DETR opset 17 (GridSample) |
 
-## Pre-processing ablation (A0-A3)
+## Ablation as short jobs (nb_ultralytics PLAN presets)
 
-`nb_ultralytics.ipynb` has `PREPROC = "none" | "uw"`. With `"uw"`, every train/valid/test image is corrected by
-`src/common/underwater.py` (red-channel compensation, gray-world white balance, CLAHE on the L channel of LAB;
-OpenCV/NumPy only, no per-pixel Python loop, about 4-7 ms per 640x640 image on a laptop CPU). The corrected copies
-are cached in `/tmp/bench/data_work/data_uw/` with the same file names and sizes. Training, prediction and the
-native val use them; the COCO ground truth is unchanged. Three before/after examples from the test split go to
-`plots/uw_example_*.jpg` in the result zip.
+The ablation runs as short jobs, **one job per Kaggle account**: in `nb_ultralytics.ipynb` set only `PLAN`, `JOB`
+(1, 2 or `"both"`) and `ACCOUNT_TAG`. Every preset job uses dataset A, 50 epochs, patience 50, and
+`TIME_BUDGET_H = 4.5` as a safety stop only (`"cut": true` in the json if it ends a training). `JOB = 1` or `2` runs
+one job on GPU 0 with 4 dataloader workers; `JOB = "both"` runs both, one subprocess per GPU with
+`CUDA_VISIBLE_DEVICES` and 2 workers each (one after the other with a single GPU), relaunching a job that dies of
+CUDA OOM with half the batch (runner from teammate's notebook 04). The zip is `<PLAN>-job<JOB>_<ACCOUNT_TAG>_results.zip`.
+`PLAN = "custom"` is the single run of earlier versions (same results: yolo26n smoke on the real data still gives
+val 0.01097 / test 0.02561).
 
-| Ablation id | `DATASET_VERSION` | `PREPROC` | Run / zip name (yolo26n) |
+| PLAN | job 1 | job 2 |
+|---|---|---|
+| `abl-1` | yolo26n A0 base, seed 0 | yolo26n A2 UW-Aug, seed 0 |
+| `abl-2` | yolo26n A1 UW-Enh, seed 0 | yolo26n A3 UW-Aug + UW-Enh, seed 0 |
+| `abl-3` | yolo26n noext, seed 0 | yolo26n nocp, seed 0 |
+| `bench` | yolo11n A0, seed 0 | yolo12n A0, seed 0 |
+| `seeds-base` | yolo26n A0, seed 1 | yolo26n A0, seed 2 |
+| `seeds-final` | yolo26n `FINAL_CFG`, seed 1 | yolo26n `FINAL_CFG`, seed 2 |
+
+| Ablation id | What changes vs A0 | CONFIG (PLAN custom) | Run name (yolo26n) |
 |---|---|---|---|
-| A0 (benchmark) | `"A"` | `"none"` | `yolo26n` / `yolo26n_results.zip` |
-| A1 | `"A"` | `"uw"` | `yolo26n_A1` / `yolo26n_A1_results.zip` |
-| A2 | `"B"` (`DATA_ROOT` = dataset B) | `"none"` | `yolo26n_A2` / `yolo26n_A2_results.zip` |
-| A3 | `"B"` | `"uw"` | `yolo26n_A3` / `yolo26n_A3_results.zip` |
+| A0 | nothing (benchmark config) | `PREPROC "none"`, `AUG "none"`, `SUBSET "all"` | `yolo26n` |
+| A1 | UW-Enh on every train/val/test image (and on the board) | `PREPROC "uw"` | `yolo26n_A1` |
+| A2 | UW-Aug on training images | `AUG "uw"` | `yolo26n_A2` |
+| A3 | UW-Aug + UW-Enh | `PREPROC "uw"`, `AUG "uw"` | `yolo26n_A3` |
+| noext | train without the external Seaclear images (files listed in `train_noext.txt`) | `SUBSET "noext"` | `yolo26n_noext` |
+| nocp | train without the copy-paste images (`cp_*` files) | `SUBSET "nocp"` | `yolo26n_nocp` |
 
-`preproc`, `ablation_id` and `run_name` are stored in every results json. `aggregate.py` writes
-`ablation_table.md|csv` per model, grouped by (dataset version, preproc): mean ± std over seeds, Δ mAP50-95 and
-Δ mAP50 vs A0 in points, a `DROP` flag when either drops more than 1 point, and the classes whose AP50-95 drops
-more than 1 point. The GPU charts compare architectures on A0 only. On the Jetson, `bench_jetson.py` applies the
-same correction inside the end-to-end time for `*_A1` / `*_A3` engines (`--preproc auto`).
+A0 and A1 keep the meaning and run names they had before (results jsons without the `aug` / `subset` fields count
+as `"none"` / `"all"`). Val and test are never changed.
+
+**UW-Enh** (`src/common/underwater.py`): red-channel compensation, gray-world white balance, CLAHE on the L channel
+of LAB; OpenCV/NumPy, about 4-7 ms per 640x640 image on a laptop CPU. Corrected copies are cached in
+`/tmp/bench/data_work/data_uw/` with the same file names and sizes; training, prediction and the native val use
+them, the COCO ground truth is unchanged. Three before/after examples go to `plots/uw_example_*.jpg`.
+
+**UW-Aug** (`src/common/uw_aug.py`, from teammate's notebook 04): `degrade()`, `random_degrade_params()` and the
+Jerlov water-type table are notebook 04's `uw_lib` code: image formation model I = J·t + B·(1 − t),
+t = exp(−β·d), β from the Jerlov per-metre transmission (types I to 9C), range 0.5-6 m growing towards the top
+of the frame, blue-green veil, marine snow; applied with p = 0.5. Its other transforms (motion blur p 0.15,
+Gaussian blur p 0.10, low contrast p 0.30, gray p 0.01) and `hsv_h = 0.03` are kept with the same parameters,
+re-implemented with OpenCV: Ultralytics 8.4.227 does accept `augmentations=` in `train()`, but only as
+albumentations objects, and its Albumentations step silently does nothing when the package is missing. UW-Aug is
+inserted into the training dataset right before RandomHSV (it survives `close_mosaic`), on training images only.
+Every call is counted (json `uw_aug.stats`: calls, how often each transform fired, CPU ms per image), the run
+records an error if it never ran, and six augmented training samples (input | output, boxes drawn) go to
+`plots/seed<k>_uw_aug_sample_*.jpg` plus `seed<k>_uw_aug_samples.jpg`. Cost: about 18 ms per degraded 640x640
+image on one laptop CPU thread (~10 ms per image on average), in the dataloader workers, at training time only:
+nothing on the board.
+
+**Data ablations** (from teammate's notebook 04): `SUBSET = "noext"` keeps only the train images listed in
+`UW-prepared/train_noext.txt` (= without Seaclear); `"nocp"` drops the train images whose name starts with `cp_`.
+The notebook writes an image-list file (nothing is copied) and stops with an error if the list or the `cp_` files
+are missing.
+
+**Choosing the final recipe** (rules from teammate's notebook 04): choose on VAL, the test split is only reported.
+`aggregate.py` prints `recommended FINAL_CFG` = best of A1 / A2 / A3 on val mAP50-95 (seed 0), where UW-Enh
+(A1, A3) must win by >= 1 point because it costs CPU time on the Nano; it says so when none beats A0.
+`ablation_table.md|csv` has one row per noext, nocp, A0, A1, A2, A3 (mean ± std over seeds), Δ vs A0 in points
+for val / test mAP50-95, mAP50, recall and test_unseen mAP50-95, a `DROP` flag beyond 1 point, and the classes
+whose AP50-95 moves by more than 1 point (`ablation_per_class.csv` has all). Once FINAL and A0 both have >= 2 seeds
+(`seeds-base`, `seeds-final`), `final_vs_base.md|json` gives the gain and a Welch t-test (`scipy.stats.ttest_ind`,
+`equal_var=False`). The GPU charts compare architectures on A0 only. On the Jetson, `bench_jetson.py` applies UW-Enh
+inside the end-to-end time for `*_A1` / `*_A3` engines (`--preproc auto`).
+
+## Official submission file
+
+Every nb_ultralytics run writes `<run>_seed<k>_coco_test.json` in the official format (logic from teammate's
+notebook 04, `src/common/submission.py`): boxes rescaled from the 640-px prepared images to the original size given
+by `UW-prepared/coco_test.json`, `image_id` looked up by file name, `category_id` by class NAME, conf 0.001,
+max_det 300. The file is re-scored with pycocotools against `coco_test.json` and stored next to our evaluator's test
+mAP (`coco_submission` in the json; flagged when they differ by more than 1 point). On the real-data smoke both
+give 0.02561. Then:
+
+```bash
+.venv/Scripts/python underwater/benchmark/make_submission.py --team <name>     # reads benchmark/results/
+```
+picks the finished run with the best val mAP50-95, takes its `coco_test` file (or, for runs of the older notebook,
+re-predicts the test images from its best weights with the same pre-processing), writes
+`results/submission/<name>_predictions.json` and prints its pycocotools score on all test images, with a
+consistency check against our evaluator.
 
 Teammates training other models elsewhere can score them with the same evaluator: predictions as a COCO json
 (`file_name`, `category_name`, `bbox` [x,y,w,h] px, `score`), then
@@ -122,6 +188,12 @@ Teammates training other models elsewhere can score them with the same evaluator
 .venv/Scripts/python underwater/benchmark/build_notebooks.py
 .venv/Scripts/python underwater/benchmark/run_local_smoke.py --device 0 --batch 4      # default data: underwater/data/standin
 .venv/Scripts/python underwater/benchmark/aggregate.py underwater/data/smoke --include-smoke --out underwater/data/smoke/summary
+```
+Test matrix of the nb_ultralytics presets (every PLAN x `JOB` 1 / 2 / "both", each zip checked; 31/31 OK on
+2026-12-05):
+```bash
+.venv/Scripts/python underwater/benchmark/tests/make_standin_abl.py     # stand-in + train_noext.txt, cp_* files, coco_test.json
+bash underwater/benchmark/tests/run_matrix.sh underwater/data/standin_abl standin abl-1:1 abl-1:2 abl-1:both  # ... any PLAN:JOB
 ```
 The laptop only checks the code, on a 90-image stand-in dataset (50 train / 20 val / 20 test, 1 epoch,
 `workers=0` for the Windows paging-file limit, no pip). The real dataset is checked on Kaggle with `SMOKE = True`

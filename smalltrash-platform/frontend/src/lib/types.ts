@@ -184,3 +184,36 @@ export interface Telemetry {
 
 /** [unix seconds, lat, lon, recorded offline?] */
 export type TrackPoint = [number, number, number, boolean];
+
+export interface Sortie {
+  index: number;
+  from_wp: number;
+  to_wp: number;
+  energy_wh: number;
+  duration_s: number;
+  survey_m: number;
+  start_soc_pct: number;
+  landing_soc_pct: number;
+}
+
+export interface Feasibility {
+  feasible: boolean;
+  level: "green" | "orange" | "red";
+  margin_pct: number;
+  needed_wh: number;
+  available_wh: number;
+  start_soc_pct: number;
+  landing_soc_pct: number;
+  soc_source: string;
+  duration_s: number;
+  distance_m: number;
+  area_m2: number;
+  max_area_m2: number;
+  coverable_pct: number;
+  breakdown: Record<string, number>;
+  sorties: Sortie[];
+  suggestions: string[];
+  warnings: string[];
+  model: { id: number; name: string };
+  n_lines: number;
+}

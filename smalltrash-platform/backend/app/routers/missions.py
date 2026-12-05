@@ -15,7 +15,9 @@ from ..ingest import TERMINAL
 from ..models import Detection, Drone, DroneModel, Mission, Telemetry
 from ..mqtt_service import BrokerUnavailable
 from ..planner import PlanError, plan_coverage
-from ..schemas import MissionCreate, MissionUpdate, PlanRequest, SendRequest
+from ..battery import soc_from_voltage
+from ..energy import Model, best_speed, dist_m, evaluate
+from ..schemas import FeasibilityRequest, MissionCreate, MissionUpdate, PlanRequest, SendRequest
 from ..serializers import mission_dict
 from ..state import mqtt_service, settings
 from ..summary import mission_summary
@@ -24,12 +26,51 @@ from ..ws_hub import hub
 router = APIRouter(prefix="/api/missions", tags=["missions"])
 
 
-def _plan(req: PlanRequest):
+def _hfov(req: PlanRequest, dm: DroneModel | None) -> float:
+    return req.hfov_deg or (dm.camera_hfov_deg if dm else settings.camera_hfov_deg)
+
+
+def _plan(req: PlanRequest, dm: DroneModel | None = None, altitude: float | None = None,
+          overlap: float | None = None):
     try:
-        return plan_coverage(req.polygon, req.altitude_m, req.overlap, req.hfov_deg or settings.camera_hfov_deg,
-                             req.speed_ms)
+        return plan_coverage(req.polygon, altitude or req.altitude_m, req.overlap if overlap is None else overlap,
+                             _hfov(req, dm), req.speed_ms)
     except PlanError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+def _drone_model(db: Session, user: Principal, drone_id: str | None) -> tuple[Drone | None, DroneModel | None]:
+    if not drone_id:
+        return None, None
+    d = get_drone(db, user, drone_id)
+    return d, (db.get(DroneModel, d.model_id) if d.model_id else None)
+
+
+def start_soc(drone: Drone, dm: DroneModel, battery: str) -> tuple[float, str]:
+    """State of charge at take-off: a fresh pack, or the drone's (live / last known) pack voltage."""
+    if battery == "full":
+        return 100.0, "fresh battery"
+    if drone.battery_v:
+        soc = soc_from_voltage(drone.battery_v, dm.cells, dm.soc_curve)
+        if soc == soc:   # not NaN
+            return soc, f"{drone.battery_v:.2f} V {'now' if drone.online else '(last known)'}"
+    if drone.battery is not None:
+        return float(drone.battery), f"{drone.battery:.0f}% reported{'' if drone.online else ' (last known)'}"
+    return 100.0, "unknown: full battery assumed"
+
+
+def feasibility_of(drone: Drone, dm: DroneModel, waypoints: list, speed_ms: float, area_m2: float,
+                   altitude_m: float, battery: str) -> dict:
+    soc, source = start_soc(drone, dm, battery)
+    home = None
+    if drone.lat is not None and drone.lon is not None and waypoints:
+        here = (drone.lat, drone.lon)
+        if dist_m(here, (waypoints[0]["lat"], waypoints[0]["lon"])) < 5000:   # farther: it is driven to the site
+            home = here
+    r = evaluate(Model.of(dm), waypoints, speed_ms, area_m2, altitude_m, soc, home)
+    out = asdict(r)
+    out.update(soc_source=source, battery=battery, model={"id": dm.id, "name": dm.name}, home_known=home is not None)
+    return out
 
 
 def model_payload(dm: DroneModel | None) -> dict | None:
@@ -60,23 +101,68 @@ def mission_payload(m: Mission, dm: DroneModel | None = None) -> dict:
 
 
 @router.post("/plan")
-def plan(req: PlanRequest, _: Principal = Depends(current_user)):
+def plan(req: PlanRequest, user: Principal = Depends(current_user), db: Session = Depends(get_db)):
     """Polygon -> lawnmower path + distance / time / battery estimate (nothing stored)."""
-    p = _plan(req)
+    _, dm = _drone_model(db, user, req.drone_id)
+    p = _plan(req, dm)
     return {**asdict(p), "altitude_m": req.altitude_m, "speed_ms": req.speed_ms, "overlap": req.overlap,
-            "hfov_deg": req.hfov_deg or settings.camera_hfov_deg}
+            "hfov_deg": _hfov(req, dm)}
+
+
+@router.post("/feasibility")
+def feasibility(req: FeasibilityRequest, user: Principal = Depends(current_user), db: Session = Depends(get_db)):
+    """Can this drone fly this zone on its current (or a fresh) battery? Margin, landing %, sorties, suggestions."""
+    drone, dm = _drone_model(db, user, req.drone_id)
+    if dm is None:
+        raise HTTPException(409, f"drone {req.drone_id} has no model: an administrator must set it")
+    p = _plan(req, dm)
+    out = feasibility_of(drone, dm, p.waypoints, req.speed_ms, p.area_m2, req.altitude_m, req.battery)
+    out.update(n_lines=p.n_lines, line_spacing_m=p.line_spacing_m)
+    if out["level"] == "green":
+        return out
+
+    def variant(label: str, **kw) -> bool:
+        alt, ov = kw.get("altitude", req.altitude_m), kw.get("overlap", req.overlap)
+        speed, battery = kw.get("speed", req.speed_ms), kw.get("battery", req.battery)
+        try:
+            q = _plan(req, dm, altitude=alt, overlap=ov)
+        except HTTPException:
+            return False
+        r = feasibility_of(drone, dm, q.waypoints, speed, q.area_m2, alt, battery)
+        if r["feasible"] and r["margin_pct"] > out["margin_pct"]:
+            out["suggestions"].append(f"{label}: {q.n_lines} lines, margin {r['margin_pct']:.0f}%, "
+                                      f"landing at {r['landing_soc_pct']:.0f}%")
+            return True
+        return False
+
+    if req.battery == "current" and out["start_soc_pct"] < 95:
+        variant("Fit a fresh battery", battery="full")
+    ceiling = min(60.0, dm.max_altitude_m)
+    for alt in (req.altitude_m + 10, req.altitude_m + 20):
+        if alt <= ceiling and variant(f"Fly higher, at {alt:g} m", altitude=alt):
+            break
+    for ov in (round(req.overlap - 0.1, 2), round(req.overlap - 0.2, 2)):
+        if ov >= 0.05 and variant(f"Lower the overlap to {ov * 100:.0f}%", overlap=ov):
+            break
+    v = round(best_speed(Model.of(dm)), 1)
+    if abs(v - req.speed_ms) >= 0.5:
+        variant(f"Fly at {v:g} m/s (least energy per metre)", speed=v)
+    if out["sorties"] and len(out["sorties"]) > 1:
+        n = len(out["sorties"])
+        out["suggestions"].append(f"Split into {n} sorties with {n - 1} battery swap{'s' if n > 2 else ''} "
+                                  f"(at waypoints {', '.join(str(s['to_wp']) for s in out['sorties'][:-1])})")
+    return out
 
 
 @router.post("", status_code=201)
 def create(req: MissionCreate, user: Principal = Depends(current_user), db: Session = Depends(get_db)):
-    if req.drone_id:
-        get_drone(db, user, req.drone_id)
-    p = _plan(req)
+    _, dm = _drone_model(db, user, req.drone_id)
+    p = _plan(req, dm)
     m = Mission(
         name=req.name.strip() or "Untitled mission", drone_id=req.drone_id, status="planned", owner_id=user.id,
         polygon=from_shape(shape(p.polygon), srid=4326), path=from_shape(shape(p.path), srid=4326),
         waypoints=p.waypoints, altitude_m=req.altitude_m, speed_ms=req.speed_ms, overlap=req.overlap,
-        hfov_deg=req.hfov_deg or settings.camera_hfov_deg, line_spacing_m=p.line_spacing_m,
+        hfov_deg=_hfov(req, dm), line_spacing_m=p.line_spacing_m,
         footprint_m=p.footprint_m, n_lines=p.n_lines, distance_m=p.distance_m, est_time_s=p.est_time_s,
         est_battery_pct=p.est_battery_pct, area_m2=p.area_m2,
     )

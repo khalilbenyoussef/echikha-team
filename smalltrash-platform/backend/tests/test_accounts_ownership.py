@@ -196,3 +196,16 @@ def test_release_keeps_history_and_websocket_is_filtered(env):
     assert [d["id"] for d in client.get("/api/drones", headers=bob).json()] == ["st-s1-1001"]
     assert client.get(f"/api/missions/{client.get('/api/missions', headers=alice).json()[0]['id']}",
                       headers=bob).status_code == 404
+
+
+def test_feasibility_is_owner_only_and_reports_a_level(env):
+    client, _ = env
+    admin, alice, bob = (login(client, e) for e in PW)
+    body = {"polygon": ZONE, "altitude_m": 20, "speed_ms": 8, "overlap": 0.3, "drone_id": "st-s1-1001",
+            "battery": "full"}
+    r = client.post("/api/missions/feasibility", json=body, headers=bob)            # bob owns it now
+    assert r.status_code == 200, r.text
+    f = r.json()
+    assert f["feasible"] and f["level"] == "green" and f["model"]["name"] == "SmallTrash S1"
+    assert f["soc_source"] == "fresh battery" and f["landing_soc_pct"] < 100
+    assert client.post("/api/missions/feasibility", json=body, headers=alice).status_code == 404

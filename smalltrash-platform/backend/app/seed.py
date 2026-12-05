@@ -39,7 +39,7 @@ SEED_MODELS = [
     # 4S 5000 mAh quad, ~1.6 kg: ~18 min of useful flight at survey speed with a 20 % reserve
     dict(name="SmallTrash S1", chemistry="LiPo", cells=4, capacity_mah=5000, nominal_v=14.8,
          usable_pct=90.0, reserve_pct=20.0, hover_power_w=180.0,
-         cruise_power=[[0, 180], [4, 168], [6, 160], [8, 162], [10, 175], [12, 198], [15, 245]],
+         cruise_power=[[0, 180], [4, 168], [6, 160], [8, 162], [10, 175], [12, 205], [15, 290]],
          takeoff_climb_wh=1.2, landing_wh=0.6, turn_s=4.0, max_speed_ms=15.0, max_altitude_m=120.0,
          camera_hfov_deg=68.9, max_wind_ms=10.0),
     # the jury prototype carried by an operator: Jetson Nano (~10 W) + ESP32/GPS + webcam on a 3S 2200 mAh pack

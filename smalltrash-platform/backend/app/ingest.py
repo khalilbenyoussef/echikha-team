@@ -151,14 +151,16 @@ class Ingestor:
         changed_mission: Mission | None = None
         with self.sf() as s, s.begin():
             drone = self._drone(s, drone_id)
-            for k in ("lat", "lon", "alt", "heading", "speed", "battery", "progress", "battery_v", "hdop"):
+            for k in ("lat", "lon", "alt", "heading", "speed", "battery", "progress"):
                 if t.get(k) is not None:
                     setattr(drone, k, float(t[k]))
+            # optional fields describe the current flight controller: absent = not reported (no stale values)
+            for k in ("battery_v", "hdop"):
+                setattr(drone, k, _f(t.get(k)))
             for k in ("gps_fix", "sats"):
-                if isinstance(t.get(k), (int, float)) and not isinstance(t.get(k), bool):
-                    setattr(drone, k, int(t[k]))
-            if "mock" in t:
-                drone.mock = bool(t["mock"])
+                v = t.get(k)
+                setattr(drone, k, int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None)
+            drone.mock = bool(t["mock"]) if "mock" in t else None
             instruction = t.get("instruction")
             drone.instruction = str(instruction)[:300] if instruction else None
             drone.mode = mode

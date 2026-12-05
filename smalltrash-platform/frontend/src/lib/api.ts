@@ -1,5 +1,5 @@
 import { refresh, useAuth, type Session } from "./auth";
-import type { Credentials, Detection, Drone, DroneModel, GeoPolygon, Mission, Plan, Summary, User } from "./types";
+import type { Credentials, Detection, Drone, DroneModel, Feasibility, GeoPolygon, Mission, Plan, Summary, User } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -43,6 +43,7 @@ export interface PlanParams {
   altitude_m: number;
   speed_ms: number;
   overlap: number;
+  drone_id?: string;
 }
 
 export interface DetectionFilters {
@@ -78,6 +79,8 @@ type Created = { drone: Drone; credentials: Credentials; claim_code: string | nu
 
 export const api = {
   plan: (p: PlanParams) => req<Plan>("POST", "/api/missions/plan", p),
+  feasibility: (p: PlanParams & { drone_id: string; battery: "current" | "full" }) =>
+    req<Feasibility>("POST", "/api/missions/feasibility", p),
   createMission: (p: PlanParams & { name: string; drone_id?: string }) => req<Mission>("POST", "/api/missions", p),
   missions: () => req<Mission[]>("GET", "/api/missions"),
   mission: (id: string) => req<Mission>("GET", `/api/missions/${id}`),

@@ -2,6 +2,7 @@ import { AlertTriangle, BatteryCharging, Clock, Grid3x3, Loader2, MapPinned, Rou
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DrawControl from "../components/DrawControl";
+import FeasibilityPanel from "../components/FeasibilityPanel";
 import { BaseMap, FitBounds, PlannedPath, lineLatLngs } from "../components/map";
 import { Stat } from "../components/ui";
 import { api } from "../lib/api";
@@ -44,6 +45,7 @@ export default function PlanPage() {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(() => `Beach scan ${new Date().toLocaleDateString(LOCALE)}`);
   const [droneId, setDroneId] = useState("");
+  const [battery, setBattery] = useState<"current" | "full">("current");
   // default: the first drone of the user's fleet (online ones first)
   useEffect(() => {
     if (droneId && drones[droneId]) return;
@@ -57,11 +59,12 @@ export default function PlanPage() {
   useEffect(() => {
     setPlan(null);
     setError(null);
-  }, [polygon, alt, speed, overlapPct]);
+  }, [polygon, alt, speed, overlapPct, droneId]);
 
   const footprint = 2 * alt * Math.tan(((HFOV_DEG / 2) * Math.PI) / 180);
   const spacing = footprint * (1 - overlapPct / 100);
-  const params = useMemo(() => polygon && { polygon, altitude_m: alt, speed_ms: speed, overlap: overlapPct / 100 }, [polygon, alt, speed, overlapPct]);
+  const params = useMemo(() => polygon && { polygon, altitude_m: alt, speed_ms: speed, overlap: overlapPct / 100, drone_id: droneId || undefined },
+    [polygon, alt, speed, overlapPct, droneId]);
 
   async function doPlan() {
     if (!params) return;
@@ -81,7 +84,7 @@ export default function PlanPage() {
     setBusy("send");
     setError(null);
     try {
-      const m = await api.createMission({ ...params, name, drone_id: droneId });
+      const m = await api.createMission({ ...params, name });
       await api.sendMission(m.id, droneId);
       navigate(`/live/${m.id}`);
     } catch (e) {
@@ -124,6 +127,15 @@ export default function PlanPage() {
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[11px] text-white">2</span> Flight parameters
             </div>
+            <label className="block text-sm">
+              <span className="font-medium text-slate-700">Drone</span>
+              <select value={droneId} onChange={(e) => setDroneId(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500">
+                {Object.values(drones).length === 0 && <option value="">No drone: add one in “My drones”</option>}
+                {Object.values(drones).map((d) => (
+                  <option key={d.id} value={d.id}>{d.name || d.id} · {d.online ? "online" : "offline"}</option>
+                ))}
+              </select>
+            </label>
             <Slider label="Altitude" value={alt} min={10} max={60} step={1} unit=" m" onChange={setAlt}
               hint={`Camera footprint ${footprint.toFixed(1)} m wide · ${(alt * 6.17 / (4.5 * 3840) * 100).toFixed(2)} cm/px`} />
             <Slider label="Speed" value={speed} min={2} max={15} step={0.5} unit=" m/s" onChange={setSpeed} />
@@ -135,6 +147,8 @@ export default function PlanPage() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
             {busy === "plan" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Route className="h-4 w-4" />} Plan mission
           </button>
+
+          <FeasibilityPanel params={params} droneId={droneId} battery={battery} onBattery={setBattery} />
 
           {error && <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{error}</div>}
 
@@ -160,15 +174,6 @@ export default function PlanPage() {
                 <label className="block text-sm">
                   <span className="font-medium text-slate-700">Mission name</span>
                   <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500" />
-                </label>
-                <label className="block text-sm">
-                  <span className="font-medium text-slate-700">Drone</span>
-                  <select value={droneId} onChange={(e) => setDroneId(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500">
-                    {Object.values(drones).length === 0 && <option value="">No drone: add one in “My drones”</option>}
-                    {Object.values(drones).map((d) => (
-                      <option key={d.id} value={d.id}>{d.name || d.id} · {d.online ? "online" : "offline"}</option>
-                    ))}
-                  </select>
                 </label>
                 <button onClick={send} disabled={busy !== null || !droneId}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:opacity-50">

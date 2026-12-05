@@ -11,12 +11,17 @@ class PlanRequest(BaseModel):
     altitude_m: float = Field(30.0, ge=10, le=60)
     speed_ms: float = Field(8.0, ge=1, le=15)
     overlap: float = Field(0.3, ge=0.0, le=0.9, description="side overlap between adjacent camera swaths")
-    hfov_deg: float | None = Field(None, gt=1, lt=170, description="camera horizontal FOV (default from settings)")
+    hfov_deg: float | None = Field(None, gt=1, lt=170, description="camera HFOV (default: the drone model's)")
+    drone_id: str | None = None
 
 
 class MissionCreate(PlanRequest):
     name: str = Field("Untitled mission", max_length=200)
-    drone_id: str | None = None
+
+
+class FeasibilityRequest(PlanRequest):
+    drone_id: str
+    battery: Literal["current", "full"] = Field("current", description="current charge (live voltage) or a fresh pack")
 
 
 class MissionUpdate(BaseModel):

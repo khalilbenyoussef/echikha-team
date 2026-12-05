@@ -48,6 +48,10 @@ def train(cfg, seed, data_yaml, project):
         t0 = time.time()
 
         def stop_on_budget(trainer, t0=t0):
+            if trainer.epoch == 0:
+                per = (time.time() - t0) / 60
+                print(f"[train] epoch 1 took {per:.1f} min -> {trainer.epochs} epochs ~ {per * trainer.epochs / 60:.1f} h "
+                      f"(budget {cfg.get('time_budget_h', 0):.1f} h; early stopping may end sooner)")
             if budget_s and time.time() - t0 > budget_s and not trainer.stop:
                 print(f"[train] time budget {cfg['time_budget_h']} h reached after epoch {trainer.epoch + 1}: stopping")
                 trainer.stop = True

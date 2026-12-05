@@ -31,7 +31,10 @@ def _one(db: Session, d: Drone, admin: bool) -> dict:
 
 
 def _active_mission(db: Session, d: Drone) -> Mission | None:
-    return db.scalar(select(Mission).where(Mission.drone_id == d.id, Mission.status.in_(ACTIVE)).limit(1))
+    """The drone's current mission, if it is still pending or under way. (Older 'sent' missions it replaced are not:
+    the broker only keeps the latest retained mission per drone.)"""
+    m = db.get(Mission, d.mission_id) if d.mission_id else None
+    return m if m is not None and m.status in ACTIVE else None
 
 
 def _set_owner(d: Drone, owner_id: uuid.UUID | None) -> None:

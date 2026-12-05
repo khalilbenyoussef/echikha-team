@@ -25,6 +25,14 @@ IFS=$OLDIFS
 
 cp /mosquitto/config/acl "$AUTH/acl"
 
+# Dynamic security (fleet drones): created empty the first time, then kept up to date by the plugin itself.
+# No admin inside the plugin: only the backend (password file + ACL file) may use the $CONTROL topic.
+DYNSEC=/mosquitto/data/dynamic-security.json
+if [ ! -f "$DYNSEC" ]; then
+  printf '%s\n' '{"defaultACLAccess":{"publishClientSend":false,"publishClientReceive":true,"subscribe":false,"unsubscribe":true},"clients":[],"groups":[],"roles":[]}' > "$DYNSEC"
+  echo "dynamic security initialised (no fleet drone yet)"
+fi
+
 # TLS on 8883 only if certificates were provided (broker/certs mounted on /mosquitto/certs)
 if [ -f /mosquitto/certs/server.crt ] && [ -f /mosquitto/certs/server.key ] && [ -f /mosquitto/certs/ca.crt ]; then
   cat > "$CONFD/tls.conf" <<EOF
@@ -43,6 +51,6 @@ else
 fi
 
 chown -R mosquitto:mosquitto "$AUTH" /mosquitto/data
-chmod 0700 "$AUTH/passwd" "$AUTH/acl"
+chmod 0700 "$AUTH/passwd" "$AUTH/acl" "$DYNSEC"
 
 exec mosquitto -c /mosquitto/config/mosquitto.conf

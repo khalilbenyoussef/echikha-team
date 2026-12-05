@@ -5,6 +5,8 @@
 user backend
 topic readwrite drones/#
 topic read $SYS/#
+# manages the fleet drones' accounts in the dynamic-security plugin
+topic readwrite $CONTROL/dynamic-security/#
 
 # Every drone may only use its own subtree drones/<its id>/...
 # (cloud->drone topics are read-only, drone->cloud topics are write-only).

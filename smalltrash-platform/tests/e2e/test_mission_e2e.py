@@ -4,6 +4,9 @@ Needs the running stack (docker compose up -d) and the docker CLI (to read the d
     pip install pytest requests
     pytest tests/e2e -s
 Environment: API_URL (default http://127.0.0.1:8000), DRONE_ID (default drone-01).
+Accounts: ADMIN_EMAIL / ADMIN_PASSWORD and DEMO_CUSTOMER_EMAIL / DEMO_CUSTOMER_PASSWORD (environment or ../.env).
+The test runs as the customer: the admin releases the drone and issues a claim code, the customer claims it,
+and the drone goes back to its previous owner at the end.
 """
 from __future__ import annotations
 
@@ -22,6 +25,26 @@ DRONE = os.getenv("DRONE_ID", "drone-01")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUTAGE_S = 20
 http = requests.Session()
+
+
+def setting(name: str) -> str:
+    if os.getenv(name):
+        return os.environ[name]
+    try:
+        with open(os.path.join(ROOT, ".env"), encoding="utf-8") as f:
+            for line in f:
+                k, _, v = line.strip().partition("=")
+                if k == name:
+                    return v
+    except OSError:
+        pass
+    pytest.skip(f"{name} not set (environment or .env)")
+
+
+def login(email: str, password: str) -> dict:
+    r = requests.post(API + "/auth/login", json={"email": email, "password": password}, timeout=10)
+    r.raise_for_status()
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
 
 
 def zone(lat0=35.50792, lon0=11.05960, length=170.0, width=55.0, bearing=121.5) -> dict:
@@ -77,9 +100,26 @@ def stack_ready():
         wait_for("backend health", lambda: get("/health").get("mqtt"), 60)
     except requests.ConnectionError:
         pytest.skip(f"stack not running at {API} (docker compose up -d)")
-    wait_for(f"{DRONE} online", lambda: get(f"/drones/{DRONE}")["online"], 60)
+    admin = login(setting("ADMIN_EMAIL"), setting("ADMIN_PASSWORD"))
+    customer = login(setting("DEMO_CUSTOMER_EMAIL"), setting("DEMO_CUSTOMER_PASSWORD"))
+    drone = requests.get(f"{API}/drones/{DRONE}", headers=admin, timeout=10).json()
+    previous = drone["owner"]["id"] if drone["owner"] else None
+    http.headers.update(customer)
     # a previous mission still in the air? let it land first
-    wait_for(f"{DRONE} on the ground", lambda: get(f"/drones/{DRONE}")["mode"] in (None, "LANDED"), 400, every=2)
+    wait_for(f"{DRONE} on the ground", lambda: requests.get(f"{API}/drones/{DRONE}", headers=admin, timeout=10)
+             .json()["mode"] in (None, "LANDED"), 400, every=2)
+    me = get("/auth/me")["id"]
+    if previous != me:
+        # admin: release + new claim code; customer: "Add drone" with serial number + claim code
+        requests.patch(f"{API}/admin/drones/{DRONE}", json={"owner_id": None}, headers=admin,
+                       timeout=10).raise_for_status()
+        code = requests.post(f"{API}/admin/drones/{DRONE}/claim-code", headers=admin, timeout=10).json()["claim_code"]
+        post("/drones/claim", {"serial_number": drone["serial_number"], "claim_code": code})
+    wait_for(f"{DRONE} online", lambda: get(f"/drones/{DRONE}")["online"], 60)
+    yield
+    if previous != me:
+        requests.patch(f"{API}/admin/drones/{DRONE}", json={"owner_id": previous}, headers=admin,
+                       timeout=10).raise_for_status()
 
 
 def test_offline_outage_exactly_once():

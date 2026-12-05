@@ -79,6 +79,13 @@ services:
       S3_PUBLIC_BASE: /s3
       DRONE_TOKENS: "${DRONE_ID:-drone-01}:${DRONE_HTTP_TOKEN:-dev-drone01-token}"
       SEED_DEMO: "true"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@smalltrash.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_CUSTOMER_EMAIL: ${DEMO_CUSTOMER_EMAIL:-}
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      FORWARDED_ALLOW_IPS: "*"   # real client IP from nginx (login rate limit); port 8000 is local-only
     depends_on:
       db: { condition: service_healthy }
       broker: { condition: service_healthy }

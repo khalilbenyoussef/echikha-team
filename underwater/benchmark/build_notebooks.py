@@ -1,0 +1,217 @@
+"""Generate the self-contained Kaggle notebooks of the benchmark.
+
+Kaggle cannot import local files, so each notebook embeds src/common/*.py and its runner with %%writefile
+cells. Edit the code in src/ and re-run this script; never edit the generated notebooks by hand.
+
+    .venv/Scripts/python underwater/benchmark/build_notebooks.py          -> underwater/benchmark/notebooks/*.ipynb
+Local smoke runs (paths switched by BENCH_* environment variables): see run_local_smoke.py.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import nbformat as nbf
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "src"
+OUT = HERE / "notebooks"
+COMMON = ["__init__.py", "dataset.py", "coco_eval.py", "profile.py", "results.py"]
+
+PINS = {
+    "ultralytics": ["ultralytics==8.4.227", "pycocotools==2.0.11", "onnx>=1.16", "onnxslim>=0.1.50", "onnxruntime>=1.18"],
+    "rfdetr": ["rfdetr[train,onnx]==1.13.0", "pycocotools==2.0.11", "onnx>=1.16", "onnxruntime>=1.18", "onnxslim>=0.1.50"],
+    "deim": ["pycocotools==2.0.11", "faster-coco-eval>=1.6.5", "onnx>=1.16", "onnxsim>=0.4.36", "onnxruntime>=1.18",
+             "calflops", "transformers", "tensorboard", "scipy", "PyYAML"],
+}
+
+ENV_CELL = '''# ---- environment (do not edit) : local runs override CONFIG with BENCH_* variables (run_local_smoke.py)
+import os, sys, json, time, shutil, platform, subprocess, traceback, importlib
+from pathlib import Path
+E = os.environ.get
+LOCAL = E("BENCH_LOCAL") == "1"
+ON_KAGGLE = "KAGGLE_KERNEL_RUN_TYPE" in os.environ or Path("/kaggle/working").is_dir()
+DATA_ROOT = E("BENCH_DATA_ROOT", DATA_ROOT)
+SMOKE = E("BENCH_SMOKE", "1" if SMOKE else "0") == "1"
+DEVICE = E("BENCH_DEVICE", str(DEVICE))
+SEEDS = json.loads(E("BENCH_SEEDS", json.dumps(SEEDS)))
+ACCOUNT_TAG = E("BENCH_ACCOUNT_TAG", ACCOUNT_TAG)
+WORKERS = int(E("BENCH_WORKERS", "0" if platform.system() == "Windows" else "4"))  # Windows: workers>0 -> paging-file crash
+WORK = Path(E("BENCH_WORK", "/kaggle/working")).resolve()
+WORK.mkdir(parents=True, exist_ok=True)
+os.chdir(WORK)
+for d in ("bench_src/common", "bench_src/runners"):
+    Path(d).mkdir(parents=True, exist_ok=True)
+LAT_WARMUP, LAT_RUNS = (5, 20) if SMOKE else (30, 200)
+if SMOKE:
+    EPOCHS, PATIENCE = 1, 1
+T_START = time.time()
+print(f"LOCAL={LOCAL} KAGGLE={ON_KAGGLE} SMOKE={SMOKE} DEVICE={DEVICE} WORKERS={WORKERS} WORK={WORK}")
+print(f"DATA_ROOT={DATA_ROOT} DATASET_VERSION={DATASET_VERSION} SEEDS={SEEDS} EPOCHS={EPOCHS}")
+'''
+
+INSTALL_CELL = '''# ---- install (pinned; skipped for local runs, which use the project .venv)
+PKGS = {pkgs!r}
+if not LOCAL:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-warn-conflicts", *PKGS], check=True)
+import torch
+if DEVICE != "cpu" and not torch.cuda.is_available():
+    print("no CUDA GPU -> DEVICE=cpu"); DEVICE = "cpu"
+print("torch", torch.__version__, "| CUDA", torch.version.cuda, "|",
+      [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())] or "cpu")
+'''
+
+IMPORT_CELL = '''# ---- import the embedded code
+sys.path.insert(0, str(WORK / "bench_src"))
+from common import dataset as ds, coco_eval, results as res
+from common import profile as prof
+from runners import {runner} as R
+for m in (ds, coco_eval, res, prof, R):
+    importlib.reload(m)
+'''
+
+DATA_CELL = '''# ---- dataset: locate (auto-detect under /kaggle/input), sanity checks, smoke subset, conversions
+data = ds.prepare(DATA_ROOT, WORK / "data_work", need={need!r}, smoke=SMOKE)
+print("COCO ground truth:", data["coco_root"])
+print("YOLO data.yaml   :", data["yolo_yaml"])
+'''
+
+RUN_CELL = '''# ---- train -> predict val+test -> common evaluator -> profile -> ONNX, for each seed
+OUT = WORK / OUT_NAME
+OUT.mkdir(parents=True, exist_ok=True)
+cfg = dict({cfg_items}, device=DEVICE, workers=WORKERS, dataset_version=DATASET_VERSION, account_tag=ACCOUNT_TAG,
+           smoke=SMOKE, runs_dir=str(WORK / "runs"), lat_warmup=LAT_WARMUP, lat_runs=LAT_RUNS)
+R.write_params(OUT / "params.yaml", cfg)
+(OUT / "dataset_report.json").write_text(json.dumps(data["report"], indent=2, default=str))
+deadline = T_START + TIME_BUDGET_H * 3600
+for i, seed in enumerate(SEEDS):
+    left = len(SEEDS) - i
+    cfg["time_budget_h"] = max(0.05, ((deadline - time.time()) / 3600 - 0.4 * left) / left)  # 0.4 h/seed for eval+export
+    print(f"=== seed {{seed}}: training budget {{cfg['time_budget_h']:.2f}} h ===")
+    try:
+        R.run_seed(cfg, seed, data, OUT, WORK / "preds")
+    except Exception:
+        traceback.print_exc()
+print(f"total {{(time.time() - T_START) / 60:.1f}} min")
+'''
+
+ZIP_CELL = '''# ---- one small file to download: json + ONNX + best weights + plots
+for j in sorted(OUT.glob("*_seed*.json")):
+    r = json.loads(j.read_text())
+    print(j.name, "| test mAP50-95", r["test"].get("map"), "| mAP50", r["test"].get("map50"),
+          "| p50", r.get("latency_p50_ms"), "ms | errors:", [e["stage"] for e in r["errors"]])
+ZIP = res.zip_dir(OUT, WORK / f"{OUT_NAME}_results.zip")
+'''
+
+FOOTER_MD = '''## Collect the result
+After **Save Version -> Save & Run All (Commit)** finishes: open the version -> **Output** -> download
+`{zip}` (json + ONNX + best weights + plots). Put it in `underwater/benchmark/results/` and run
+`python underwater/benchmark/aggregate.py`.'''
+
+
+def code(src):
+    return nbf.v4.new_code_cell(src.strip("\n"))
+
+
+def md(src):
+    return nbf.v4.new_markdown_cell(src.strip("\n"))
+
+
+def writefile_cells(runner_file):
+    cells = []
+    for f in COMMON:
+        cells.append(code(f"%%writefile bench_src/common/{f}\n" + (SRC / "common" / f).read_text(encoding="utf-8")))
+    for f in ("__init__.py", runner_file):
+        cells.append(code(f"%%writefile bench_src/runners/{f}\n" + (SRC / "runners" / f).read_text(encoding="utf-8")))
+    return cells
+
+
+def notebook(title_md, config_src, pkgs, runner, need, cfg_items, out_name_expr, zip_name):
+    nb = nbf.v4.new_notebook()
+    nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                   "language_info": {"name": "python"},
+                   "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True, "isGpuEnabled": True}}
+    nb.cells = [md(title_md), code(config_src), code(ENV_CELL + f"OUT_NAME = {out_name_expr}\n"),
+                code(INSTALL_CELL.format(pkgs=pkgs)), md("### Embedded benchmark code (generated from `underwater/benchmark/src/`)"),
+                *writefile_cells(runner + ".py"), code(IMPORT_CELL.format(runner=runner)),
+                code(DATA_CELL.format(need=need)), code(RUN_CELL.format(cfg_items=cfg_items)), code(ZIP_CELL),
+                md(FOOTER_MD.format(zip=zip_name))]
+    return nb
+
+
+COMMON_MD = '''Standardized SmallTrash-Net benchmark: same data and splits, imgsz 640, seeds, and ONE evaluator
+(`common/coco_eval.py`, pycocotools; classes matched by name) for every model.
+Run with **GPU T4 x2, Internet On**, then **Save Version -> Save & Run All (Commit)** (runs in the background, 12 h max).
+Only the CONFIG cell is meant to be edited.'''
+
+NB_ULTRA = dict(
+    title_md="# SmallTrash-Net benchmark: Ultralytics (YOLO11n / YOLO26n / YOLOv12n)\n" + COMMON_MD + '''
+
+Same hyper-parameters for every YOLO model (`params.yaml`): imgsz 640, 100 epochs, patience 20, batch 32 (halved on
+CUDA OOM), cos_lr, default augmentation. ONNX: opset 12, 1x3x640x640, classic head with NMS after inference
+(`nms=None`; YOLO26's NMS-free head needs TensorRT >= 8.5, the Jetson Nano has 8.2).''',
+    config_src='''# ================================ CONFIG (edit here) ================================
+MODEL           = "yolo11n"   # "yolo11n" | "yolo26n" | "yolo12n"  (same hyper-parameters for all)
+DATA_ROOT       = "/kaggle/input/smalltrash-a"  # folder with data.yaml or <split>/_annotations.coco.json (auto-detected under /kaggle/input if wrong)
+DATASET_VERSION = "A"         # "A" = balanced (benchmark) | "B" = balanced + underwater augmentation
+SEEDS           = [0]         # [0] for the benchmark, [0, 1, 2] for the final model
+EPOCHS          = 100
+PATIENCE        = 20
+BATCH           = 32          # halved automatically on CUDA OOM
+SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
+ACCOUNT_TAG     = "account-1" # which Kaggle account ran this (stored in the results json)
+TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+DEVICE          = 0           # 0 = one GPU, "0,1" = both T4s (DDP), "cpu"
+''',
+    pkgs=PINS["ultralytics"], runner="ultralytics_runner", need=("yolo",),
+    cfg_items='model=E("BENCH_MODEL", MODEL), epochs=EPOCHS, patience=PATIENCE, batch=int(E("BENCH_BATCH", BATCH))',
+    out_name_expr='E("BENCH_MODEL", MODEL)', zip_name="<MODEL>_results.zip (e.g. yolo11n_results.zip)",
+)
+
+NB_RFDETR = dict(
+    title_md="# SmallTrash-Net benchmark: RF-DETR Nano\n" + COMMON_MD + '''
+
+RF-DETR Nano (rfdetr 1.13) trained on the COCO export at **resolution 640**: rfdetr requires a multiple of
+patch_size x num_windows = 16 x 2 = 32 for Nano (and its training resize uses multiples of 64), so 640 is used
+as-is. Effective batch 16 (batch_size x grad_accum_steps), rfdetr early stopping (patience 10) and best
+checkpoint. ONNX with rfdetr's exporter (opset 12 tried, opset 17 fallback: GridSample needs >= 16).''',
+    config_src='''# ================================ CONFIG (edit here) ================================
+DATA_ROOT       = "/kaggle/input/smalltrash-a"  # folder with data.yaml or <split>/_annotations.coco.json (auto-detected under /kaggle/input if wrong)
+DATASET_VERSION = "A"         # "A" = balanced (benchmark) | "B" = balanced + underwater augmentation
+SEEDS           = [0]
+EPOCHS          = 100         # early stopping usually ends sooner; TIME_BUDGET_H is the hard stop
+PATIENCE        = 10          # rfdetr early-stopping patience (epochs)
+BATCH_SIZE      = 8           # x grad_accum_steps = 16 effective; halved automatically on CUDA OOM
+SMOKE           = False       # True: 50 train / 20 val / 20 test images, 1 epoch, short latency run
+ACCOUNT_TAG     = "account-2"
+TIME_BUDGET_H   = 10.5        # whole notebook budget; training stops early to finish before Kaggle's 12 h
+DEVICE          = 0           # 0 = GPU, "cpu"
+''',
+    pkgs=PINS["rfdetr"], runner="rfdetr_runner", need=("coco",),
+    cfg_items='epochs=EPOCHS, patience=PATIENCE, batch_size=int(E("BENCH_BATCH", BATCH_SIZE)), '
+              'progress_bar=None if not LOCAL else "tqdm"',
+    out_name_expr='"rfdetr_nano"', zip_name="rfdetr_nano_results.zip",
+)
+
+NOTEBOOKS = {"nb_ultralytics.ipynb": NB_ULTRA, "nb_rfdetr_nano.ipynb": NB_RFDETR}
+
+
+def main(names=None):
+    OUT.mkdir(parents=True, exist_ok=True)
+    try:  # optional third notebook, added once its runner exists
+        from build_notebooks_deim import NB_DEIM  # noqa: F401
+        NOTEBOOKS["nb_deim_dfine_n.ipynb"] = NB_DEIM
+    except ImportError:
+        pass
+    for fname, spec in NOTEBOOKS.items():
+        if names and fname not in names:
+            continue
+        nb = notebook(**spec)
+        nbf.validate(nb)
+        nbf.write(nb, OUT / fname)
+        print(f"wrote {OUT / fname} ({len(nb.cells)} cells)")
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE))
+    main(sys.argv[1:])

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { refresh, useAuth } from "./auth";
 import type { Detection, Drone, Telemetry, TrackPoint } from "./types";
 
 export interface LiveDrone extends Drone {
@@ -47,9 +48,10 @@ export const useStore = create<State>()((set) => ({
   toasts: [],
   setDrones: (list) =>
     set((s) => {
-      const drones = { ...s.drones };
+      // the list is the caller's whole fleet: drones released or reassigned disappear
+      const drones: Record<string, LiveDrone> = {};
       for (const d of list) {
-        const prev = drones[d.id];
+        const prev = s.drones[d.id];
         drones[d.id] = {
           ...d,
           lastRxMs: prev?.lastRxMs ?? (d.last_seen_s_ago != null ? Date.now() - d.last_seen_s_ago * 1000 : null),
@@ -171,15 +173,35 @@ function handle(msg: WsMsg) {
 }
 
 let started = false;
+let socket: WebSocket | null = null;
+let retryTimer: number | undefined;
+
+/** Close the live link and forget everything (sign-out or user switch). */
+export function stopLive() {
+  started = false;
+  window.clearTimeout(retryTimer);
+  socket?.close();
+  socket = null;
+  useStore.setState({ wsConnected: false, drones: {}, detections: {}, tracks: {}, missionStatus: {}, duplicates: {}, events: [], toasts: [] });
+}
 
 export function startLive() {
   if (started) return;
   started = true;
   let delay = 500;
   const connect = () => {
+    if (!started) return;
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    socket = ws;
     let ping: number | undefined;
-    ws.onopen = () => {
+    ws.onopen = async () => {
+      // first message = access token (never in the URL, so it stays out of proxy logs)
+      const token = useAuth.getState().token ?? (await refresh());
+      if (!token || ws.readyState !== WebSocket.OPEN) {
+        ws.close();
+        return;
+      }
+      ws.send(JSON.stringify({ type: "auth", token }));
       delay = 500;
       useStore.setState({ wsConnected: true });
       ping = window.setInterval(() => ws.readyState === WebSocket.OPEN && ws.send("ping"), 20000);
@@ -191,10 +213,12 @@ export function startLive() {
         console.error("bad ws message", e);
       }
     };
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       window.clearInterval(ping);
       useStore.setState({ wsConnected: false });
-      window.setTimeout(connect, delay);
+      if (!started || socket !== ws) return;
+      if (ev.code === 4401) void refresh(); // token expired / rights changed: get a new one before reconnecting
+      retryTimer = window.setTimeout(connect, delay);
       delay = Math.min(delay * 2, 8000);
     };
   };

@@ -1,4 +1,5 @@
-import type { Detection, Drone, GeoPolygon, Mission, Plan, Summary } from "./types";
+import { refresh, useAuth, type Session } from "./auth";
+import type { Credentials, Detection, Drone, DroneModel, GeoPolygon, Mission, Plan, Summary, User } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -6,8 +7,20 @@ export class ApiError extends Error {
   }
 }
 
+/** fetch with the access token; on 401 refresh the session once and retry. */
+async function authFetch(url: string, init: RequestInit = {}, retried = false): Promise<Response> {
+  const token = useAuth.getState().token;
+  const headers = new Headers(init.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const res = await fetch(url, { ...init, headers });
+  if (res.status === 401 && !retried && !url.startsWith("/api/auth/")) {
+    if (await refresh()) return authFetch(url, init, true);
+  }
+  return res;
+}
+
 async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await authFetch(url, {
     method,
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -48,6 +61,21 @@ export function detectionQuery(f: DetectionFilters): string {
   return p.toString();
 }
 
+/** Authenticated download (CSV / GeoJSON exports): fetch as a blob, then save it. */
+export async function download(url: string, filename: string) {
+  const res = await authFetch(url);
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  const href = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
+type NewDrone = { serial_number: string; model_id: number; name?: string; owner_id?: string | null };
+type Created = { drone: Drone; credentials: Credentials; claim_code: string | null };
+
 export const api = {
   plan: (p: PlanParams) => req<Plan>("POST", "/api/missions/plan", p),
   createMission: (p: PlanParams & { name: string; drone_id?: string }) => req<Mission>("POST", "/api/missions", p),
@@ -64,4 +92,24 @@ export const api = {
   networkLoss: (droneId: string, seconds: number) =>
     req<{ cmd_id: string }>("POST", `/api/drones/${droneId}/simulate/network-loss`, { seconds }),
   detections: (f: DetectionFilters) => req<Detection[]>("GET", `/api/detections?${detectionQuery(f)}`),
+  // account
+  changePassword: (current_password: string, new_password: string) =>
+    req<Session>("POST", "/api/auth/password", { current_password, new_password }),
+  // my drones
+  claimDrone: (serial_number: string, claim_code: string) => req<Drone>("POST", "/api/drones/claim", { serial_number, claim_code }),
+  releaseDrone: (id: string) => req<void>("DELETE", `/api/drones/${id}`),
+  models: () => req<DroneModel[]>("GET", "/api/models"),
+  // admin
+  users: () => req<User[]>("GET", "/api/admin/users"),
+  createUser: (u: { email: string; name: string; role: string; password?: string }) => req<User>("POST", "/api/admin/users", u),
+  updateUser: (id: string, u: Partial<Pick<User, "name" | "role" | "active">>) => req<User>("PATCH", `/api/admin/users/${id}`, u),
+  resetPassword: (id: string) => req<User>("POST", `/api/admin/users/${id}/reset-password`),
+  createModel: (m: Partial<DroneModel>) => req<DroneModel>("POST", "/api/admin/models", m),
+  updateModel: (id: number, m: Partial<DroneModel>) => req<DroneModel>("PATCH", `/api/admin/models/${id}`, m),
+  deleteModel: (id: number) => req<void>("DELETE", `/api/admin/models/${id}`),
+  createDrone: (d: NewDrone) => req<Created>("POST", "/api/admin/drones", d),
+  updateDrone: (id: string, d: { owner_id?: string | null; model_id?: number; name?: string; enabled?: boolean }) =>
+    req<Drone>("PATCH", `/api/admin/drones/${id}`, d),
+  claimCode: (id: string) => req<{ claim_code: string; serial_number: string }>("POST", `/api/admin/drones/${id}/claim-code`),
+  rotateCredentials: (id: string) => req<{ credentials: Credentials }>("POST", `/api/admin/drones/${id}/credentials`),
 };

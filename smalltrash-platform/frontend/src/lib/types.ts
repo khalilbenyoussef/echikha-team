@@ -37,6 +37,7 @@ export interface Mission {
   id: string;
   name: string;
   drone_id: string | null;
+  owner_id?: string | null;
   status: MissionStatus;
   altitude_m: number;
   speed_ms: number;
@@ -84,6 +85,64 @@ export interface Drone {
   mock?: boolean | null;
   /** operator guidance in rig mode ("survey line 2: walk to its end - 12 m ...") */
   instruction?: string | null;
+  /** fleet */
+  name?: string | null;
+  serial_number?: string | null;
+  model?: ModelBrief | null;
+  enabled?: boolean;
+  claimed_at?: string | null;
+  /** admin only */
+  owner?: { id: string; email: string; name: string } | null;
+  managed?: boolean;
+  has_claim_code?: boolean;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "customer";
+  active: boolean;
+  created_at: string | null;
+  last_login_at: string | null;
+  drones?: number;
+  missions?: number;
+  temporary_password?: string | null;
+}
+
+export interface ModelBrief {
+  id: number;
+  name: string;
+  chemistry: string;
+  cells: number;
+  capacity_mah: number;
+  nominal_v: number;
+}
+
+export interface DroneModel extends ModelBrief {
+  soc_curve: number[][];
+  usable_pct: number;
+  reserve_pct: number;
+  hover_power_w: number;
+  cruise_power: number[][];
+  takeoff_climb_wh: number;
+  landing_wh: number;
+  turn_s: number;
+  max_speed_ms: number;
+  max_altitude_m: number;
+  camera_hfov_deg: number;
+  max_wind_ms: number | null;
+  correction_factor: number;
+  calibration_reset_at: string | null;
+  energy_wh: number;
+}
+
+export interface Credentials {
+  drone_id: string;
+  mqtt_username: string;
+  mqtt_password: string;
+  drone_token: string;
+  env: string;
 }
 
 export interface Detection {

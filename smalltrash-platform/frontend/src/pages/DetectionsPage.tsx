@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BaseMap, DetectionCard, DetectionMarkers, FitBounds, FlyTo, HeatLayer } from "../components/map";
 import { ClassChip, Legend } from "../components/ui";
-import { api, detectionQuery, type DetectionFilters } from "../lib/api";
+import { api, detectionQuery, download, type DetectionFilters } from "../lib/api";
 import { CLASSES, classColor, classLabel } from "../lib/classes";
 import { fmtDateTime } from "../lib/format";
 import type { Detection, Mission } from "../lib/types";
@@ -85,8 +85,8 @@ export default function DetectionsPage() {
         </label>
         <div className="ml-auto flex items-center gap-2">
           <button onClick={load} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" title="Refresh"><RefreshCw className="h-4 w-4" /></button>
-          <a href={`/api/detections/export.csv?${q}`} className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"><Download className="h-4 w-4" /> CSV</a>
-          <a href={`/api/detections/export.geojson?${q}`} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"><Download className="h-4 w-4" /> GeoJSON</a>
+          <button onClick={() => void download(`/api/detections/export.csv?${q}`, "detections.csv")} className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"><Download className="h-4 w-4" /> CSV</button>
+          <button onClick={() => void download(`/api/detections/export.geojson?${q}`, "detections.geojson")} className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"><Download className="h-4 w-4" /> GeoJSON</button>
         </div>
       </header>
 

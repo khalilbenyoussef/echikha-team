@@ -43,7 +43,13 @@ export default function PlanPage() {
   const [busy, setBusy] = useState<"plan" | "send" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(() => `Beach scan ${new Date().toLocaleDateString(LOCALE)}`);
-  const [droneId, setDroneId] = useState("drone-01");
+  const [droneId, setDroneId] = useState("");
+  // default: the first drone of the user's fleet (online ones first)
+  useEffect(() => {
+    if (droneId && drones[droneId]) return;
+    const list = Object.values(drones).sort((a, b) => Number(b.online) - Number(a.online) || a.id.localeCompare(b.id));
+    if (list.length) setDroneId(list[0].id);
+  }, [drones, droneId]);
 
   useEffect(() => {
     api.drones().then(useStore.getState().setDrones).catch(() => undefined);
@@ -158,12 +164,13 @@ export default function PlanPage() {
                 <label className="block text-sm">
                   <span className="font-medium text-slate-700">Drone</span>
                   <select value={droneId} onChange={(e) => setDroneId(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500">
-                    {(Object.keys(drones).length ? Object.values(drones) : [{ id: "drone-01", online: false }]).map((d) => (
-                      <option key={d.id} value={d.id}>{d.id} · {d.online ? "online" : "offline"}</option>
+                    {Object.values(drones).length === 0 && <option value="">No drone: add one in “My drones”</option>}
+                    {Object.values(drones).map((d) => (
+                      <option key={d.id} value={d.id}>{d.name || d.id} · {d.online ? "online" : "offline"}</option>
                     ))}
                   </select>
                 </label>
-                <button onClick={send} disabled={busy !== null}
+                <button onClick={send} disabled={busy !== null || !droneId}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:opacity-50">
                   {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send to drone
                 </button>

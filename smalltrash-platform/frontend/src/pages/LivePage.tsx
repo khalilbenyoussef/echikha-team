@@ -99,7 +99,7 @@ export default function LivePage() {
   }
 
   const status = liveStatus ?? mission.status;
-  const droneId = mission.drone_id ?? "drone-01";
+  const droneId = mission.drone_id ?? Object.keys(drones)[0] ?? "";
   const drone = drones[droneId];
   const onThisMission = drone?.mission_id === mission.id;
   const { online, inAir } = linkState(drone, now);

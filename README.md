@@ -66,8 +66,10 @@ test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (�
   mAP50-95. On the same 10 classes, the official test gives 0.65 to 0.67, so there is no sign of overfitting to the
   official split. The set is too small to rank models.
 
-**Submission**: `underwater/benchmark/results/submission/echi5a_predictions.json`, from YOLO11n seed 0 (best val
-mAP50-95 of the finished runs). It scores 0.611 mAP50-95 with pycocotools against `coco_test.json` on all 532 test images.
+**Submission**: `underwater/benchmark/results/submission/echi5a_predictions.json`, from **YOLO26n seed 0, the model on
+the board**, so one model serves the submission, the board and the report. It scores **0.616 mAP50-95** (mAP50 0.877)
+with pycocotools against `coco_test.json` on all 532 test images. YOLO11n seed 0 is 0.4 pts better on val, and
+RF-DETR Nano is more accurate but cannot run on the Nano.
 
 ## How to reproduce
 
@@ -79,8 +81,9 @@ mAP50-95 of the finished runs). It scores 0.611 mAP50-95 with pycocotools agains
    account are in `underwater/benchmark/README_benchmark.md` and `underwater/STATUS.md`.
 4. **Aggregate**: put the zips in `underwater/benchmark/results/`, then run
    `python underwater/benchmark/aggregate.py` to get the tables and charts in `results/summary/`.
-5. **Submission**: `python underwater/benchmark/make_submission.py --team echi5a`. It picks the best run on val,
-   writes `<team>_predictions.json` and re-scores it with pycocotools on all test images.
+5. **Submission**: `python underwater/benchmark/make_submission.py --team echi5a --run yolo26n_seed0` (the board
+   model; without `--run` it picks the best run on val). It writes `<team>_predictions.json` and re-scores it with
+   pycocotools on all test images.
 6. **Jetson Nano**: follow `underwater/jetson/SETUP_JETSON.md`, then run `FINAL=<run>_best bash run_all.sh`.
    Copy `out/*.json` to `underwater/benchmark/results/board/` and re-run `aggregate.py`.
 

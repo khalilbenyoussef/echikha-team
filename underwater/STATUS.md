@@ -12,8 +12,10 @@ about **05:30** → Jetson Nano measurement **2026-12-06 9:00** → deadline 12:
 - **Jetson Nano** (TensorRT 8.2 FP16, 640, end-to-end): yolo26n **17.2 FPS / p95 60.0 ms**, yolo11n **16.0 / 64.6 ms**.
   Neither meets FPS >= 30 and p95 < 40 ms; embedded pick yolo26n. FP16 = FP32 accuracy (yolo11n, 200 val images:
   0.6043 vs 0.6040 mAP50-95).
-- **Submission #1 ready**: `benchmark/results/submission/echikha_predictions.json` (yolo11n seed 0, best on val;
-  pycocotools 0.6110 on all 532 test images, 0.41 pt from our evaluator).
+- **Final submission (07:52)**: `benchmark/results/submission/echi5a_predictions.json` = the board model, yolo26n
+  seed 0 (`make_submission.py --team echi5a --run yolo26n_seed0`, team decision: one model for submission, board
+  and report; not RF-DETR); pycocotools 0.6156 on all 532 test images, 0.38 pt from our evaluator. The earlier
+  yolo11n file (echikha, 0.6110) was deleted.
 
 ## Accounts and exact CONFIG
 

@@ -1,6 +1,6 @@
 # Inventory of the repo folder on the laptop
 
-Generated 2026-12-06 07:44 from the working copy of `hachathon/` (read-only listing; nothing below
+Generated 2026-12-06 07:52 from the working copy of `hachathon/` (read-only listing; nothing below
 was uploaded unless its status is `tracked`). Status: **tracked** = in git, **ignored** = kept on this PC only
 (`.gitignore`: datasets, weights, zips, environments, scratch), **untracked** = neither (not committed yet).
 `.git/` is skipped. Sizes are 1024-based.
@@ -10,13 +10,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 `gooba/data_local/underwater_eval/`), the image copies in `underwater/what i test/smalltrash/` and the
 `__pycache__` / `.pytest_cache` folders.
 
-**Total: 112705 files, 8.8 GB**: 1037 tracked (124.1 MB), 111668 ignored (8.7 GB), 0 untracked.
+**Total: 112704 files, 8.8 GB**: 1037 tracked (124.1 MB), 111667 ignored (8.7 GB), 0 untracked.
 
 ## Folders
 
 | Folder | Status | Files | Size |
 |---|---|---|---|
-| `./` (repo root) | mixed: 1037 tracked, 111668 ignored | 112705 | 8.8 GB |
+| `./` (repo root) | mixed: 1037 tracked, 111667 ignored | 112704 | 8.8 GB |
 | `.venv/` (summary) | ignored | 57770 | 5.4 GB |
 | `.venv/Include/` (summary) | empty | 0 | 0 B |
 | `.venv/Lib/` (summary) | ignored | 57631 | 5.4 GB |
@@ -111,13 +111,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `smalltrash-platform/tests/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/__pycache__/` (summary) | ignored | 1 | 24.7 KB |
-| `underwater/` | mixed: 156 tracked, 30579 ignored | 30735 | 2.2 GB |
-| `underwater/benchmark/` | mixed: 146 tracked, 65 ignored | 211 | 730.1 MB |
+| `underwater/` | mixed: 156 tracked, 30578 ignored | 30734 | 2.2 GB |
+| `underwater/benchmark/` | mixed: 146 tracked, 64 ignored | 210 | 728.9 MB |
 | `underwater/benchmark/__pycache__/` (summary) | ignored | 3 | 103.9 KB |
 | `underwater/benchmark/figures/` | tracked | 3 | 400.1 KB |
 | `underwater/benchmark/kaggle_runs/` | tracked | 5 | 475.9 KB |
 | `underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
-| `underwater/benchmark/results/` | mixed: 112 tracked, 43 ignored | 155 | 728.3 MB |
+| `underwater/benchmark/results/` | mixed: 112 tracked, 42 ignored | 154 | 727.1 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 5 tracked, 6 ignored | 11 | 2.1 MB |
@@ -146,7 +146,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/runs/probe_uw/` | tracked | 1 | 307 B |
 | `underwater/benchmark/results/notebook04/runs/yolo11n_base_s0/` | tracked | 1 | 3.1 KB |
 | `underwater/benchmark/results/rfdetr_from_log/` | tracked | 1 | 2.2 KB |
-| `underwater/benchmark/results/submission/` | ignored | 2 | 1.9 MB |
+| `underwater/benchmark/results/submission/` | ignored | 1 | 805.8 KB |
 | `underwater/benchmark/results/summary/` | mixed: 16 tracked, 2 ignored | 18 | 209.0 KB |
 | `underwater/benchmark/results/teammate_yolo12n/` | tracked | 5 | 56.6 KB |
 | `underwater/benchmark/results/yolo11n_results/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
@@ -195,7 +195,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 |---|---|---|
 | `.gitattributes` | 89 B | tracked |
 | `.gitignore` | 984 B | tracked |
-| `README.md` | 7.4 KB | tracked |
+| `README.md` | 7.6 KB | tracked |
 
 ### `archive/`
 
@@ -521,7 +521,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | Path | Size | Status |
 |---|---|---|
 | `underwater/INVENTORY.md` | this file | tracked |
-| `underwater/STATUS.md` | 14.1 KB | tracked |
+| `underwater/STATUS.md` | 14.3 KB | tracked |
 
 ### `underwater/benchmark/`
 
@@ -646,8 +646,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/status.json` | 3.8 KB | tracked |
 | `underwater/benchmark/results/notebook04_results1.zip` | 615.3 MB | ignored |
 | `underwater/benchmark/results/rfdetr_from_log/README.md` | 2.2 KB | tracked |
-| `underwater/benchmark/results/submission/echi5a_predictions.json` | 984.7 KB | ignored |
-| `underwater/benchmark/results/submission/echikha_predictions.json` | 984.7 KB | ignored |
+| `underwater/benchmark/results/submission/echi5a_predictions.json` | 805.8 KB | ignored |
 | `underwater/benchmark/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
 | `underwater/benchmark/results/summary/ablation_table.csv` | 955 B | tracked |
 | `underwater/benchmark/results/summary/ablation_table.md` | 1.5 KB | tracked |

@@ -25,8 +25,10 @@ def pareto(out):
             ax.scatter(p[key], p["map"], s=70, marker="o" if p.get("trusted", True) else "X",
                        color=BLUE if p["pareto"] else GREY, edgecolor="white", linewidth=1, zorder=3)
             name = f"{p['model']} {p['imgsz']}" + (f" {p['precision']}" if "precision" in p else "")
-            # alternate above and below: FP16 and FP32 sit on almost the same height
-            ax.annotate(name, (p[key], p["map"]), xytext=(5, 5 if i % 2 else -11), textcoords="offset points", fontsize=7, color=INK2)
+            # label the front only; models of the same size sit at almost the same place, so one goes above and one below
+            if p["pareto"]:
+                above = p["model"] == max(q["model"] for q in pts)
+                ax.annotate(name, (p[key], p["map"]), xytext=(4, 6 if above else -12), textcoords="offset points", fontsize=7, color=INK2)
         ax.set_xlabel(label)
         ax.set_xlim(0, max((p[key] for p in pts), default=1) * 1.35)
         ax.set_ylim(bottom=0)

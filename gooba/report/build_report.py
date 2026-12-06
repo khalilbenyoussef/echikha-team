@@ -191,7 +191,7 @@ code {{ font-size:8.8pt; }}
 <li>chaque expérience est journalisée ; précision, latence et énergie sont comparées ensemble ;</li>
 <li>une mesure de temps GPU peu plausible (pas plus lente en grande image, ou carte bridée) est refaite puis écartée ; les entraînements de moins de 30 époques ne classent pas les modèles ; seuils choisis par nous.</li>
 </ul>
-{workflow}{figures if figures else '<p>Courbe précision–latence–énergie : ' + TODO + ' (à produire par l’agent avec les poids entraînés).</p>'}
+{workflow}<p>Figure ci-dessous : mesures sur <b>ordinateur portable</b> (CPU, et GPU en lots), pas sur les cartes ; précision sur la validation propre ; 48 expériences réussies, aucune échouée.</p>{figures if figures else '<p>Courbe précision–latence–énergie : ' + TODO + ' (à produire par l’agent avec les poids entraînés).</p>'}
 <p>Rust contre Python (CPU portable, 640 px, 9 tours alternés) : temps par image sans différence nette (70,2 contre 71,3 ms) ; démarrage à froid 241 contre 663 ms ; mémoire de pointe 140 contre 175 Mo. Non essayé sur les cartes.</p>
 
 <h2>7. Mission simulée</h2>

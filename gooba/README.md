@@ -38,6 +38,8 @@ The platform needs `numpy`, `opencv-python` and `onnxruntime`, plus internet for
 
 ## Verified, and not
 - Verified on a laptop: board decoder on the full test set (0.573 against 0.579 on Kaggle); platform tests.
+- The chosen model (C) and the baseline (A, seed 0) weights are here; the other ablation weights are not uploaded yet.
+- Agent run on A and C: `agent/out_real/report.md` (laptop timings).
 - **Never run on a board:** both the Jetson TensorRT path and the Raspberry Pi path. No board number exists yet.
 - Paths to the full dataset (`data_local/underwater/`) are not included: download it from Roboflow if a script needs it.
 - `report/package.py` and `build_report.py` expect Windows with Chrome.
@@ -45,6 +47,6 @@ The platform needs `numpy`, `opencv-python` and `onnxruntime`, plus internet for
 ## Still to do
 1. Board measurements (Pi first), USB wattmeter reading, FP16 accuracy check.
 2. Extra seeds: `underwater/underwater_seeds.ipynb` (A seed 2, C seeds 1-2, D seed 2, about 3.6 h).
-3. Agent results on the trained weights (running now), then rebuild the report.
+3. Rebuild the report after the board measurements (`report/boards/`).
 4. `report/team.json`: team name, members, school. The report PDF still has blanks.
 5. Pitch (5 minutes) and a backup video of the demo.

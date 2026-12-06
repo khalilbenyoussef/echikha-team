@@ -158,8 +158,8 @@ run on Kaggle; round 1 and 2 use `JOB` 1 / 2, so nothing depends on it).
 - The UW-Enh copies are re-encoded as JPEG (quality 95), a small extra compression A0 does not get.
 - `quant_eval_jetson.py` has no UW-Enh option: for an A1/A3 final model it scores raw val images (the FP32-FP16
   difference is still fair, not the absolute mAP).
-- The jury's intermediate FPS / latency steps in `aggregate.py` (`JURY`) are placeholders; only "FPS >= 30 and
-  p95 < 40 ms = full points" is official.
+- Jury scale in `aggregate.py` (`JURY`) = the official one (embedded GPU category, end-to-end at 640): FPS level 1
+  >= 30 (6 pts), 2: 15-30 (4), 3: 5-15 (2), 4: < 5 (1); p95 < 40 ms 4 pts, 40-100 ms 2, > 100 ms 1 (max 10).
 - Ultralytics 8.4.227 prints `WARNING 'half' is deprecated` at prediction: harmless with the pinned version.
 - The laptop's C: drive is nearly full and the Windows paging file grows during runs (free space swung between
   4 and 9 GB today): keep heavy local runs to a minimum.

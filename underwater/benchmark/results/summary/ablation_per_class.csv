@@ -11,3 +11,15 @@ yolo26n,A1,bottle_glass,0.5908,0.59096,0.02
 yolo26n,A1,bag_plastic,0.71027,0.71591,0.56
 yolo26n,A1,tire_rubber,0.86569,0.87465,0.9
 yolo26n,A1,rope_fiber,0.63207,0.64927,1.72
+yolo26n,A2,animal_fish,0.2784,0.22716,-5.12
+yolo26n,A2,can_metal,0.58678,0.55016,-3.66
+yolo26n,A2,bottle_glass,0.5908,0.56982,-2.1
+yolo26n,A2,animal_etc,0.64912,0.63243,-1.67
+yolo26n,A2,bag_plastic,0.71027,0.69597,-1.43
+yolo26n,A2,bottle_plastic,0.68843,0.68115,-0.73
+yolo26n,A2,animal_urchin,0.51982,0.51387,-0.59
+yolo26n,A2,rope_fiber,0.63207,0.62742,-0.47
+yolo26n,A2,animal_sponge,0.70691,0.7027,-0.42
+yolo26n,A2,animal_shells,0.48801,0.48727,-0.07
+yolo26n,A2,tire_rubber,0.86569,0.86519,-0.05
+yolo26n,A2,net_plastic,0.71821,0.71895,0.07

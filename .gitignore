@@ -31,6 +31,7 @@ underwater/benchmark/results/**
 !underwater/benchmark/results/**/*.png
 !underwater/benchmark/results/teammate_yolo12n/*.json
 !underwater/benchmark/results/board/*.json
+!underwater/benchmark/results/board/run*/*.json
 !underwater/benchmark/results/board/tegrastats.log
 underwater/what\ i\ test/
 

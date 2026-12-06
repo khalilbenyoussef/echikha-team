@@ -8,7 +8,8 @@ Inputs (searched recursively, also inside *.zip, from either version of nb_ultra
 without the aug / subset fields count as aug "none", subset "all"), bench_jetson_<engine>[_uw].json from
 jetson/bench_jetson.py, quant_eval_<model>.json from jetson/quant_eval_jetson.py.
 Outputs (--out, default results/summary/): benchmark_table.md / .csv, map_vs_latency.png, map_vs_params.png
-(benchmark config A0 only), map_vs_nano_latency.png (when board files exist), embedded_pick.json,
+(benchmark config A0 only), map_vs_nano_latency.png + jetson_speed.md / .csv (when board files exist; every FP16
+engine measured on the board, board-only engines included), embedded_pick.json,
 ablation_table.md / .csv + ablation_per_class.csv (when a model has runs other than A0), final_vs_base.md / .json
 (FINAL_CFG recommendation on VAL, and the Welch t-test FINAL vs base once both have >= 2 seeds).
 Selection rule (from teammate's notebook 04): choose on VAL, the test split is only reported; UW-Enh (A1, A3) must
@@ -33,13 +34,14 @@ ABLATION_DROP_PTS = 1.0  # flag an ablation config whose mAP drops more than thi
 ABLATION_ORDER = ["noext", "nocp", "A0", "A1", "A2", "A3"]
 ENH_PENALTY_PTS = 1.0  # UW-Enh (A1, A3) must win by >= 1 pt of val mAP50-95 (CPU cost on the Nano; notebook 04's rule)
 
-# ---- Jury scale for the embedded part (Jetson Nano, 640x640). Full points: FPS >= 30 and p95 < 40 ms.
-# The intermediate steps below are placeholders: replace them with the official grid if it differs.
+# ---- Official jury scale, embedded GPU category (Jetson Nano, 640x640, end-to-end). Max 6 + 4 = 10 points.
 JURY = {
-    "fps_levels": [(30.0, 4), (20.0, 3), (10.0, 2), (0.0, 1)],      # (min end-to-end FPS, level)
-    "latency_points": [(40.0, "full"), (60.0, "partial"), (float("inf"), "none")],  # (p95 strictly below, points)
-    "target_fps": 30.0, "target_p95_ms": 40.0,
+    "fps_levels": [(30.0, 1, 6), (15.0, 2, 4), (5.0, 3, 2), (0.0, 4, 1)],  # (min end-to-end FPS, level, points)
+    "p95_points": [(40.0, False, 4), (100.0, True, 2), (None, None, 1)],   # (bound ms, bound included, points)
+    "target_fps": 30.0, "target_p95_ms": 40.0, "max_points": 10,
 }
+# engines measured on the board without a benchmark run json (accuracy not comparable with the benchmark table)
+BOARD_ONLY_SOURCES = {"yolo12n_c_default_s0": "teammate's YOLOv12n study, arm C (separate pipeline, results/teammate_yolo12n/)"}
 FAMILY_ORDER = ["YOLO11", "YOLO26", "YOLOv12", "RF-DETR", "D-FINE"]
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]  # fixed order
 MARKERS = ["o", "s", "D", "^", "v", "P", "X", "*"]
@@ -76,12 +78,14 @@ def load(paths, include_smoke=False):
             # speed depends on the architecture and the pre-processing, not on the training data:
             # key (model, preproc), so yolo26n_A1 and yolo26n_A3 engines share the (yolo26n, uw) measurement
             key = (_model_key(d.get("model") or name[len("bench_jetson_"):-5]), d.get("preproc") or "none")
-            if d.get("precision") == "fp32":  # FP32 engine of the final model: quantization comparison only
-                boards.setdefault("_fp32", {})[key] = {**d, "_src": src}
-            else:
-                boards[key] = {**d, "_src": src}
+            # FP32 engine of the final model: quantization comparison only
+            bucket = boards.setdefault("_fp32", {}) if d.get("precision") == "fp32" else boards
+            if _newer(bucket.get(key), d):  # repeated board runs (board/run1/ ...): the latest measurement counts
+                bucket[key] = {**d, "_src": src}
         elif name.startswith("quant_eval_"):
-            quants[_model_key(d.get("model") or name[len("quant_eval_"):-5])] = {**d, "_src": src}
+            k = _model_key(d.get("model") or name[len("quant_eval_"):-5])
+            if _newer(quants.get(k), d):
+                quants[k] = {**d, "_src": src}
         elif re.match(r".+_seed\d+\.json$", name) and "model" in d and "test" in d:
             if d.get("smoke") and not include_smoke:
                 continue
@@ -92,6 +96,10 @@ def load(paths, include_smoke=False):
             if k not in runs or str(d.get("created")) > str(runs[k].get("created")):
                 runs[k] = {**d, "_src": src}
     return list(runs.values()), boards, quants
+
+
+def _newer(old, new):
+    return old is None or str(new.get("created") or "") >= str(old.get("created") or "")
 
 
 def _model_key(s):
@@ -121,15 +129,28 @@ def _mean_std(v):
 
 
 def fps_level(fps):
+    """(level, points) of an end-to-end FPS on the official scale, (None, None) when not measured."""
     if fps is None:
-        return None
-    return next(lvl for thr, lvl in JURY["fps_levels"] if fps >= thr)
+        return None, None
+    return next((lvl, pts) for thr, lvl, pts in JURY["fps_levels"] if fps >= thr)
 
 
 def latency_points(p95):
     if p95 is None:
         return None
-    return next(pts for thr, pts in JURY["latency_points"] if p95 < thr)
+    for bound, inclusive, pts in JURY["p95_points"]:
+        if bound is None or p95 < bound or (inclusive and p95 == bound):
+            return pts
+
+
+def jury_points(fps, p95):
+    """Embedded-category points: FPS level points + p95 latency points (max JURY['max_points'])."""
+    level, fps_pts = fps_level(fps)
+    lat_pts = latency_points(p95)
+    total = fps_pts + lat_pts if fps_pts is not None and lat_pts is not None else None
+    return {"fps_level": level, "fps_points": fps_pts, "lat_points": lat_pts, "jury_points": total,
+            "meets_target": bool(fps is not None and p95 is not None and fps >= JURY["target_fps"]
+                                 and p95 < JURY["target_p95_ms"])}
 
 
 def summarize(runs, boards, quants):
@@ -176,9 +197,7 @@ def summarize(runs, boards, quants):
             row.update(nano_fps=e2e.get("fps"), nano_p50=e2e.get("p50_ms"), nano_p95=e2e.get("p95_ms"),
                        nano_inf_fps=b.get("inference_only", {}).get("fps"), nano_w=b.get("power_w_usb"),
                        nano_j_per_img=b.get("j_per_image"), nano_precision=b.get("precision"))
-            row["fps_level"], row["lat_points"] = fps_level(row["nano_fps"]), latency_points(row["nano_p95"])
-            row["meets_target"] = bool(row["nano_fps"] and row["nano_p95"] and row["nano_fps"] >= JURY["target_fps"]
-                                       and row["nano_p95"] < JURY["target_p95_ms"])
+            row.update(jury_points(row["nano_fps"], row["nano_p95"]))
         b32 = boards.get("_fp32", {}).get((_model_key(model), pp))
         if b32:
             row["nano_fp32_fps"] = b32.get("end_to_end", {}).get("fps")
@@ -195,7 +214,7 @@ def summarize(runs, boards, quants):
 
 def pick_embedded(rows):
     """Best test mAP50-95 among models meeting FPS >= 30 and p95 < 40 ms on the Nano (end-to-end);
-    otherwise the best FPS level, then the best mAP."""
+    otherwise the most jury points (FPS level + p95 latency), then the best mAP."""
     on_board = [r for r in rows if r.get("nano_fps") is not None and r.get("map") is not None and not r["smoke"]]
     if not on_board:
         on_board = [r for r in rows if r.get("nano_fps") is not None and r.get("map") is not None]
@@ -205,9 +224,10 @@ def pick_embedded(rows):
     if ok:
         best = max(ok, key=lambda r: r["map"])
         return best, f"best test mAP50-95 among {len(ok)} model(s) with Nano FPS >= 30 and p95 < 40 ms"
-    top = max(r["fps_level"] for r in on_board)
-    best = max((r for r in on_board if r["fps_level"] == top), key=lambda r: r["map"])
-    return best, f"no model meets FPS >= 30 and p95 < 40 ms; best mAP in the best FPS level ({top})"
+    top = max(r["jury_points"] for r in on_board)
+    best = max((r for r in on_board if r["jury_points"] == top), key=lambda r: r["map"])
+    return best, (f"no model meets FPS >= 30 and p95 < 40 ms; best test mAP50-95 among the models with the most jury "
+                  f"points ({top}/{JURY['max_points']})")
 
 
 def pareto(points):
@@ -240,10 +260,63 @@ def _f(v, d=3, std=None):
     return f"{s} ± {std:.{d}f}" if std is not None else s
 
 
+JURY_NOTE = ("Jury scale (official, embedded GPU category, end-to-end at 640): FPS level 1 >= 30 FPS = 6 pts, "
+             "level 2 15-30 = 4 pts, level 3 5-15 = 2 pts, level 4 < 5 = 1 pt; p95 < 40 ms = 4 pts, 40-100 ms = 2 pts, "
+             f"> 100 ms = 1 pt; Jury pts = FPS pts + latency pts (max {JURY['max_points']}).")
+
+
+def _jury_cells(r):
+    return [str(r["fps_level"]) if r.get("fps_level") else "-", _f(r.get("fps_points"), 0), _f(r.get("lat_points"), 0),
+            f"{r['jury_points']}/{JURY['max_points']}" if r.get("jury_points") is not None else "-"]
+
+
+def jetson_speed_table(boards, rows, out):
+    """Every FP16 engine measured on the board (benchmark runs and board-only engines): speed, energy, jury points."""
+    by_key = {(_model_key(r["model"]), r["preproc"]): r for r in rows if r["ablation_id"] in ("A0", "A1", None)}
+    items = []
+    for key, b in boards.items():
+        if key == "_fp32":
+            continue
+        e2e = b.get("end_to_end") or {}
+        r = by_key.get(key)
+        src = (f"benchmark run ({r['run_name']})" if r else BOARD_ONLY_SOURCES.get(key[0], "board only (no benchmark run json)"))
+        items.append({"engine": b.get("model") or key[0], "preproc": key[1], "source": src, "board_only": r is None,
+                      "params_m": b.get("params_m"), "gflops": b.get("gflops"), "nano_fps": e2e.get("fps"),
+                      "nano_p50": e2e.get("p50_ms"), "nano_p95": e2e.get("p95_ms"),
+                      "infer_p95": (b.get("inference_only") or {}).get("p95_ms"), "j_per_image": b.get("j_per_image"),
+                      "fps_per_w": b.get("fps_per_w"), "power_w": b.get("power_w_usb") or (b.get("power") or {}).get("pom_5v_in_w_mean"),
+                      "power_source": "USB wattmeter" if b.get("power_w_usb") else b.get("energy_power_source"),
+                      "created": b.get("created"), **jury_points(e2e.get("fps"), e2e.get("p95_ms"))})
+    if not items:
+        return None
+    items.sort(key=lambda x: -(x["nano_fps"] or 0))
+    cols = ["Engine", "Source", "Params (M)", "GFLOPs", "Nano FPS e2e", "Nano p95 (ms)", "J/image", "FPS/W",
+            "FPS level", "FPS pts", "Latency pts", "Jury pts"]
+    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for x in items:
+        lines.append("| " + " | ".join([x["engine"] + (" (+uw)" if x["preproc"] == "uw" else ""), x["source"],
+                                        _f(x["params_m"], 2), _f(x["gflops"], 1), _f(x["nano_fps"], 1),
+                                        _f(x["nano_p95"], 1), _f(x["j_per_image"], 3), _f(x["fps_per_w"], 2),
+                                        *_jury_cells(x)]) + " |")
+    table = "\n".join(lines)
+    notes = ["", "Jetson Nano B01, TensorRT 8.2 FP16, 640x640, batch 1, end-to-end (pre-process + inference + NMS), "
+             "latest measurement per engine. Energy: J/image and FPS/W from "
+             + ", ".join(sorted({f"{x['power_source']} ({x['power_w']} W)" for x in items})) + ".",
+             "Board-only engines have no benchmark run json: their accuracy is not comparable with benchmark_table.md.",
+             JURY_NOTE]
+    (out / "jetson_speed.md").write_text("# Jetson speed by architecture\n\n" + table + "\n" + "\n".join(notes) + "\n",
+                                         encoding="utf-8")
+    with open(out / "jetson_speed.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(items[0].keys()))
+        w.writeheader()
+        w.writerows(items)
+    return table
+
+
 def write_table(rows, pick, out):
     cols = ["Model", "Family", "Data", "Abl.", "Seeds", "Params (M)", "GFLOPs", "Size (MB)", "mAP50-95", "mAP50",
             "Recall", "Unseen mAP50-95", "GPU p50 (ms)", "GPU p95 (ms)", "FPS (GPU)", "Train (min)",
-            "Nano FPS e2e", "Nano p95 (ms)", "FPS level", "Latency pts", "Embedded"]
+            "Nano FPS e2e", "Nano p95 (ms)", "FPS level", "FPS pts", "Latency pts", "Jury pts", "Embedded"]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     csv_rows = []
     for r in rows:
@@ -253,15 +326,15 @@ def write_table(rows, pick, out):
                  _f(r["params_m"], 2), _f(r["gflops"], 1), _f(r["size_mb"], 1),
                  _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]), _f(r["recall"], 3, r["recall_std"]),
                  _f(r["unseen_map"], 3, r["unseen_map_std"]), _f(r["lat_p50"], 2), _f(r["lat_p95"], 2), _f(r["fps_gpu"], 0), _f(r["train_min"], 0),
-                 _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
-                 str(r.get("fps_level") or "-"), r.get("lat_points") or "-", mark]
+                 _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1), *_jury_cells(r), mark]
         lines.append("| " + " | ".join(cells) + " |")
         csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "preproc", "aug", "subset", "ablation_id", "smoke",
                                                "params_m", "gflops", "gflops_fc", "size_mb",
                                                "map", "map_std", "map50", "map50_std", "recall", "recall_std",
                                                "val_map", "unseen_map", "unseen_map50", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
-                                               "fps_level", "lat_points", "meets_target", "fp32_map", "fp16_map", "nano_fp32_fps",
+                                               "fps_level", "fps_points", "lat_points", "jury_points", "meets_target",
+                                               "fp32_map", "fp16_map", "nano_fp32_fps",
                                                "coco_test_map", "coco_test_flag", "accelerator")} | {
                                                                   "seeds": " ".join(map(str, r["seeds"])),
                                                                   "cut_seeds": " ".join(map(str, r["cut"])),
@@ -278,7 +351,7 @@ def write_table(rows, pick, out):
         "Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = "
         "UW-Aug (common/uw_aug.py, training images only); (noext) / (nocp) = train without the Seaclear / copy-paste "
         "images. Abl.: A0 base, A1 UW-Enh, A2 UW-Aug, A3 UW-Aug + UW-Enh, noext, nocp.",
-        f"Jury scale: FPS level {JURY['fps_levels']}; latency points (p95 below) {JURY['latency_points']}.",
+        JURY_NOTE,
     ]
     errs = [f"- {r['run_name']}: failed stages {r['errors']}" for r in rows if r["errors"]]
     cuts = [f"- {r['run_name']}: training cut by the time budget (seed {', '.join(map(str, r['cut']))})"
@@ -523,6 +596,9 @@ def main():
     pick, why = pick_embedded(rows)
     print(write_table(rows, pick, out))
     print(f"\nembedded pick: {pick['run_name'] if pick else '-'} ({why})")
+    speed = jetson_speed_table(boards, rows, out)
+    if speed:
+        print("\nJetson speed by architecture\n" + speed)
     (out / "embedded_pick.json").write_text(json.dumps(
         {"model": pick["model"] if pick else None, "run": pick["run_name"] if pick else None,
          "ablation_id": pick["ablation_id"] if pick else None, "reason": why, "jury": JURY,
@@ -536,6 +612,8 @@ def main():
             scatter(rows, "nano_p95", "Jetson Nano end-to-end latency p95 (ms, TensorRT FP16)",
                     "Accuracy vs board latency", out / "map_vs_nano_latency.png", front=True,
                     vline=(JURY["target_p95_ms"], f"jury target p95 < {JURY['target_p95_ms']:.0f} ms"))]
+    if speed:
+        made += [out / "jetson_speed.md", out / "jetson_speed.csv"]
     abl = ablation_table(rows, out)
     if abl:
         print("\n" + abl)

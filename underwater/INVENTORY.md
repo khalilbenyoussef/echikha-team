@@ -1,6 +1,6 @@
 # Inventory of the repo folder on the laptop
 
-Generated 2026-12-06 07:58 from the working copy of `hachathon/` (read-only listing; nothing below
+Generated 2026-12-06 09:20 from the working copy of `hachathon/` (read-only listing; nothing below
 was uploaded unless its status is `tracked`). Status: **tracked** = in git, **ignored** = kept on this PC only
 (`.gitignore`: datasets, weights, zips, environments, scratch), **untracked** = neither (not committed yet).
 `.git/` is skipped, and so are the local copies of the earlier drone version (not in git; see the git history,
@@ -11,13 +11,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 `gooba/data_local/underwater_eval/`), the image copies in `underwater/what i test/smalltrash/` and the
 `__pycache__` / `.pytest_cache` folders.
 
-**Total: 96623 files, 8.3 GB**: 819 tracked (60.8 MB), 95804 ignored (8.3 GB), 0 untracked.
+**Total: 96632 files, 8.4 GB**: 821 tracked (60.8 MB), 95811 ignored (8.3 GB), 0 untracked.
 
 ## Folders
 
 | Folder | Status | Files | Size |
 |---|---|---|---|
-| `./` (repo root) | mixed: 819 tracked, 95804 ignored | 96623 | 8.3 GB |
+| `./` (repo root) | mixed: 821 tracked, 95811 ignored | 96632 | 8.4 GB |
 | `.venv/` (summary) | ignored | 57770 | 5.4 GB |
 | `.venv/Include/` (summary) | empty | 0 | 0 B |
 | `.venv/Lib/` (summary) | ignored | 57631 | 5.4 GB |
@@ -56,13 +56,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `gooba/report/results/` | tracked | 1 | 50.5 KB |
 | `gooba/underwater/` | tracked | 8 | 133.8 KB |
 | `gooba/underwater/board/` | tracked | 4 | 23.9 KB |
-| `underwater/` | mixed: 156 tracked, 30673 ignored | 30829 | 2.2 GB |
-| `underwater/benchmark/` | mixed: 146 tracked, 64 ignored | 210 | 728.9 MB |
-| `underwater/benchmark/__pycache__/` (summary) | ignored | 3 | 103.9 KB |
+| `underwater/` | mixed: 158 tracked, 30680 ignored | 30838 | 2.3 GB |
+| `underwater/benchmark/` | mixed: 148 tracked, 67 ignored | 215 | 757.9 MB |
+| `underwater/benchmark/__pycache__/` (summary) | ignored | 4 | 122.9 KB |
 | `underwater/benchmark/figures/` | tracked | 3 | 400.1 KB |
 | `underwater/benchmark/kaggle_runs/` | tracked | 5 | 475.9 KB |
 | `underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
-| `underwater/benchmark/results/` | mixed: 112 tracked, 42 ignored | 154 | 727.1 MB |
+| `underwater/benchmark/results/` | mixed: 113 tracked, 44 ignored | 157 | 756.1 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 5 tracked, 6 ignored | 11 | 2.1 MB |
@@ -92,7 +92,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/runs/yolo11n_base_s0/` | tracked | 1 | 3.1 KB |
 | `underwater/benchmark/results/rfdetr_from_log/` | tracked | 1 | 2.2 KB |
 | `underwater/benchmark/results/submission/` | ignored | 1 | 805.8 KB |
-| `underwater/benchmark/results/summary/` | mixed: 16 tracked, 2 ignored | 18 | 209.0 KB |
+| `underwater/benchmark/results/summary/` | mixed: 17 tracked, 2 ignored | 19 | 234.2 KB |
 | `underwater/benchmark/results/teammate_yolo12n/` | tracked | 5 | 56.6 KB |
 | `underwater/benchmark/results/yolo11n_results/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
@@ -119,8 +119,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/data/standin/` (summary) | ignored | 181 | 6.9 MB |
 | `underwater/data/standin_abl/` (summary) | ignored | 199 | 7.6 MB |
 | `underwater/data/weights/` (summary) | ignored | 2 | 10.7 MB |
-| `underwater/deliverables/` | ignored | 95 | 58.4 MB |
-| `underwater/deliverables/echi5a/` | ignored | 94 | 31.7 MB |
+| `underwater/deliverables/` | ignored | 97 | 58.4 MB |
+| `underwater/deliverables/echi5a/` | ignored | 96 | 31.7 MB |
 | `underwater/deliverables/echi5a/code/` | ignored | 57 | 1.2 MB |
 | `underwater/deliverables/echi5a/code/gooba/` | ignored | 30 | 629.1 KB |
 | `underwater/deliverables/echi5a/code/gooba/agent/` | ignored | 19 | 559.2 KB |
@@ -132,8 +132,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/deliverables/echi5a/code/gooba/agent/rs/src/` | ignored | 1 | 31.1 KB |
 | `underwater/deliverables/echi5a/code/gooba/mission_app/` | ignored | 11 | 69.9 KB |
 | `underwater/deliverables/echi5a/code/gooba/mission_app/static/` | ignored | 4 | 27.7 KB |
-| `underwater/deliverables/echi5a/code/underwater/` | ignored | 27 | 627.6 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/` | ignored | 22 | 592.2 KB |
+| `underwater/deliverables/echi5a/code/underwater/` | ignored | 27 | 628.6 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/` | ignored | 22 | 593.2 KB |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/` | ignored | 3 | 333.1 KB |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/src/` | ignored | 12 | 137.0 KB |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/` | ignored | 8 | 77.9 KB |
@@ -141,17 +141,17 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/deliverables/echi5a/code/underwater/jetson/` | ignored | 5 | 35.3 KB |
 | `underwater/deliverables/echi5a/models/` | ignored | 4 | 29.2 MB |
 | `underwater/deliverables/echi5a/rapport/` | empty | 0 | 0 B |
-| `underwater/deliverables/echi5a/results/` | ignored | 31 | 462.5 KB |
+| `underwater/deliverables/echi5a/results/` | ignored | 32 | 487.7 KB |
 | `underwater/deliverables/echi5a/results/board/` | ignored | 7 | 15.2 KB |
 | `underwater/deliverables/echi5a/results/gooba_agent/` | ignored | 2 | 227.0 KB |
 | `underwater/deliverables/echi5a/results/notebook04/` | ignored | 2 | 7.3 KB |
 | `underwater/deliverables/echi5a/results/rfdetr_from_log/` | ignored | 1 | 2.2 KB |
-| `underwater/deliverables/echi5a/results/summary/` | ignored | 18 | 209.0 KB |
+| `underwater/deliverables/echi5a/results/summary/` | ignored | 19 | 234.2 KB |
 | `underwater/deliverables/echi5a/results/teammate_yolo12n/` | ignored | 1 | 1.9 KB |
 | `underwater/jetson/` | mixed: 5 tracked, 1 ignored | 6 | 53.6 KB |
 | `underwater/jetson/__pycache__/` (summary) | ignored | 1 | 18.3 KB |
 | `underwater/reference/` | tracked | 3 | 515.3 KB |
-| `underwater/what i test/` | ignored | 2663 | 878.7 MB |
+| `underwater/what i test/` | ignored | 2665 | 907.6 MB |
 | `underwater/what i test/smalltrash/` | ignored | 2654 | 82.3 MB |
 | `underwater/what i test/smalltrash/data/` (summary) | ignored | 2647 | 71.8 MB |
 | `underwater/what i test/smalltrash/data/test/` (summary) | ignored | 532 | 22.7 MB |
@@ -169,7 +169,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 |---|---|---|
 | `.gitattributes` | 89 B | tracked |
 | `.gitignore` | 1.1 KB | tracked |
-| `README.md` | 7.4 KB | tracked |
+| `README.md` | 8.1 KB | tracked |
 
 ### `data/`
 
@@ -257,13 +257,14 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | Path | Size | Status |
 |---|---|---|
 | `underwater/INVENTORY.md` | this file | tracked |
-| `underwater/STATUS.md` | 14.3 KB | tracked |
+| `underwater/STATUS.md` | 14.7 KB | tracked |
 
 ### `underwater/benchmark/`
 
 | Path | Size | Status |
 |---|---|---|
-| `underwater/benchmark/aggregate.py` | 38.0 KB | tracked |
+| `underwater/benchmark/aggregate.py` | 39.0 KB | tracked |
+| `underwater/benchmark/build_deliverables.py` | 11.3 KB | tracked |
 | `underwater/benchmark/build_notebooks.py` | 24.1 KB | tracked |
 | `underwater/benchmark/eval_extra.py` | 14.9 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_1.jpg` | 99.0 KB | tracked |
@@ -382,25 +383,28 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/status.json` | 3.8 KB | tracked |
 | `underwater/benchmark/results/notebook04_results1.zip` | 615.3 MB | ignored |
 | `underwater/benchmark/results/rfdetr_from_log/README.md` | 2.2 KB | tracked |
+| `underwater/benchmark/results/seeds-base-job1_acc1_results.zip` | 14.5 MB | ignored |
+| `underwater/benchmark/results/seeds-base-job2_acc3_results.zip` | 14.4 MB | ignored |
 | `underwater/benchmark/results/submission/echi5a_predictions.json` | 805.8 KB | ignored |
 | `underwater/benchmark/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
-| `underwater/benchmark/results/summary/ablation_table.csv` | 955 B | tracked |
-| `underwater/benchmark/results/summary/ablation_table.md` | 1.5 KB | tracked |
-| `underwater/benchmark/results/summary/benchmark_table.csv` | 1.3 KB | tracked |
-| `underwater/benchmark/results/summary/benchmark_table.md` | 2.3 KB | tracked |
-| `underwater/benchmark/results/summary/embedded_pick.json` | 2.6 KB | ignored |
+| `underwater/benchmark/results/summary/ablation_table.csv` | 1.2 KB | tracked |
+| `underwater/benchmark/results/summary/ablation_table.md` | 1.8 KB | tracked |
+| `underwater/benchmark/results/summary/benchmark_table.csv` | 1.5 KB | tracked |
+| `underwater/benchmark/results/summary/benchmark_table.md` | 2.4 KB | tracked |
+| `underwater/benchmark/results/summary/embedded_pick.json` | 3.0 KB | ignored |
 | `underwater/benchmark/results/summary/final_vs_base.json` | 1.9 KB | ignored |
-| `underwater/benchmark/results/summary/final_vs_base.md` | 836 B | tracked |
+| `underwater/benchmark/results/summary/final_vs_base.md` | 842 B | tracked |
 | `underwater/benchmark/results/summary/jetson_speed.csv` | 717 B | tracked |
 | `underwater/benchmark/results/summary/jetson_speed.md` | 1.2 KB | tracked |
-| `underwater/benchmark/results/summary/map_vs_latency.png` | 40.5 KB | tracked |
-| `underwater/benchmark/results/summary/map_vs_nano_latency.png` | 49.6 KB | tracked |
-| `underwater/benchmark/results/summary/map_vs_params.png` | 32.6 KB | tracked |
+| `underwater/benchmark/results/summary/map_vs_latency.png` | 46.0 KB | tracked |
+| `underwater/benchmark/results/summary/map_vs_nano_latency.png` | 49.8 KB | tracked |
+| `underwater/benchmark/results/summary/map_vs_params.png` | 38.0 KB | tracked |
 | `underwater/benchmark/results/summary/robustness.csv` | 1.2 KB | tracked |
 | `underwater/benchmark/results/summary/robustness.md` | 3.2 KB | tracked |
 | `underwater/benchmark/results/summary/robustness.png` | 61.5 KB | tracked |
 | `underwater/benchmark/results/summary/seaclear_unseen.csv` | 1.7 KB | tracked |
 | `underwater/benchmark/results/summary/seaclear_unseen.md` | 4.4 KB | tracked |
+| `underwater/benchmark/results/summary/seaclear_unseen_checks.md` | 12.9 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/data_report.json` | 2.4 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/model_info.json` | 255 B | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/README.md` | 1.5 KB | tracked |
@@ -456,6 +460,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 
 | Path | Size | Status |
 |---|---|---|
+| `underwater/deliverables/echi5a/.echi5a_deliverables` | 66 B | ignored |
 | `underwater/deliverables/echi5a/code/gooba/agent/agent.py` | 25.7 KB | ignored |
 | `underwater/deliverables/echi5a/code/gooba/agent/compare.py` | 7.7 KB | ignored |
 | `underwater/deliverables/echi5a/code/gooba/agent/out/compare/compare_latency.png` | 92.4 KB | ignored |
@@ -486,7 +491,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/deliverables/echi5a/code/gooba/mission_app/static/vehicle.js` | 5.2 KB | ignored |
 | `underwater/deliverables/echi5a/code/gooba/mission_app/test_planner.py` | 3.0 KB | ignored |
 | `underwater/deliverables/echi5a/code/gooba/mission_app/test_server.py` | 6.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/aggregate.py` | 38.0 KB | ignored |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/aggregate.py` | 39.0 KB | ignored |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/build_notebooks.py` | 24.1 KB | ignored |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/eval_extra.py` | 14.9 KB | ignored |
 | `underwater/deliverables/echi5a/code/underwater/benchmark/make_submission.py` | 8.1 KB | ignored |
@@ -518,7 +523,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/deliverables/echi5a/models/yolo26n_A2_seed0_best.pt` | 5.2 MB | ignored |
 | `underwater/deliverables/echi5a/models/yolo26n_seed0.onnx` | 9.4 MB | ignored |
 | `underwater/deliverables/echi5a/models/yolo26n_seed0_best.pt` | 5.2 MB | ignored |
-| `underwater/deliverables/echi5a/params_versions.json` | 7.1 KB | ignored |
+| `underwater/deliverables/echi5a/params_versions.json` | 7.7 KB | ignored |
 | `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | ignored |
 | `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | ignored |
 | `underwater/deliverables/echi5a/results/board/bench_jetson_yolo12n_C_default_s0.json` | 2.8 KB | ignored |
@@ -532,23 +537,24 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/deliverables/echi5a/results/notebook04/README.md` | 6.1 KB | ignored |
 | `underwater/deliverables/echi5a/results/rfdetr_from_log/README.md` | 2.2 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/ablation_per_class.csv` | 1.1 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/ablation_table.csv` | 955 B | ignored |
-| `underwater/deliverables/echi5a/results/summary/ablation_table.md` | 1.5 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/benchmark_table.csv` | 1.3 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/benchmark_table.md` | 2.3 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/embedded_pick.json` | 2.6 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/ablation_table.csv` | 1.2 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/ablation_table.md` | 1.8 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/benchmark_table.csv` | 1.5 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/benchmark_table.md` | 2.4 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/embedded_pick.json` | 3.0 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/final_vs_base.json` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/final_vs_base.md` | 836 B | ignored |
+| `underwater/deliverables/echi5a/results/summary/final_vs_base.md` | 842 B | ignored |
 | `underwater/deliverables/echi5a/results/summary/jetson_speed.csv` | 717 B | ignored |
 | `underwater/deliverables/echi5a/results/summary/jetson_speed.md` | 1.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_latency.png` | 40.5 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_nano_latency.png` | 49.6 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_params.png` | 32.6 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/map_vs_latency.png` | 46.0 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/map_vs_nano_latency.png` | 49.8 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/map_vs_params.png` | 38.0 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/robustness.csv` | 1.2 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/robustness.md` | 3.2 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/robustness.png` | 61.5 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/seaclear_unseen.csv` | 1.7 KB | ignored |
 | `underwater/deliverables/echi5a/results/summary/seaclear_unseen.md` | 4.4 KB | ignored |
+| `underwater/deliverables/echi5a/results/summary/seaclear_unseen_checks.md` | 12.9 KB | ignored |
 | `underwater/deliverables/echi5a/results/teammate_yolo12n/summary.md` | 1.9 KB | ignored |
 | `underwater/deliverables/echi5a_deliverables.zip` | 26.7 MB | ignored |
 
@@ -580,6 +586,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/what i test/notebookc55f6ca07b.ipynb` | 322.4 KB | ignored |
 | `underwater/what i test/results.zip` | 180.2 MB | ignored |
 | `underwater/what i test/results1.zip` | 615.3 MB | ignored |
+| `underwater/what i test/seeds-base-job1_acc1_results.zip` | 14.5 MB | ignored |
+| `underwater/what i test/seeds-base-job2_acc3_results.zip` | 14.4 MB | ignored |
 | `underwater/what i test/smalltrash/bench_jetson.py` | 20.2 KB | ignored |
 | `underwater/what i test/smalltrash/build_engines.sh` | 1.5 KB | ignored |
 | `underwater/what i test/smalltrash/models/yolo11n_seed0_best.pt` | 5.2 MB | ignored |

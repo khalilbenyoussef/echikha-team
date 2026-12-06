@@ -1,8 +1,8 @@
 | Model | Abl. | Technique | Seeds | val mAP50-95 | mAP50-95 | mAP50 | Recall | Unseen mAP50-95 | Δ val | Δ mAP50-95 | Δ mAP50 | Δ Recall | Δ Unseen | Nano p95 (ms) | Flag (drop > 1 pt vs A0) | Classes moved > 1 pt |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| yolo26n | A0 | base | 0 | 0.625 | 0.620 | 0.882 | 0.692 | 0.607 | ref | ref | ref | ref | ref | 59.1 | ok | - |
-| yolo26n | A1 | UW-Enh | 0 | 0.598 | 0.609 | 0.857 | 0.692 | 0.594 | -2.7 | -1.1 | -2.5 | -0.0 | -1.3 | - | DROP -2.5 pt | animal_fish -5.9, can_metal -3.2, animal_shells -2.2, animal_etc -2.0, animal_sponge -1.4, net_plastic -1.2, rope_fiber +1.7 |
-| yolo26n | A2 | UW-Aug | 0 | 0.599 | 0.606 | 0.861 | 0.688 | 0.598 | -2.5 | -1.4 | -2.0 | -0.4 | -0.9 | 59.1 | DROP -2.0 pt | animal_fish -5.1, can_metal -3.7, bottle_glass -2.1, animal_etc -1.7, bag_plastic -1.4 |
+| yolo26n | A0 | base | 0,1,2 | 0.621 ± 0.003 | 0.621 ± 0.002 | 0.876 ± 0.006 | 0.696 ± 0.005 | 0.608 ± 0.002 | ref | ref | ref | ref | ref | 59.1 | ok | - |
+| yolo26n | A1 | UW-Enh | 0 | 0.598 | 0.609 | 0.857 | 0.692 | 0.594 | -2.3 | -1.3 | -1.9 | -0.4 | -1.5 | - | DROP -1.9 pt | animal_fish -6.9, animal_shells -2.8, can_metal -1.9, animal_sponge -1.7, animal_etc -1.7 |
+| yolo26n | A2 | UW-Aug | 0 | 0.599 | 0.606 | 0.861 | 0.688 | 0.598 | -2.2 | -1.5 | -1.5 | -0.9 | -1.0 | 59.1 | DROP -1.5 pt | animal_fish -6.2, bottle_glass -2.4, can_metal -2.4, rope_fiber -2.1, bag_plastic -1.8, animal_etc -1.4, animal_urchin -1.2, tire_rubber -1.0, net_plastic +1.6 |
 | yolo26n | A3 | UW-Aug + UW-Enh | - | - | - | - | - | - | - | - | - | - | - | - | not run in the 50-epoch protocol; see notebook 04 augenh_s0: val 0.578 / test 0.589 (25 epochs) | - |
 
 Ablation, common evaluator; mean ± std over seeds when > 1. Δ = config minus A0 of the same model, in mAP points (x100). Choose on VAL; the test columns are reported only.

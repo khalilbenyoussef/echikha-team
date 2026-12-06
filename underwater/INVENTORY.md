@@ -1,27 +1,40 @@
 # Inventory of the repo folder on the laptop
 
-Generated 2026-12-06 03:17 from the working copy of `hachathon/` (read-only listing; nothing below
+Generated 2026-12-06 07:37 from the working copy of `hachathon/` (read-only listing; nothing below
 was uploaded unless its status is `tracked`). Status: **tracked** = in git, **ignored** = kept on this PC only
 (`.gitignore`: datasets, weights, zips, environments, scratch), **untracked** = neither (not committed yet).
 `.git/` is skipped. Sizes are 1024-based.
 
 Bulk folders are summarised per sub-folder (files, size) instead of file by file: the Python environments
-(`.venv/`, `smalltrash-platform/.venv/`), `node_modules/`, the datasets (`underwater/data/`, `data/Data/`),
-the image copies in `underwater/what i test/`, the training scratch `work/` and the `__pycache__` /
-`.pytest_cache` folders.
+(`.venv/`, `smalltrash-platform/.venv/`), `node_modules/`, the datasets (`underwater/data/`, `data/Data/`,
+`gooba/data_local/underwater_eval/`), the image copies in `underwater/what i test/smalltrash/` and the
+`__pycache__` / `.pytest_cache` folders.
 
-**Total: 122176 files, 10.0 GB**: 279 tracked (65.4 MB), 121882 ignored (10.0 GB), 15 untracked.
+**Total: 114790 files, 9.2 GB**: 1028 tracked (124.0 MB), 113760 ignored (9.0 GB), 2 untracked.
 
 ## Folders
 
 | Folder | Status | Files | Size |
 |---|---|---|---|
-| `./` (repo root) | mixed: 279 tracked, 121882 ignored, 15 untracked | 122176 | 10.0 GB |
+| `./` (repo root) | mixed: 1028 tracked, 113760 ignored, 2 untracked | 114790 | 9.2 GB |
 | `.venv/` (summary) | ignored | 57770 | 5.4 GB |
 | `.venv/Include/` (summary) | empty | 0 | 0 B |
 | `.venv/Lib/` (summary) | ignored | 57631 | 5.4 GB |
 | `.venv/Scripts/` (summary) | ignored | 70 | 7.2 MB |
 | `.venv/share/` (summary) | ignored | 64 | 674.4 KB |
+| `archive/` | mixed: 59 tracked, 3 ignored, 1 untracked | 63 | 66.7 MB |
+| `archive/drone_version/` | mixed: 59 tracked, 3 ignored | 62 | 66.7 MB |
+| `archive/drone_version/firmware/` | tracked | 10 | 45.0 KB |
+| `archive/drone_version/firmware/esp32_gps_bridge/` | tracked | 10 | 45.0 KB |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/` | tracked | 8 | 34.2 KB |
+| `archive/drone_version/out/` | mixed: 42 tracked, 3 ignored | 45 | 50.9 MB |
+| `archive/drone_version/out/runs/` | mixed: 29 tracked, 3 ignored | 32 | 26.4 MB |
+| `archive/drone_version/out/runs/smalltrash/` | mixed: 17 tracked, 3 ignored | 20 | 23.6 MB |
+| `archive/drone_version/out/runs/smalltrash/weights/` | ignored | 3 | 19.8 MB |
+| `archive/drone_version/out/runs/smalltrash_val/` | tracked | 12 | 2.8 MB |
+| `archive/drone_version/out/runs/val_official_part0/` | empty | 0 | 0 B |
+| `archive/drone_version/out/runs/val_official_part1/` | empty | 0 | 0 B |
+| `archive/drone_version/out/runs/val_official_part2/` | empty | 0 | 0 B |
 | `data/` | ignored | 7361 | 590.8 MB |
 | `data/Data/` (summary) | ignored | 7356 | 291.0 MB |
 | `data/Data/test/` (summary) | ignored | 358 | 13.9 MB |
@@ -33,17 +46,28 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `data/Data/valid/` (summary) | ignored | 1103 | 43.8 MB |
 | `data/Data/valid/images/` (summary) | ignored | 551 | 42.1 MB |
 | `data/Data/valid/labels/` (summary) | ignored | 551 | 1.1 MB |
-| `firmware/` | tracked | 10 | 45.0 KB |
-| `firmware/esp32_gps_bridge/` | tracked | 10 | 45.0 KB |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/` | tracked | 8 | 34.2 KB |
-| `out/` | mixed: 42 tracked, 3 ignored | 45 | 50.9 MB |
-| `out/runs/` | mixed: 29 tracked, 3 ignored | 32 | 26.4 MB |
-| `out/runs/smalltrash/` | mixed: 17 tracked, 3 ignored | 20 | 23.6 MB |
-| `out/runs/smalltrash/weights/` | ignored | 3 | 19.8 MB |
-| `out/runs/smalltrash_val/` | tracked | 12 | 2.8 MB |
-| `out/runs/val_official_part0/` | empty | 0 | 0 B |
-| `out/runs/val_official_part1/` | empty | 0 | 0 B |
-| `out/runs/val_official_part2/` | empty | 0 | 0 B |
+| `gooba/` | tracked | 660 | 54.4 MB |
+| `gooba/agent/` | tracked | 19 | 559.2 KB |
+| `gooba/agent/out/` | tracked | 3 | 147.7 KB |
+| `gooba/agent/out/compare/` | tracked | 3 | 147.7 KB |
+| `gooba/agent/out_real/` | tracked | 6 | 272.8 KB |
+| `gooba/agent/results/` | tracked | 1 | 50.5 KB |
+| `gooba/agent/rs/` | tracked | 3 | 43.3 KB |
+| `gooba/agent/rs/src/` | tracked | 1 | 31.1 KB |
+| `gooba/data_local/` | tracked | 607 | 52.2 MB |
+| `gooba/data_local/kaggle_run1/` | tracked | 12 | 21.6 MB |
+| `gooba/data_local/kaggle_run1/out/` | tracked | 12 | 21.6 MB |
+| `gooba/data_local/kaggle_run1/out/weights/` | tracked | 3 | 20.7 MB |
+| `gooba/data_local/underwater_eval/` (summary) | tracked | 594 | 30.6 MB |
+| `gooba/data_local/underwater_eval/test_clean/` (summary) | tracked | 297 | 30.5 MB |
+| `gooba/data_local/underwater_eval/test_clean_labels/` (summary) | tracked | 297 | 41.9 KB |
+| `gooba/mission_app/` | tracked | 11 | 69.9 KB |
+| `gooba/mission_app/static/` | tracked | 4 | 27.7 KB |
+| `gooba/report/` | tracked | 14 | 1.4 MB |
+| `gooba/report/agent_out/` | tracked | 2 | 227.0 KB |
+| `gooba/report/results/` | tracked | 1 | 50.5 KB |
+| `gooba/underwater/` | tracked | 8 | 133.8 KB |
+| `gooba/underwater/board/` | tracked | 4 | 23.9 KB |
 | `smalltrash-platform/` | mixed: 158 tracked, 15955 ignored | 16113 | 507.5 MB |
 | `smalltrash-platform/.pytest_cache/` (summary) | ignored | 4 | 613 B |
 | `smalltrash-platform/.venv/` (summary) | ignored | 8904 | 361.9 MB |
@@ -63,9 +87,9 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `smalltrash-platform/broker/certs/` | tracked | 1 | 1.9 KB |
 | `smalltrash-platform/docs/` | tracked | 16 | 15.6 MB |
 | `smalltrash-platform/docs/screenshots/` | tracked | 15 | 15.6 MB |
-| `smalltrash-platform/drone_agent/` | mixed: 36 tracked, 33 ignored | 69 | 573.6 KB |
+| `smalltrash-platform/drone_agent/` | mixed: 36 tracked, 33 ignored | 69 | 573.8 KB |
 | `smalltrash-platform/drone_agent/.pytest_cache/` (summary) | ignored | 4 | 4.5 KB |
-| `smalltrash-platform/drone_agent/agent/` | mixed: 23 tracked, 23 ignored | 46 | 335.6 KB |
+| `smalltrash-platform/drone_agent/agent/` | mixed: 23 tracked, 23 ignored | 46 | 335.7 KB |
 | `smalltrash-platform/drone_agent/agent/__pycache__/` (summary) | ignored | 17 | 145.4 KB |
 | `smalltrash-platform/drone_agent/agent/flight/` | mixed: 5 tracked, 4 ignored | 9 | 69.1 KB |
 | `smalltrash-platform/drone_agent/agent/flight/__pycache__/` (summary) | ignored | 4 | 39.6 KB |
@@ -87,27 +111,49 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `smalltrash-platform/tests/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/__pycache__/` (summary) | ignored | 1 | 24.7 KB |
-| `underwater/` | mixed: 60 tracked, 37927 ignored, 15 untracked | 38002 | 3.4 GB |
-| `underwater/benchmark/` | mixed: 50 tracked, 56 ignored, 15 untracked | 121 | 97.9 MB |
-| `underwater/benchmark/__pycache__/` (summary) | ignored | 1 | 52.7 KB |
+| `underwater/` | mixed: 149 tracked, 32671 ignored | 32820 | 2.5 GB |
+| `underwater/benchmark/` | mixed: 139 tracked, 63 ignored | 202 | 729.0 MB |
+| `underwater/benchmark/__pycache__/` (summary) | ignored | 2 | 90.6 KB |
 | `underwater/benchmark/figures/` | tracked | 3 | 400.1 KB |
 | `underwater/benchmark/kaggle_runs/` | tracked | 5 | 475.9 KB |
 | `underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
-| `underwater/benchmark/results/` | mixed: 18 tracked, 36 ignored, 15 untracked | 69 | 96.2 MB |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 12 ignored, 5 untracked | 17 | 17.4 MB |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 12 ignored, 5 untracked | 17 | 17.4 MB |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 6 ignored, 5 untracked | 11 | 2.1 MB |
-| `underwater/benchmark/results/board/` | mixed: 4 tracked, 2 ignored | 6 | 24.6 KB |
+| `underwater/benchmark/results/` | mixed: 106 tracked, 42 ignored | 148 | 727.2 MB |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 5 tracked, 6 ignored | 11 | 2.1 MB |
+| `underwater/benchmark/results/board/` | mixed: 16 tracked, 6 ignored | 22 | 82.7 KB |
 | `underwater/benchmark/results/board/quant_work/` | ignored | 2 | 15.6 KB |
+| `underwater/benchmark/results/board/run1/` | mixed: 4 tracked, 2 ignored | 6 | 24.6 KB |
+| `underwater/benchmark/results/board/run1/quant_work/` | ignored | 2 | 15.6 KB |
+| `underwater/benchmark/results/board/run2/` | mixed: 5 tracked, 2 ignored | 7 | 27.4 KB |
+| `underwater/benchmark/results/board/run2/quant_work/` | ignored | 2 | 15.6 KB |
+| `underwater/benchmark/results/notebook04/` | tracked | 59 | 372.0 KB |
+| `underwater/benchmark/results/notebook04/edge/` | tracked | 2 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/jobs/` | tracked | 28 | 43.8 KB |
+| `underwater/benchmark/results/notebook04/runs/` | tracked | 14 | 41.1 KB |
+| `underwater/benchmark/results/notebook04/runs/aug_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/augenh_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/base_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/base_s1/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/base_s2/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/enh_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/final_long/` | tracked | 1 | 6.2 KB |
+| `underwater/benchmark/results/notebook04/runs/final_n_s1/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/final_n_s2/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/nocp_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/noext_s0/` | tracked | 1 | 3.1 KB |
+| `underwater/benchmark/results/notebook04/runs/probe_raw/` | tracked | 1 | 306 B |
+| `underwater/benchmark/results/notebook04/runs/probe_uw/` | tracked | 1 | 307 B |
+| `underwater/benchmark/results/notebook04/runs/yolo11n_base_s0/` | tracked | 1 | 3.1 KB |
 | `underwater/benchmark/results/submission/` | ignored | 1 | 984.7 KB |
-| `underwater/benchmark/results/summary/` | mixed: 9 tracked, 2 ignored | 11 | 128.6 KB |
+| `underwater/benchmark/results/summary/` | mixed: 11 tracked, 2 ignored | 13 | 137.0 KB |
 | `underwater/benchmark/results/teammate_yolo12n/` | tracked | 5 | 56.6 KB |
-| `underwater/benchmark/results/yolo11n_results/` | mixed: 8 ignored, 5 untracked | 13 | 17.1 MB |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/` | mixed: 8 ignored, 5 untracked | 13 | 17.1 MB |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/` | mixed: 3 ignored, 5 untracked | 8 | 1.7 MB |
-| `underwater/benchmark/results/yolo26n_results/` | mixed: 8 ignored, 5 untracked | 13 | 16.3 MB |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/` | mixed: 8 ignored, 5 untracked | 13 | 16.3 MB |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/` | mixed: 3 ignored, 5 untracked | 8 | 1.7 MB |
+| `underwater/benchmark/results/yolo11n_results/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/` | mixed: 5 tracked, 3 ignored | 8 | 1.7 MB |
+| `underwater/benchmark/results/yolo26n_results/` | mixed: 5 tracked, 8 ignored | 13 | 16.3 MB |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/` | mixed: 5 tracked, 8 ignored | 13 | 16.3 MB |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/` | mixed: 5 tracked, 3 ignored | 8 | 1.7 MB |
 | `underwater/benchmark/src/` | mixed: 12 tracked, 18 ignored | 30 | 384.2 KB |
 | `underwater/benchmark/src/common/` | mixed: 8 tracked, 14 ignored | 22 | 255.6 KB |
 | `underwater/benchmark/src/common/__pycache__/` (summary) | ignored | 14 | 177.7 KB |
@@ -115,7 +161,7 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/benchmark/src/runners/__pycache__/` (summary) | ignored | 4 | 69.5 KB |
 | `underwater/benchmark/tests/` | mixed: 3 tracked, 1 ignored | 4 | 10.6 KB |
 | `underwater/benchmark/tests/__pycache__/` (summary) | ignored | 1 | 4.7 KB |
-| `underwater/data/` (summary) | ignored | 34195 | 2.8 GB |
+| `underwater/data/` (summary) | ignored | 29944 | 983.0 MB |
 | `underwater/data/ext/` (summary) | ignored | 152 | 3.1 MB |
 | `underwater/data/raw/` (summary) | ignored | 27280 | 603.6 MB |
 | `underwater/data/raw/UW-prepared/` (summary) | ignored | 27280 | 603.6 MB |
@@ -123,38 +169,14 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/data/raw/UW-prepared/test_unseen/` (summary) | ignored | 484 | 12.2 MB |
 | `underwater/data/raw/UW-prepared/train/` (summary) | ignored | 23612 | 518.3 MB |
 | `underwater/data/raw/UW-prepared/val/` (summary) | ignored | 2114 | 49.2 MB |
-| `underwater/data/smoke/` (summary) | ignored | 5647 | 2.1 GB |
+| `underwater/data/robustness_tmp/` (summary) | ignored | 2127 | 350.4 MB |
 | `underwater/data/standin/` (summary) | ignored | 181 | 6.9 MB |
 | `underwater/data/standin_abl/` (summary) | ignored | 199 | 7.6 MB |
-| `underwater/data/test_work/` (summary) | ignored | 456 | 20.3 MB |
-| `underwater/data/test_work2/` (summary) | ignored | 275 | 13.4 MB |
 | `underwater/data/weights/` (summary) | ignored | 2 | 10.7 MB |
 | `underwater/jetson/` | mixed: 5 tracked, 1 ignored | 6 | 53.6 KB |
 | `underwater/jetson/__pycache__/` (summary) | ignored | 1 | 18.3 KB |
 | `underwater/reference/` | tracked | 3 | 515.3 KB |
-| `underwater/what i test/` | ignored | 3675 | 514.1 MB |
-| `underwater/what i test/board_bundle_standin (1)/` | ignored | 105 | 24.4 MB |
-| `underwater/what i test/board_bundle_standin (1)/images/` (summary) | ignored | 100 | 9.1 MB |
-| `underwater/what i test/results/` | ignored | 198 | 183.3 MB |
-| `underwater/what i test/results/out/` | ignored | 197 | 178.0 MB |
-| `underwater/what i test/results/out/train/` | ignored | 172 | 125.7 MB |
-| `underwater/what i test/results/out/train/preflight/` | ignored | 4 | 10.5 MB |
-| `underwater/what i test/results/out/train/preflight/weights/` | ignored | 2 | 10.5 MB |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/` | ignored | 24 | 16.4 MB |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/` | ignored | 24 | 16.5 MB |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/` | ignored | 24 | 16.4 MB |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/` | ignored | 24 | 16.4 MB |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/` | ignored | 24 | 16.5 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/` | ignored | 24 | 16.5 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/` | ignored | 24 | 16.5 MB |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/weights/` | ignored | 2 | 10.6 MB |
-| `underwater/what i test/results/out/weights/` | ignored | 8 | 47.1 MB |
+| `underwater/what i test/` | ignored | 2663 | 878.7 MB |
 | `underwater/what i test/smalltrash/` | ignored | 2654 | 82.3 MB |
 | `underwater/what i test/smalltrash/data/` (summary) | ignored | 2647 | 71.8 MB |
 | `underwater/what i test/smalltrash/data/test/` (summary) | ignored | 532 | 22.7 MB |
@@ -163,18 +185,6 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/what i test/smalltrash/data/valid/images/` (summary) | ignored | 1057 | 49.0 MB |
 | `underwater/what i test/smalltrash/data/valid/labels/` (summary) | ignored | 1057 | 126.2 KB |
 | `underwater/what i test/smalltrash/models/` | ignored | 2 | 10.4 MB |
-| `underwater/what i test/yolo12n/` | ignored | 707 | 5.2 MB |
-| `underwater/what i test/yolo12n/yolov12n/` | ignored | 707 | 5.2 MB |
-| `underwater/what i test/yolo12n/yolov12n/.data/` | ignored | 1 | 40 B |
-| `underwater/what i test/yolo12n/yolov12n/data/` (summary) | ignored | 703 | 5.0 MB |
-| `work/` (summary) | ignored | 2862 | 127.9 MB |
-| `work/camairai/` (summary) | ignored | 135 | 15.9 MB |
-| `work/full/` (summary) | empty | 0 | 0 B |
-| `work/run_20261204_091944/` (summary) | ignored | 129 | 5.0 MB |
-| `work/run_20261205_072035/` (summary) | ignored | 129 | 5.0 MB |
-| `work/run_20261205_074600/` (summary) | ignored | 2342 | 93.6 MB |
-| `work/stitch_test/` (summary) | ignored | 3 | 4.2 MB |
-| `work/tiles/` (summary) | ignored | 122 | 4.2 MB |
 
 ## Files (outside the bulk folders)
 
@@ -183,18 +193,76 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | Path | Size | Status |
 |---|---|---|
 | `.gitattributes` | 89 B | tracked |
-| `.gitignore` | 885 B | tracked |
-| `localtrain.ipynb` | 46.9 KB | tracked |
-| `make_smoketest.py` | 2.3 KB | tracked |
-| `predict_presence.py` | 4.1 KB | tracked |
-| `SmallTrash_Net_Kaggle.ipynb` | 45.9 KB | tracked |
-| `SmallTrash_Net_Kaggle.orig.ipynb` | 18.4 KB | tracked |
-| `smoke_run.log` | 79.1 KB | ignored |
-| `smoke_run1.log` | 39.6 KB | ignored |
-| `smoke_run2_crashed.log` | 19.8 KB | ignored |
-| `smoke_run3_oom.log` | 30.8 KB | ignored |
-| `smoketest.ipynb` | 10.4 MB | tracked |
-| `yolo26n.pt` | 5.3 MB | tracked |
+| `.gitignore` | 984 B | tracked |
+| `README.md` | 6.2 KB | untracked |
+
+### `archive/`
+
+| Path | Size | Status |
+|---|---|---|
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/compass.cpp` | 2.1 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/compass.h` | 835 B | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/config.h` | 1.6 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/esp32_gps_bridge.ino` | 20.5 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/mock_gps.cpp` | 3.8 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/mock_gps.h` | 1.9 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/ubx.cpp` | 2.3 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/esp32_gps_bridge/ubx.h` | 1.2 KB | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/platformio.ini` | 620 B | tracked |
+| `archive/drone_version/firmware/esp32_gps_bridge/README.md` | 10.2 KB | tracked |
+| `archive/drone_version/localtrain.ipynb` | 46.9 KB | tracked |
+| `archive/drone_version/make_smoketest.py` | 2.3 KB | tracked |
+| `archive/drone_version/out/best.onnx` | 9.4 MB | tracked |
+| `archive/drone_version/out/best.pt` | 5.2 MB | tracked |
+| `archive/drone_version/out/check_images.jpg` | 186.7 KB | tracked |
+| `archive/drone_version/out/check_tiles.jpg` | 1.1 MB | tracked |
+| `archive/drone_version/out/REPORT.md` | 12.6 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/args.yaml` | 1.9 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/BoxF1_curve.png` | 106.0 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/BoxP_curve.png` | 107.0 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/BoxPR_curve.png` | 76.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/BoxR_curve.png` | 105.5 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/confusion_matrix.png` | 139.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/confusion_matrix_normalized.png` | 144.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/labels.jpg` | 107.8 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/results.csv` | 445 B | tracked |
+| `archive/drone_version/out/runs/smalltrash/results.png` | 243.8 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/train_batch0.jpg` | 291.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/train_batch1.jpg` | 268.4 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/train_batch2.jpg` | 277.4 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/val_batch0_labels.jpg` | 648.3 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/val_batch0_pred.jpg` | 646.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/val_batch1_labels.jpg` | 359.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/val_batch1_pred.jpg` | 357.2 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash/weights/best.onnx` | 9.4 MB | ignored |
+| `archive/drone_version/out/runs/smalltrash/weights/best.pt` | 5.2 MB | ignored |
+| `archive/drone_version/out/runs/smalltrash/weights/last.pt` | 5.2 MB | ignored |
+| `archive/drone_version/out/runs/smalltrash_val/BoxF1_curve.png` | 106.0 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/BoxP_curve.png` | 107.0 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/BoxPR_curve.png` | 76.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/BoxR_curve.png` | 105.5 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/confusion_matrix.png` | 139.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/confusion_matrix_normalized.png` | 144.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch0_labels.jpg` | 394.8 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch0_pred.jpg` | 392.4 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch1_labels.jpg` | 322.9 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch1_pred.jpg` | 323.3 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch2_labels.jpg` | 359.7 KB | tracked |
+| `archive/drone_version/out/runs/smalltrash_val/val_batch2_pred.jpg` | 357.2 KB | tracked |
+| `archive/drone_version/out/sahi_0.jpg` | 2.5 MB | tracked |
+| `archive/drone_version/out/sahi_1.jpg` | 1.2 MB | tracked |
+| `archive/drone_version/out/sahi_2.jpg` | 623.5 KB | tracked |
+| `archive/drone_version/out/split.csv` | 6.0 KB | tracked |
+| `archive/drone_version/out/stitched_gt_0.jpg` | 2.5 MB | tracked |
+| `archive/drone_version/out/stitched_gt_1.jpg` | 1.2 MB | tracked |
+| `archive/drone_version/out/stitched_gt_2.jpg` | 617.5 KB | tracked |
+| `archive/drone_version/out/submission.csv` | 559 B | tracked |
+| `archive/drone_version/predict_presence.py` | 4.1 KB | tracked |
+| `archive/drone_version/SmallTrash_Net_Kaggle.ipynb` | 45.9 KB | tracked |
+| `archive/drone_version/SmallTrash_Net_Kaggle.orig.ipynb` | 18.4 KB | tracked |
+| `archive/drone_version/smoketest.ipynb` | 10.4 MB | tracked |
+| `archive/drone_version/yolo26n.pt` | 5.3 MB | tracked |
+| `archive/README.md` | 2.2 KB | untracked |
 
 ### `data/`
 
@@ -206,70 +274,76 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `data/Test.csv` | 484 B | ignored |
 | `data/Train.csv` | 1.6 KB | ignored |
 
-### `firmware/`
+### `gooba/`
 
 | Path | Size | Status |
 |---|---|---|
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/compass.cpp` | 2.1 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/compass.h` | 835 B | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/config.h` | 1.6 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/esp32_gps_bridge.ino` | 20.5 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/mock_gps.cpp` | 3.8 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/mock_gps.h` | 1.9 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/ubx.cpp` | 2.3 KB | tracked |
-| `firmware/esp32_gps_bridge/esp32_gps_bridge/ubx.h` | 1.2 KB | tracked |
-| `firmware/esp32_gps_bridge/platformio.ini` | 620 B | tracked |
-| `firmware/esp32_gps_bridge/README.md` | 10.2 KB | tracked |
-
-### `out/`
-
-| Path | Size | Status |
-|---|---|---|
-| `out/best.onnx` | 9.4 MB | tracked |
-| `out/best.pt` | 5.2 MB | tracked |
-| `out/check_images.jpg` | 186.7 KB | tracked |
-| `out/check_tiles.jpg` | 1.1 MB | tracked |
-| `out/REPORT.md` | 12.6 KB | tracked |
-| `out/runs/smalltrash/args.yaml` | 1.9 KB | tracked |
-| `out/runs/smalltrash/BoxF1_curve.png` | 106.0 KB | tracked |
-| `out/runs/smalltrash/BoxP_curve.png` | 107.0 KB | tracked |
-| `out/runs/smalltrash/BoxPR_curve.png` | 76.7 KB | tracked |
-| `out/runs/smalltrash/BoxR_curve.png` | 105.5 KB | tracked |
-| `out/runs/smalltrash/confusion_matrix.png` | 139.7 KB | tracked |
-| `out/runs/smalltrash/confusion_matrix_normalized.png` | 144.7 KB | tracked |
-| `out/runs/smalltrash/labels.jpg` | 107.8 KB | tracked |
-| `out/runs/smalltrash/results.csv` | 445 B | tracked |
-| `out/runs/smalltrash/results.png` | 243.8 KB | tracked |
-| `out/runs/smalltrash/train_batch0.jpg` | 291.7 KB | tracked |
-| `out/runs/smalltrash/train_batch1.jpg` | 268.4 KB | tracked |
-| `out/runs/smalltrash/train_batch2.jpg` | 277.4 KB | tracked |
-| `out/runs/smalltrash/val_batch0_labels.jpg` | 648.3 KB | tracked |
-| `out/runs/smalltrash/val_batch0_pred.jpg` | 646.7 KB | tracked |
-| `out/runs/smalltrash/val_batch1_labels.jpg` | 359.7 KB | tracked |
-| `out/runs/smalltrash/val_batch1_pred.jpg` | 357.2 KB | tracked |
-| `out/runs/smalltrash/weights/best.onnx` | 9.4 MB | ignored |
-| `out/runs/smalltrash/weights/best.pt` | 5.2 MB | ignored |
-| `out/runs/smalltrash/weights/last.pt` | 5.2 MB | ignored |
-| `out/runs/smalltrash_val/BoxF1_curve.png` | 106.0 KB | tracked |
-| `out/runs/smalltrash_val/BoxP_curve.png` | 107.0 KB | tracked |
-| `out/runs/smalltrash_val/BoxPR_curve.png` | 76.7 KB | tracked |
-| `out/runs/smalltrash_val/BoxR_curve.png` | 105.5 KB | tracked |
-| `out/runs/smalltrash_val/confusion_matrix.png` | 139.7 KB | tracked |
-| `out/runs/smalltrash_val/confusion_matrix_normalized.png` | 144.7 KB | tracked |
-| `out/runs/smalltrash_val/val_batch0_labels.jpg` | 394.8 KB | tracked |
-| `out/runs/smalltrash_val/val_batch0_pred.jpg` | 392.4 KB | tracked |
-| `out/runs/smalltrash_val/val_batch1_labels.jpg` | 322.9 KB | tracked |
-| `out/runs/smalltrash_val/val_batch1_pred.jpg` | 323.3 KB | tracked |
-| `out/runs/smalltrash_val/val_batch2_labels.jpg` | 359.7 KB | tracked |
-| `out/runs/smalltrash_val/val_batch2_pred.jpg` | 357.2 KB | tracked |
-| `out/sahi_0.jpg` | 2.5 MB | tracked |
-| `out/sahi_1.jpg` | 1.2 MB | tracked |
-| `out/sahi_2.jpg` | 623.5 KB | tracked |
-| `out/split.csv` | 6.0 KB | tracked |
-| `out/stitched_gt_0.jpg` | 2.5 MB | tracked |
-| `out/stitched_gt_1.jpg` | 1.2 MB | tracked |
-| `out/stitched_gt_2.jpg` | 617.5 KB | tracked |
-| `out/submission.csv` | 559 B | tracked |
+| `gooba/agent/agent.py` | 25.7 KB | tracked |
+| `gooba/agent/compare.py` | 7.7 KB | tracked |
+| `gooba/agent/out/compare/compare_latency.png` | 92.4 KB | tracked |
+| `gooba/agent/out/compare/compare_overhead.png` | 53.3 KB | tracked |
+| `gooba/agent/out/compare/comparison.md` | 2.0 KB | tracked |
+| `gooba/agent/out_real/pareto.json` | 3.6 KB | tracked |
+| `gooba/agent/out_real/pareto.png` | 115.5 KB | tracked |
+| `gooba/agent/out_real/pareto_cpu.json` | 1.1 KB | tracked |
+| `gooba/agent/out_real/report.md` | 5.7 KB | tracked |
+| `gooba/agent/out_real/runs.jsonl` | 35.5 KB | tracked |
+| `gooba/agent/out_real/workflow.png` | 111.5 KB | tracked |
+| `gooba/agent/plan.json` | 512 B | tracked |
+| `gooba/agent/plots.py` | 7.2 KB | tracked |
+| `gooba/agent/README.md` | 1.9 KB | tracked |
+| `gooba/agent/results/results.json` | 50.5 KB | tracked |
+| `gooba/agent/rs/Cargo.lock` | 11.7 KB | tracked |
+| `gooba/agent/rs/Cargo.toml` | 557 B | tracked |
+| `gooba/agent/rs/src/main.rs` | 31.1 KB | tracked |
+| `gooba/agent/rules.json` | 1.8 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/class_balance.png` | 51.7 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/data_report.json` | 2.4 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/degradations.jpg` | 211.2 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/model_info.json` | 255 B | tracked |
+| `gooba/data_local/kaggle_run1/out/results.json` | 50.5 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/samples.jpg` | 112.3 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/summary.md` | 1.9 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/TEAM_predictions.json` | 508.4 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/versions.txt` | 17.8 KB | tracked |
+| `gooba/data_local/kaggle_run1/out/weights/yolo12n_A_default_s0.pt` | 5.3 MB | tracked |
+| `gooba/data_local/kaggle_run1/out/weights/yolo12n_C_default_s0.onnx` | 10.1 MB | tracked |
+| `gooba/data_local/kaggle_run1/out/weights/yolo12n_C_default_s0.pt` | 5.3 MB | tracked |
+| `gooba/data_local/README.md` | 290 B | tracked |
+| `gooba/mission_app/.gitignore` | 37 B | tracked |
+| `gooba/mission_app/config.json` | 1.9 KB | tracked |
+| `gooba/mission_app/planner.py` | 4.9 KB | tracked |
+| `gooba/mission_app/README.md` | 1.8 KB | tracked |
+| `gooba/mission_app/server.py` | 23.6 KB | tracked |
+| `gooba/mission_app/static/app.js` | 17.3 KB | tracked |
+| `gooba/mission_app/static/index.html` | 1.8 KB | tracked |
+| `gooba/mission_app/static/style.css` | 3.4 KB | tracked |
+| `gooba/mission_app/static/vehicle.js` | 5.2 KB | tracked |
+| `gooba/mission_app/test_planner.py` | 3.0 KB | tracked |
+| `gooba/mission_app/test_server.py` | 6.9 KB | tracked |
+| `gooba/README.md` | 3.5 KB | tracked |
+| `gooba/report/agent_out/pareto.png` | 115.5 KB | tracked |
+| `gooba/report/agent_out/workflow.png` | 111.5 KB | tracked |
+| `gooba/report/analyse_data.py` | 5.4 KB | tracked |
+| `gooba/report/build_report.py` | 18.7 KB | tracked |
+| `gooba/report/COMMANDS.md` | 517 B | tracked |
+| `gooba/report/data_stats.json` | 2.3 KB | tracked |
+| `gooba/report/fig_classes.png` | 62.4 KB | tracked |
+| `gooba/report/fig_platform.png` | 253.1 KB | tracked |
+| `gooba/report/fig_quality.png` | 31.3 KB | tracked |
+| `gooba/report/package.py` | 6.5 KB | tracked |
+| `gooba/report/rapport.pdf` | 777.9 KB | tracked |
+| `gooba/report/results/results_run1.json` | 50.5 KB | tracked |
+| `gooba/report/results_from_log.json` | 774 B | tracked |
+| `gooba/report/team.json` | 85 B | tracked |
+| `gooba/underwater/board/board_bench.py` | 16.4 KB | tracked |
+| `gooba/underwater/board/make_bundle.py` | 1.9 KB | tracked |
+| `gooba/underwater/board/README.md` | 2.4 KB | tracked |
+| `gooba/underwater/board/score.py` | 3.3 KB | tracked |
+| `gooba/underwater/nb_source.py` | 28.4 KB | tracked |
+| `gooba/underwater/RELATED_WORK.md` | 9.4 KB | tracked |
+| `gooba/underwater/underwater_seeds.ipynb` | 36.0 KB | tracked |
+| `gooba/underwater/underwater_train.ipynb` | 36.1 KB | tracked |
 
 ### `smalltrash-platform/`
 
@@ -382,7 +456,7 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `smalltrash-platform/drone_agent/jetson.env` | 1.4 KB | ignored |
 | `smalltrash-platform/drone_agent/jetson.env.example` | 1.4 KB | tracked |
 | `smalltrash-platform/drone_agent/pytest.ini` | 55 B | tracked |
-| `smalltrash-platform/drone_agent/README.md` | 19.1 KB | tracked |
+| `smalltrash-platform/drone_agent/README.md` | 19.3 KB | tracked |
 | `smalltrash-platform/drone_agent/requirements-jetson.txt` | 120 B | tracked |
 | `smalltrash-platform/drone_agent/requirements.txt` | 445 B | tracked |
 | `smalltrash-platform/drone_agent/tests/test_failsafe_and_sim.py` | 5.2 KB | tracked |
@@ -452,7 +526,7 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 
 | Path | Size | Status |
 |---|---|---|
-| `underwater/benchmark/aggregate.py` | 33.2 KB | tracked |
+| `underwater/benchmark/aggregate.py` | 38.0 KB | tracked |
 | `underwater/benchmark/build_notebooks.py` | 24.1 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_1.jpg` | 99.0 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_2.jpg` | 118.0 KB | tracked |
@@ -468,16 +542,17 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/benchmark/notebooks/nb_ultralytics.ipynb` | 147.2 KB | tracked |
 | `underwater/benchmark/README_benchmark.md` | 17.4 KB | tracked |
 | `underwater/benchmark/requirements_benchmark.txt` | 903 B | tracked |
+| `underwater/benchmark/results/abl-1-job2_acc6_results.zip` | 15.3 MB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results.zip` | 14.8 MB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/params.yaml` | 323 B | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_args.yaml` | 1.7 KB | ignored |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_BoxF1_curve.png` | 414.7 KB | untracked |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_BoxPR_curve.png` | 284.0 KB | untracked |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_confusion_matrix_normalized.png` | 323.3 KB | untracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_BoxF1_curve.png` | 414.7 KB | tracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_BoxPR_curve.png` | 284.0 KB | tracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_confusion_matrix_normalized.png` | 323.3 KB | tracked |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_labels.jpg` | 176.9 KB | ignored |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_results.csv` | 6.3 KB | untracked |
-| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_results.png` | 259.4 KB | untracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_results.csv` | 6.3 KB | tracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_results.png` | 259.4 KB | tracked |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_val_batch0_pred.jpg` | 311.4 KB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/uw_example_1.jpg` | 67.0 KB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/uw_example_2.jpg` | 136.3 KB | ignored |
@@ -488,21 +563,99 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/yolo26n_A1_seed0_coco_test.json` | 775.8 KB | ignored |
 | `underwater/benchmark/results/board/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | tracked |
 | `underwater/benchmark/results/board/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/bench_jetson_yolo12n_C_default_s0.json` | 2.8 KB | tracked |
 | `underwater/benchmark/results/board/bench_jetson_yolo26n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/bench_jetson_yolo26n_seed0_best_fp32.json` | 2.8 KB | tracked |
 | `underwater/benchmark/results/board/quant_eval_yolo11n_seed0_best.json` | 598 B | tracked |
+| `underwater/benchmark/results/board/quant_eval_yolo26n_seed0_best.json` | 601 B | tracked |
 | `underwater/benchmark/results/board/quant_work/val_subset.txt` | 15.3 KB | ignored |
 | `underwater/benchmark/results/board/quant_work/val_subset.yaml` | 292 B | ignored |
+| `underwater/benchmark/results/board/run1/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run1/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run1/bench_jetson_yolo26n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run1/quant_eval_yolo11n_seed0_best.json` | 598 B | tracked |
+| `underwater/benchmark/results/board/run1/quant_work/val_subset.txt` | 15.3 KB | ignored |
+| `underwater/benchmark/results/board/run1/quant_work/val_subset.yaml` | 292 B | ignored |
+| `underwater/benchmark/results/board/run2/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run2/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run2/bench_jetson_yolo12n_C_default_s0.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run2/bench_jetson_yolo26n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/benchmark/results/board/run2/quant_eval_yolo11n_seed0_best.json` | 598 B | tracked |
+| `underwater/benchmark/results/board/run2/quant_work/val_subset.txt` | 15.3 KB | ignored |
+| `underwater/benchmark/results/board/run2/quant_work/val_subset.yaml` | 292 B | ignored |
+| `underwater/benchmark/results/notebook04/ablation.csv` | 738 B | tracked |
+| `underwater/benchmark/results/notebook04/balance.csv` | 639 B | tracked |
+| `underwater/benchmark/results/notebook04/balance.png` | 53.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/config_summary.csv` | 1.2 KB | tracked |
+| `underwater/benchmark/results/notebook04/edge/config.json` | 800 B | tracked |
+| `underwater/benchmark/results/notebook04/edge/README_BOARD.md` | 2.3 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/aug_s0.cfg.json` | 645 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/aug_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/augenh_s0.cfg.json` | 651 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/augenh_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s0.cfg.json` | 648 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s1.cfg.json` | 648 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s1.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s2.cfg.json` | 648 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/base_s2.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/enh_s0.cfg.json` | 646 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/enh_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_long.cfg.json` | 653 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_long.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_n_s1.cfg.json` | 653 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_n_s1.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_n_s2.cfg.json` | 653 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/final_n_s2.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/nocp_s0.cfg.json` | 649 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/nocp_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/noext_s0.cfg.json` | 652 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/noext_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/probe_raw.cfg.json` | 651 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/probe_raw.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/probe_uw.cfg.json` | 648 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/probe_uw.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/jobs/yolo11n_base_s0.cfg.json` | 664 B | tracked |
+| `underwater/benchmark/results/notebook04/jobs/yolo11n_base_s0.json` | 2.5 KB | tracked |
+| `underwater/benchmark/results/notebook04/multiarch.csv` | 161 B | tracked |
+| `underwater/benchmark/results/notebook04/params_versions.json` | 76.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/pareto_t4.csv` | 287 B | tracked |
+| `underwater/benchmark/results/notebook04/pareto_t4.png` | 77.3 KB | tracked |
+| `underwater/benchmark/results/notebook04/per_class.csv` | 744 B | tracked |
+| `underwater/benchmark/results/notebook04/prepared.json` | 60.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/quantization.csv` | 383 B | tracked |
+| `underwater/benchmark/results/notebook04/README.md` | 6.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/results.csv` | 2.7 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/aug_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/augenh_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/base_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/base_s1/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/base_s2/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/enh_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/final_long/results.csv` | 6.2 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/final_n_s1/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/final_n_s2/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/nocp_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/noext_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/runs/probe_raw/results.csv` | 306 B | tracked |
+| `underwater/benchmark/results/notebook04/runs/probe_uw/results.csv` | 307 B | tracked |
+| `underwater/benchmark/results/notebook04/runs/yolo11n_base_s0/results.csv` | 3.1 KB | tracked |
+| `underwater/benchmark/results/notebook04/seeds_test.csv` | 494 B | tracked |
+| `underwater/benchmark/results/notebook04/status.json` | 3.8 KB | tracked |
+| `underwater/benchmark/results/notebook04_results1.zip` | 615.3 MB | ignored |
 | `underwater/benchmark/results/submission/echikha_predictions.json` | 984.7 KB | ignored |
-| `underwater/benchmark/results/summary/ablation_per_class.csv` | 592 B | tracked |
-| `underwater/benchmark/results/summary/ablation_table.csv` | 667 B | tracked |
-| `underwater/benchmark/results/summary/ablation_table.md` | 1.3 KB | tracked |
-| `underwater/benchmark/results/summary/benchmark_table.csv` | 1.0 KB | tracked |
-| `underwater/benchmark/results/summary/benchmark_table.md` | 1.8 KB | tracked |
-| `underwater/benchmark/results/summary/embedded_pick.json` | 2.3 KB | ignored |
-| `underwater/benchmark/results/summary/final_vs_base.json` | 1.8 KB | ignored |
-| `underwater/benchmark/results/summary/final_vs_base.md` | 817 B | tracked |
+| `underwater/benchmark/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
+| `underwater/benchmark/results/summary/ablation_table.csv` | 955 B | tracked |
+| `underwater/benchmark/results/summary/ablation_table.md` | 1.5 KB | tracked |
+| `underwater/benchmark/results/summary/benchmark_table.csv` | 1.3 KB | tracked |
+| `underwater/benchmark/results/summary/benchmark_table.md` | 2.3 KB | tracked |
+| `underwater/benchmark/results/summary/embedded_pick.json` | 2.6 KB | ignored |
+| `underwater/benchmark/results/summary/final_vs_base.json` | 1.9 KB | ignored |
+| `underwater/benchmark/results/summary/final_vs_base.md` | 836 B | tracked |
+| `underwater/benchmark/results/summary/jetson_speed.csv` | 717 B | tracked |
+| `underwater/benchmark/results/summary/jetson_speed.md` | 1.2 KB | tracked |
 | `underwater/benchmark/results/summary/map_vs_latency.png` | 40.5 KB | tracked |
-| `underwater/benchmark/results/summary/map_vs_nano_latency.png` | 45.2 KB | tracked |
+| `underwater/benchmark/results/summary/map_vs_nano_latency.png` | 49.6 KB | tracked |
 | `underwater/benchmark/results/summary/map_vs_params.png` | 32.6 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/data_report.json` | 2.4 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/model_info.json` | 255 B | tracked |
@@ -513,12 +666,12 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/benchmark/results/yolo11n_results/yolo11n/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/params.yaml` | 303 B | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_args.yaml` | 1.7 KB | ignored |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_BoxF1_curve.png` | 407.9 KB | untracked |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_BoxPR_curve.png` | 278.7 KB | untracked |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_confusion_matrix_normalized.png` | 321.6 KB | untracked |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_BoxF1_curve.png` | 407.9 KB | tracked |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_BoxPR_curve.png` | 278.7 KB | tracked |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_confusion_matrix_normalized.png` | 321.6 KB | tracked |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_labels.jpg` | 176.9 KB | ignored |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_results.csv` | 6.3 KB | untracked |
-| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_results.png` | 277.2 KB | untracked |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_results.csv` | 6.3 KB | tracked |
+| `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_results.png` | 277.2 KB | tracked |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_val_batch0_pred.jpg` | 267.5 KB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/yolo11n_seed0.json` | 5.3 KB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/yolo11n_seed0.onnx` | 10.2 MB | ignored |
@@ -527,16 +680,17 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/benchmark/results/yolo26n_results/yolo26n/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/params.yaml` | 303 B | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_args.yaml` | 1.7 KB | ignored |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_BoxF1_curve.png` | 410.4 KB | untracked |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_BoxPR_curve.png` | 278.2 KB | untracked |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_confusion_matrix_normalized.png` | 321.4 KB | untracked |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_BoxF1_curve.png` | 410.4 KB | tracked |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_BoxPR_curve.png` | 278.2 KB | tracked |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_confusion_matrix_normalized.png` | 321.4 KB | tracked |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_labels.jpg` | 176.9 KB | ignored |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_results.csv` | 6.3 KB | untracked |
-| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_results.png` | 269.5 KB | untracked |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_results.csv` | 6.3 KB | tracked |
+| `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_results.png` | 269.5 KB | tracked |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_val_batch0_pred.jpg` | 266.3 KB | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/yolo26n_seed0.json` | 5.3 KB | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/yolo26n_seed0.onnx` | 9.4 MB | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/yolo26n_seed0_best.pt` | 5.2 MB | ignored |
+| `underwater/benchmark/robustness.py` | 18.6 KB | tracked |
 | `underwater/benchmark/run_local_smoke.py` | 4.2 KB | tracked |
 | `underwater/benchmark/src/common/__init__.py` | 87 B | tracked |
 | `underwater/benchmark/src/common/coco_eval.py` | 7.8 KB | tracked |
@@ -577,213 +731,11 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | Path | Size | Status |
 |---|---|---|
 | `underwater/what i test/04-train-underwater-jetson (3).ipynb` | 101.7 KB | ignored |
-| `underwater/what i test/board_bundle_standin (1).zip` | 21.9 MB | ignored |
-| `underwater/what i test/board_bundle_standin (1)/board_bench.py` | 16.7 KB | ignored |
-| `underwater/what i test/board_bundle_standin (1)/info.json` | 447 B | ignored |
-| `underwater/what i test/board_bundle_standin (1)/model.onnx` | 10.1 MB | ignored |
-| `underwater/what i test/board_bundle_standin (1)/model.pt` | 5.2 MB | ignored |
-| `underwater/what i test/board_bundle_standin (1)/README.md` | 2.5 KB | ignored |
+| `underwater/what i test/05-seaclear-unseen-40.ipynb` | 15.2 KB | ignored |
 | `underwater/what i test/notebook9d57038b72.ipynb` | 125.3 KB | ignored |
 | `underwater/what i test/notebookc55f6ca07b.ipynb` | 322.4 KB | ignored |
 | `underwater/what i test/results.zip` | 180.2 MB | ignored |
-| `underwater/what i test/results/out/class_balance.png` | 51.7 KB | ignored |
-| `underwater/what i test/results/out/data_report.json` | 2.4 KB | ignored |
-| `underwater/what i test/results/out/degradations.jpg` | 211.2 KB | ignored |
-| `underwater/what i test/results/out/model_info.json` | 255 B | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_A_default_s0.json` | 585.3 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_A_default_s1.json` | 584.6 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_B_default_s0.json` | 601.3 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_C_default_s0.json` | 508.4 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_D_adamw_cos_s0.json` | 823.7 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_D_default_s0.json` | 579.9 KB | ignored |
-| `underwater/what i test/results/out/predictions_yolo12n_D_default_s1.json` | 627.0 KB | ignored |
-| `underwater/what i test/results/out/results.json` | 50.5 KB | ignored |
-| `underwater/what i test/results/out/samples.jpg` | 112.3 KB | ignored |
-| `underwater/what i test/results/out/summary.md` | 1.9 KB | ignored |
-| `underwater/what i test/results/out/TEAM_predictions.json` | 508.4 KB | ignored |
-| `underwater/what i test/results/out/test_file_names.json` | 41.9 KB | ignored |
-| `underwater/what i test/results/out/train/preflight/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/preflight/results.csv` | 309 B | ignored |
-| `underwater/what i test/results/out/train/preflight/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/preflight/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/BoxF1_curve.png` | 402.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/BoxP_curve.png` | 298.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/BoxPR_curve.png` | 278.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/BoxR_curve.png` | 355.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/confusion_matrix.png` | 293.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/confusion_matrix_normalized.png` | 316.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/results.png` | 247.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch0.jpg` | 307.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch1.jpg` | 388.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch12800.jpg` | 285.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch12801.jpg` | 273.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch12802.jpg` | 293.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/train_batch2.jpg` | 322.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch0_pred.jpg` | 199.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch1_pred.jpg` | 316.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/val_batch2_pred.jpg` | 376.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s0/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/BoxF1_curve.png` | 408.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/BoxP_curve.png` | 298.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/BoxPR_curve.png` | 279.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/BoxR_curve.png` | 353.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/confusion_matrix.png` | 293.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/confusion_matrix_normalized.png` | 324.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/results.png` | 257.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch0.jpg` | 437.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch1.jpg` | 356.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch12800.jpg` | 265.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch12801.jpg` | 274.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch12802.jpg` | 286.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/train_batch2.jpg` | 298.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch0_pred.jpg` | 200.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch1_pred.jpg` | 324.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/val_batch2_pred.jpg` | 378.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_A_default_s1/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/BoxF1_curve.png` | 401.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/BoxP_curve.png` | 294.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/BoxPR_curve.png` | 287.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/BoxR_curve.png` | 357.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/confusion_matrix.png` | 291.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/confusion_matrix_normalized.png` | 323.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/results.png` | 255.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch0.jpg` | 304.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch1.jpg` | 384.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch12800.jpg` | 284.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch12801.jpg` | 272.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch12802.jpg` | 291.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/train_batch2.jpg` | 322.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch0_pred.jpg` | 200.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch1_pred.jpg` | 333.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/val_batch2_pred.jpg` | 364.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_B_default_s0/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/BoxF1_curve.png` | 400.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/BoxP_curve.png` | 290.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/BoxPR_curve.png` | 279.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/BoxR_curve.png` | 359.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/confusion_matrix.png` | 295.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/confusion_matrix_normalized.png` | 316.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/results.png` | 249.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch0.jpg` | 298.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch1.jpg` | 383.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch12800.jpg` | 281.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch12801.jpg` | 272.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch12802.jpg` | 283.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/train_batch2.jpg` | 320.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch0_pred.jpg` | 199.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch1_pred.jpg` | 315.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/val_batch2_pred.jpg` | 369.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_C_default_s0/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/BoxF1_curve.png` | 418.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/BoxP_curve.png` | 308.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/BoxPR_curve.png` | 290.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/BoxR_curve.png` | 368.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/confusion_matrix.png` | 310.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/confusion_matrix_normalized.png` | 326.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/results.csv` | 6.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/results.png` | 252.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch0.jpg` | 362.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch1.jpg` | 369.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch12800.jpg` | 291.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch12801.jpg` | 277.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch12802.jpg` | 284.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/train_batch2.jpg` | 324.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch0_pred.jpg` | 199.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch1_pred.jpg` | 350.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/val_batch2_pred.jpg` | 380.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_adamw_cos_s0/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/BoxF1_curve.png` | 414.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/BoxP_curve.png` | 300.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/BoxPR_curve.png` | 287.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/BoxR_curve.png` | 368.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/confusion_matrix.png` | 295.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/confusion_matrix_normalized.png` | 320.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/results.png` | 262.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch0.jpg` | 362.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch1.jpg` | 369.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch12800.jpg` | 291.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch12801.jpg` | 277.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch12802.jpg` | 284.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/train_batch2.jpg` | 324.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch0_pred.jpg` | 199.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch1_pred.jpg` | 327.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/val_batch2_pred.jpg` | 368.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s0/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/args.yaml` | 1.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/BoxF1_curve.png` | 410.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/BoxP_curve.png` | 307.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/BoxPR_curve.png` | 281.9 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/BoxR_curve.png` | 356.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/confusion_matrix.png` | 298.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/confusion_matrix_normalized.png` | 320.7 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/labels.jpg` | 187.0 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/results.csv` | 6.2 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/results.png` | 258.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch0.jpg` | 434.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch1.jpg` | 355.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch12800.jpg` | 275.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch12801.jpg` | 274.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch12802.jpg` | 280.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/train_batch2.jpg` | 329.4 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch0_labels.jpg` | 191.1 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch0_pred.jpg` | 200.6 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch1_labels.jpg` | 296.5 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch1_pred.jpg` | 323.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch2_labels.jpg` | 341.3 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/val_batch2_pred.jpg` | 373.8 KB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/weights/best.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/train/yolo12n_D_default_s1/weights/last.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/versions.txt` | 17.8 KB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_A_default_s0.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_A_default_s1.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_B_default_s0.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_C_default_s0.onnx` | 10.1 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_C_default_s0.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_D_adamw_cos_s0.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_D_default_s0.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/out/weights/yolo12n_D_default_s1.pt` | 5.3 MB | ignored |
-| `underwater/what i test/results/yolo12n.pt` | 5.3 MB | ignored |
+| `underwater/what i test/results1.zip` | 615.3 MB | ignored |
 | `underwater/what i test/smalltrash/bench_jetson.py` | 20.2 KB | ignored |
 | `underwater/what i test/smalltrash/build_engines.sh` | 1.5 KB | ignored |
 | `underwater/what i test/smalltrash/models/yolo11n_seed0_best.pt` | 5.2 MB | ignored |
@@ -794,10 +746,3 @@ the image copies in `underwater/what i test/`, the training scratch `work/` and 
 | `underwater/what i test/uw-a0-yolo26nn.ipynb` | 127.3 KB | ignored |
 | `underwater/what i test/uw-bench-rfdetr.ipynb` | 94.4 KB | ignored |
 | `underwater/what i test/uw-bench-yolo11n.ipynb` | 127.4 KB | ignored |
-| `underwater/what i test/yolo11n.pt` | 5.4 MB | ignored |
-| `underwater/what i test/yolo12n.zip` | 5.3 MB | ignored |
-| `underwater/what i test/yolo12n/yolov12n/.data/serialization_id` | 40 B | ignored |
-| `underwater/what i test/yolo12n/yolov12n/byteorder` | 6 B | ignored |
-| `underwater/what i test/yolo12n/yolov12n/data.pkl` | 177.4 KB | ignored |
-| `underwater/what i test/yolo12n/yolov12n/version` | 2 B | ignored |
-| `underwater/what i test/yolo26n.pt` | 5.3 MB | ignored |

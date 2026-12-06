@@ -9,7 +9,7 @@ It reads:
 It streams them to the Jetson over USB as **JSON lines**, and it drives a buzzer and an LED so the operator gets feedback.
 
 On the Jetson, the drone agent reads this stream in rig mode (`FLIGHT=rig`), using the same MQTT contract as
-the drone (see [drone_agent/README.md](../../smalltrash-platform/drone_agent/README.md)). In the pitch, this rig is
+the drone (see [drone_agent/README.md](../../../../smalltrash-platform/drone_agent/README.md)). In the pitch, this rig is
 the drone's "brain": later it is mounted on the real airframe and the flight comes from ArduPilot through MAVSDK.
 
 ```mermaid

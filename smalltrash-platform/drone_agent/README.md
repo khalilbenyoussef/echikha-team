@@ -9,7 +9,7 @@ This is the program that runs on the drone. With the default settings it is a **
 On the Jetson Nano, the same code drives real hardware. Only environment variables change:
 
 - **`FLIGHT=rig` — the jury prototype.** An ESP32 + u-blox NEO-7M GPS + battery divider
-  ([firmware](../firmware/esp32_gps_bridge/README.md)) is plugged into the Jetson over USB, with a USB webcam.
+  ([firmware](../../archive/drone_version/firmware/esp32_gps_bridge/README.md)) is plugged into the Jetson over USB, with a USB webcam.
   An operator carries the rig along the planned lines and the agent tells them where to walk.
 - **`FLIGHT=mavsdk` — the future drone.** The Jetson talks to an ArduPilot flight controller.
 
@@ -70,7 +70,7 @@ agent/
 | `CAMERA_HFOV_DEG` | `0` | horizontal field of view; when set, it replaces `SENSOR_WIDTH_MM` / `FOCAL_MM` |
 | `CAMERA_HEIGHT_M` | `1.5` | rig: camera height above the ground (the drone uses its altitude instead) |
 | `DATASET_DIR` | `../data/Data/valid` | folder with `images/` (and `labels/` for the ground-truth fallback) |
-| `MODEL_PATH` / `ONNX_PATH` | `../out/best.pt` / `../out/best.onnx` | detector weights. A `.engine` path falls back to the `.pt` next to it |
+| `MODEL_PATH` / `ONNX_PATH` | `../archive/drone_version/out/best.pt` / `../archive/drone_version/out/best.onnx` | detector weights. A `.engine` path falls back to the `.pt` next to it |
 | `DETECTOR` | `auto` | `auto` (ultralytics → onnx → ground truth), `ultralytics`, `onnx` or `gt` |
 | `CONF_THRESHOLD` | `0.25` | |
 | `CAPTURE_EVERY_M` | `15` | one frame every N metres along the survey lines |
@@ -95,7 +95,7 @@ docker compose stop drone-sim
 ```
 
 Then run the agent from the **platform root**, so the default paths `../data/Data/valid` and
-`../out/best.pt` resolve to the hackathon folder:
+`../archive/drone_version/out/best.pt` resolve to the hackathon folder:
 
 ```bash
 python -m venv .venv-agent && . .venv-agent/bin/activate    # Windows: .venv-agent\Scripts\activate
@@ -156,7 +156,7 @@ battery ──divider──►   │  ◄──BEEP / LED / MOCK commands── 
 ```
 
 - **Wiring, parts, flashing and the serial protocol** are in the
-  [firmware README](../firmware/esp32_gps_bridge/README.md).
+  [firmware README](../../archive/drone_version/firmware/esp32_gps_bridge/README.md).
 - **Position.** It comes from the ESP32's `gps` lines (5 Hz). Lines without a 2D/3D fix never move the
   position, but the fix type, satellite count and HDOP are still reported in telemetry. When the bridge goes
   silent for more than 5 s, the agent reports "no fix" and keeps reconnecting.

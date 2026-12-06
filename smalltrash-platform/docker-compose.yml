@@ -128,7 +128,7 @@ services:
       SIM_DUPLICATE_ON_RECONNECT: ${SIM_DUPLICATE_ON_RECONNECT:-3}
     volumes:
       - ../data/Data/valid:/dataset:ro    # real drone tiles + labels (ground-truth fallback)
-      - ../out:/models:ro                 # best.pt / best.onnx
+      - ../archive/drone_version/out:/models:ro   # best.pt / best.onnx (drone version archived)
       - drone-data:/data                  # SQLite outbox + mission store + queued images
     depends_on:
       broker: { condition: service_healthy }

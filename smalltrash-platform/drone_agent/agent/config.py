@@ -53,8 +53,8 @@ class Config:
 
     # perception
     dataset_dir: str = "../data/Data/valid"
-    model_path: str = "../out/best.pt"
-    onnx_path: str = "../out/best.onnx"
+    model_path: str = "../archive/drone_version/out/best.pt"
+    onnx_path: str = "../archive/drone_version/out/best.onnx"
     detector: str = "auto"             # auto | ultralytics | onnx | gt
     conf_threshold: float = 0.25
     capture_every_m: float = 15.0

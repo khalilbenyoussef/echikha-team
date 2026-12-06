@@ -1,0 +1,82 @@
+# echi5a team: SmallTrash-Net underwater (GREENATHON 1.0, ENSIT)
+
+Detection of small underwater litter and marine fauna, 12 classes, on an embedded board (Jetson Nano B01).
+This repository holds our standardized multi-architecture benchmark and ablation study, its Jetson measurements,
+the official test-set submission, a second independent replication, and the teammate's YOLOv12n study.
+
+## Folder map
+
+| Folder | What it is |
+|---|---|
+| [`underwater/`](underwater/) | **Main pipeline.** [`benchmark/`](underwater/benchmark/README_benchmark.md): one evaluator (pycocotools), Kaggle notebooks per architecture, ablation presets (A0 base, A1 UW-Enh, A2 UW-Aug, A3 both, noext, nocp), `aggregate.py`, `make_submission.py`, `robustness.py`. [`jetson/`](underwater/jetson/SETUP_JETSON.md): TensorRT 8.2 FP16 engines and the end-to-end benchmark on the Nano. [`STATUS.md`](underwater/STATUS.md): run log. [`INVENTORY.md`](underwater/INVENTORY.md): every file and its git status |
+| [`underwater/benchmark/results/summary/`](underwater/benchmark/results/summary/) | Result tables: `benchmark_table.md`, `ablation_table.md`, `jetson_speed.md`, `final_vs_base.md`, charts |
+| [`underwater/benchmark/results/notebook04/`](underwater/benchmark/results/notebook04/README.md) | **Second replication**: the teammate's notebook 04 (same data, separate protocol: 25 epochs, Ultralytics evaluator). Configs, seeds and mean ± std |
+| [`gooba/`](gooba/README.md) | Teammate's work: the YOLOv12n study ([`gooba/underwater/`](gooba/underwater/)), the experiment agent in Python and Rust (P6, [`gooba/agent/`](gooba/agent/README.md)), the mission platform (simulation bonus, [`gooba/mission_app/`](gooba/mission_app/README.md)) and the report builder ([`gooba/report/`](gooba/report/)) |
+| [`archive/`](archive/README.md) | Our earlier **drone** version (aerial tiles, 7 classes, ESP32 rig firmware). Not part of the submission. `smalltrash-platform/` at the root is that version's mission platform: Windows kept the folder locked during the move |
+
+Datasets, weights and result zips are not committed (see `.gitignore`). They are listed in `underwater/INVENTORY.md`.
+
+## Headline results
+
+Data: the Kaggle dataset `uw-prepared` (11,806 train, 1,057 val and 532 test images, 640 px). It is "detect underwater"
+with leakage removed, plus Seaclear images and copy-paste balancing in train only. The configuration is chosen on
+**val**; test is only reported.
+
+**Main pipeline** (`underwater/benchmark`: 50 epochs, pycocotools evaluator, test split):
+
+| Model | Config | Seeds | val mAP50-95 | **test mAP50-95** | test mAP50 | test_unseen mAP50-95 |
+|---|---|---|---|---|---|---|
+| YOLO26n | A0 base | 0 | 0.625 | **0.620** | 0.882 | 0.607 |
+| YOLO11n | A0 base | 0 | 0.629 | **0.615** | 0.870 | 0.605 |
+| YOLO26n | A1 + UW-Enh | 0 | 0.598 | 0.609 | 0.857 | 0.594 |
+| YOLO26n | A2 + UW-Aug | 0 | 0.599 | 0.606 | 0.861 | 0.598 |
+
+Seeds 1 and 2 of YOLO26n A0 are still training. Once their zips are in `results/`, `aggregate.py` adds mean ± std
+and the Welch test.
+
+**Second replication** (notebook 04: 25 epochs, Ultralytics evaluator): YOLO26n base, seeds 0 1 2, val **0.606 ± 0.008**,
+test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (−2.55 pts, Welch p = 0.0018).
+
+**Jetson Nano B01** (TensorRT 8.2 **FP16**, 640x640, end-to-end = pre-processing + inference + NMS):
+
+| Engine | FPS | p95 latency | Jury points (FPS + latency) |
+|---|---|---|---|
+| YOLO26n (our embedded pick) | **17.2** | **59 ms** | 4 + 2 = 6 / 10 |
+| YOLO11n | 16.0 | 64 ms | 4 + 2 = 6 / 10 |
+| YOLOv12n (teammate's study) | 8.9 | 125 ms | 2 + 1 = 3 / 10 |
+
+- **FP16 vs FP32**: YOLO26n 0.626 vs 0.630 mAP50-95 on the Nano, so FP16 costs **−0.4 pt** (200 val images).
+- No nano model reaches the full-points target (≥ 30 FPS and p95 < 40 ms) on this board.
+
+**What we learned**
+- Neither underwater technique beats the base. UW-Enh (colour correction) and UW-Aug (physics-based degradation)
+  are 2.5 to 2.7 pts below base on val in the main pipeline, and 1.5 to 2.0 pts below in notebook 04.
+- The external Seaclear images are worth about +5 pts of test mAP50-95 (notebook 04, noext ablation).
+
+**Submission**: `underwater/benchmark/results/submission/echi5a_predictions.json`, from YOLO11n seed 0 (best val
+mAP50-95 of the finished runs). It scores 0.611 mAP50-95 with pycocotools against `coco_test.json` on all 532 test images.
+
+## How to reproduce
+
+1. **Environment**: Python 3.12, `pip install -r underwater/benchmark/requirements_benchmark.txt`.
+2. **Data**: attach the Kaggle dataset `uw-prepared` (root folder `UW-prepared`, holds `data.yaml` and `coco_test.json`).
+   For local scoring, put it in `underwater/data/raw/`.
+3. **Train** on Kaggle (GPU T4 x2): `underwater/benchmark/notebooks/nb_ultralytics.ipynb` with `MODEL` or a `PLAN` / `JOB`
+   preset, and `nb_rfdetr_nano.ipynb` for RF-DETR. Each run writes `<run>_results.zip`. The exact settings per
+   account are in `underwater/benchmark/README_benchmark.md` and `underwater/STATUS.md`.
+4. **Aggregate**: put the zips in `underwater/benchmark/results/`, then run
+   `python underwater/benchmark/aggregate.py` to get the tables and charts in `results/summary/`.
+5. **Submission**: `python underwater/benchmark/make_submission.py --team echi5a`. It picks the best run on val,
+   writes `<team>_predictions.json` and re-scores it with pycocotools on all test images.
+6. **Jetson Nano**: follow `underwater/jetson/SETUP_JETSON.md`, then run `FINAL=<run>_best bash run_all.sh`.
+   Copy `out/*.json` to `underwater/benchmark/results/board/` and re-run `aggregate.py`.
+
+## Credits
+
+- Team **echi5a**: [member names]. The main pipeline is in `underwater/`. The teammate's notebook 04 provided UW-Aug,
+  the submission logic and the second replication. The YOLOv12n study, agent, mission platform and report are in `gooba/`.
+- Data: "detect underwater" (Roboflow Universe, CC BY 4.0). Seaclear Marine Debris Dataset (Duras et al., Scientific
+  Data 2024, CC BY 4.0, doi:10.4121/4f1dff25-e157-4399-a5d4-478055461689).
+- Methods: Jerlov water-type attenuation values as in UWCNN (Li et al., 2020) for UW-Aug. Red-channel compensation
+  (Ancuti et al., 2018) + gray-world + CLAHE for UW-Enh.
+- Software: Ultralytics (YOLO11 / YOLO26 / YOLOv12), RF-DETR (Roboflow), pycocotools, NVIDIA TensorRT, PyTorch.

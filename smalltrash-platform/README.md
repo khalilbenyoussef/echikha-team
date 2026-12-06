@@ -370,7 +370,7 @@ PYTHONPATH=drone_agent MQTT_HOST=127.0.0.1 MQTT_PASSWORD=<DRONE_MQTT_PASSWORD> \
 broker/        mosquitto.conf, ACL, entrypoint (password hashing, optional TLS), certs/README.md
 backend/       FastAPI: planner, MQTT ingest (idempotent), REST, WebSocket, PostGIS models, MinIO, seed, tests
 drone_agent/   simulator = Jetson agent: MQTT link, SQLite outbox, sender, detector chain, sim / ESP32 rig / MAVSDK flight, tests
-../firmware/   ESP32 GPS bridge (PlatformIO): NEO-7M GPS, battery voltage, buzzer + LED, JSON lines over USB
+../archive/drone_version/firmware/   ESP32 GPS bridge (PlatformIO): NEO-7M GPS, battery voltage, buzzer + LED, JSON lines over USB
 frontend/      React + Vite + TypeScript + Tailwind + react-leaflet (+ leaflet-draw, leaflet.heat), nginx
 tests/e2e/     end-to-end outage test
 scripts/       screenshots.py (Playwright)

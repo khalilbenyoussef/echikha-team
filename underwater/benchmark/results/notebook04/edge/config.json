@@ -1,0 +1,39 @@
+{
+  "imgsz": 640,
+  "names": [
+    "animal_etc",
+    "animal_fish",
+    "animal_shells",
+    "animal_sponge",
+    "animal_urchin",
+    "bag_plastic",
+    "bottle_glass",
+    "bottle_plastic",
+    "can_metal",
+    "net_plastic",
+    "rope_fiber",
+    "tire_rubber"
+  ],
+  "models": {
+    "nano": {
+      "file": "board_nano.pt",
+      "run": "final_long",
+      "enhance": false,
+      "model": "yolo26n",
+      "recipe": "aug",
+      "val_mAP50_95": 0.6188,
+      "test_mAP50_95": 0.6126
+    },
+    "pi5": {
+      "file": "board_pi5.pt",
+      "run": "final_long",
+      "enhance": false,
+      "model": "yolo26n",
+      "recipe": "aug",
+      "val_mAP50_95": 0.6188,
+      "test_mAP50_95": 0.6126,
+      "ncnn": "board_pi5_fp32_ncnn_model",
+      "ncnn_fp16": "board_pi5_fp16_ncnn_model"
+    }
+  }
+}

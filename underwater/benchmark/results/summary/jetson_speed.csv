@@ -1,4 +1,4 @@
 engine,preproc,source,board_only,params_m,gflops,nano_fps,nano_p50,nano_p95,infer_p95,j_per_image,fps_per_w,power_w,power_source,created,fps_level,fps_points,lat_points,jury_points,meets_target
-yolo26n_seed0_best,none,benchmark run (yolo26n),False,2.392,5.27,17.03,58.535,60.533,50.471,0.3814,2.622,6.495,POM_5V_IN,2026-12-06 02:41:51,2,4,2,6,False
-yolo11n_seed0_best,none,benchmark run (yolo11n),False,2.6,6.39,15.93,62.812,64.963,54.265,0.4058,2.464,6.465,POM_5V_IN,2026-12-06 02:40:23,2,4,2,6,False
-yolo12n_C_default_s0,none,"teammate's YOLOv12n study, arm C (separate pipeline, results/teammate_yolo12n/)",True,2.574,6.4,9.22,108.381,110.649,99.901,0.7126,1.403,6.57,POM_5V_IN,2026-12-06 02:41:29,3,2,1,3,False
+yolo26n_seed0_best,none,benchmark run (yolo26n),False,2.392,5.27,17.23,57.972,59.09,48.667,0.3633,2.752,6.26,POM_5V_IN,2026-12-06 03:23:40,2,4,2,6,False
+yolo11n_seed0_best,none,benchmark run (yolo11n),False,2.6,6.39,16.01,62.247,63.68,52.764,0.4078,2.452,6.529,POM_5V_IN,2026-12-06 03:22:12,2,4,2,6,False
+yolo12n_C_default_s0,none,"teammate's YOLOv12n study, arm C (separate pipeline, results/teammate_yolo12n/)",True,2.574,6.4,8.92,108.037,124.492,112.77,0.7286,1.373,6.499,POM_5V_IN,2026-12-06 03:23:19,3,2,1,3,False

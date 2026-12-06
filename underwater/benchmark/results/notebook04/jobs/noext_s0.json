@@ -1,0 +1,106 @@
+{
+  "name": "noext_s0",
+  "ok": true,
+  "cfg": {
+    "name": "noext_s0",
+    "work": "/kaggle/working",
+    "weights": "yolo26n.pt",
+    "data": "/tmp/uwdata/noext/data.yaml",
+    "data_unseen": "/tmp/uwdata/raw/data_unseen.yaml",
+    "uw_aug": false,
+    "uw_p": 0.5,
+    "imgsz": 640,
+    "epochs": 25,
+    "batch": 32,
+    "seed": 0,
+    "workers": 2,
+    "patience": 50,
+    "project": "/kaggle/working/runs",
+    "names": [
+      "animal_etc",
+      "animal_fish",
+      "animal_shells",
+      "animal_sponge",
+      "animal_urchin",
+      "bag_plastic",
+      "bottle_glass",
+      "bottle_plastic",
+      "can_metal",
+      "net_plastic",
+      "rope_fiber",
+      "tire_rubber"
+    ],
+    "gpu": true,
+    "out": "/kaggle/working/jobs/noext_s0.json"
+  },
+  "epochs": 25,
+  "train_hours": 0.751,
+  "best": "/kaggle/working/runs/noext_s0/weights/best.pt",
+  "results": {
+    "val": {
+      "mAP50": 0.7756,
+      "mAP50_95": 0.5427,
+      "precision": 0.7938,
+      "recall": 0.7361,
+      "ms": 2.63,
+      "ap50_95": {
+        "animal_etc": 0.6579,
+        "animal_fish": 0.1378,
+        "animal_shells": 0.5515,
+        "animal_sponge": 0.6151,
+        "animal_urchin": 0.4527,
+        "bag_plastic": 0.3788,
+        "bottle_glass": 0.5402,
+        "bottle_plastic": 0.5354,
+        "can_metal": 0.5247,
+        "net_plastic": 0.7318,
+        "rope_fiber": 0.5572,
+        "tire_rubber": 0.8293
+      }
+    },
+    "test": {
+      "mAP50": 0.8064,
+      "mAP50_95": 0.5564,
+      "precision": 0.8342,
+      "recall": 0.7631,
+      "ms": 3.02,
+      "ap50_95": {
+        "animal_etc": 0.5931,
+        "animal_fish": 0.0853,
+        "animal_shells": 0.4246,
+        "animal_sponge": 0.6295,
+        "animal_urchin": 0.4882,
+        "bag_plastic": 0.667,
+        "bottle_glass": 0.5087,
+        "bottle_plastic": 0.6252,
+        "can_metal": 0.4943,
+        "net_plastic": 0.7014,
+        "rope_fiber": 0.5989,
+        "tire_rubber": 0.8603
+      }
+    },
+    "test_unseen": {
+      "mAP50": 0.7822,
+      "mAP50_95": 0.5367,
+      "precision": 0.8385,
+      "recall": 0.7317,
+      "ms": 3.27,
+      "ap50_95": {
+        "animal_etc": 0.5792,
+        "animal_fish": 0.0915,
+        "animal_shells": 0.4123,
+        "animal_sponge": 0.6178,
+        "animal_urchin": 0.4847,
+        "bag_plastic": 0.5737,
+        "bottle_glass": 0.4768,
+        "bottle_plastic": 0.5522,
+        "can_metal": 0.4597,
+        "net_plastic": 0.7107,
+        "rope_fiber": 0.5972,
+        "tire_rubber": 0.8848
+      }
+    }
+  },
+  "params": 2539232,
+  "gflops": 6.06
+}

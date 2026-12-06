@@ -1,0 +1,24 @@
+{
+  "model": "yolo26n_seed0_best",
+  "n_images": 200,
+  "imgsz": 640,
+  "protocol": "Ultralytics val, batch 1, conf 0.001, iou 0.7, same images for both engines",
+  "fp32": {
+    "engine": "yolo26n_seed0_best_fp32.engine",
+    "map": 0.62953,
+    "map50": 0.86938,
+    "inference_ms_per_img": 60.501,
+    "val_time_s": 43.1
+  },
+  "fp16": {
+    "engine": "yolo26n_seed0_best.engine",
+    "map": 0.62579,
+    "map50": 0.86708,
+    "inference_ms_per_img": 48.661,
+    "val_time_s": 15.4
+  },
+  "delta_map": -0.00374,
+  "delta_map50": -0.0023,
+  "speedup_fp16": 1.24,
+  "created": "2026-12-06 03:25:13"
+}

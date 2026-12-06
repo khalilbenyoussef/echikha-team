@@ -83,7 +83,8 @@ def load(paths, include_smoke=False):
             if _newer(bucket.get(key), d):  # repeated board runs (board/run1/ ...): the latest measurement counts
                 bucket[key] = {**d, "_src": src}
         elif name.startswith("quant_eval_"):
-            k = _model_key(d.get("model") or name[len("quant_eval_"):-5])
+            # accuracy belongs to the weights, not the architecture: key 'yolo26n_seed0' (from yolo26n_seed0_best)
+            k = re.sub(r"(_best)?(_fp16|_fp32)?$", "", Path(str(d.get("model") or name[len("quant_eval_"):-5])).stem)
             if _newer(quants.get(k), d):
                 quants[k] = {**d, "_src": src}
         elif re.match(r".+_seed\d+\.json$", name) and "model" in d and "test" in d:
@@ -201,9 +202,10 @@ def summarize(runs, boards, quants):
         b32 = boards.get("_fp32", {}).get((_model_key(model), pp))
         if b32:
             row["nano_fp32_fps"] = b32.get("end_to_end", {}).get("fps")
-        q = quants.get(_model_key(model))
+        q = next((quants[k] for k in (f"{row['run_name']}_seed{s}" for s in row["seeds"]) if k in quants), None)
         if q:
             row["fp32_map"], row["fp16_map"] = q.get("fp32", {}).get("map"), q.get("fp16", {}).get("map")
+            row["quant_n_images"] = q.get("n_images")
         rows.append(row)
     fam_rank = {f: i for i, f in enumerate(FAMILY_ORDER)}
     abl_rank = {a: i for i, a in enumerate(ABLATION_ORDER)}
@@ -316,7 +318,8 @@ def jetson_speed_table(boards, rows, out):
 def write_table(rows, pick, out):
     cols = ["Model", "Family", "Data", "Abl.", "Seeds", "Params (M)", "GFLOPs", "Size (MB)", "mAP50-95", "mAP50",
             "Recall", "Unseen mAP50-95", "GPU p50 (ms)", "GPU p95 (ms)", "FPS (GPU)", "Train (min)",
-            "Nano FPS e2e", "Nano p95 (ms)", "FPS level", "FPS pts", "Latency pts", "Jury pts", "Embedded"]
+            "Nano FPS e2e", "Nano p95 (ms)", "Nano mAP FP32 / FP16", "FPS level", "FPS pts", "Latency pts", "Jury pts",
+            "Embedded"]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     csv_rows = []
     for r in rows:
@@ -326,7 +329,9 @@ def write_table(rows, pick, out):
                  _f(r["params_m"], 2), _f(r["gflops"], 1), _f(r["size_mb"], 1),
                  _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]), _f(r["recall"], 3, r["recall_std"]),
                  _f(r["unseen_map"], 3, r["unseen_map_std"]), _f(r["lat_p50"], 2), _f(r["lat_p95"], 2), _f(r["fps_gpu"], 0), _f(r["train_min"], 0),
-                 _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1), *_jury_cells(r), mark]
+                 _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
+                 f"{_f(r['fp32_map'])} / {_f(r['fp16_map'])}" if r.get("fp32_map") is not None else "-",
+                 *_jury_cells(r), mark]
         lines.append("| " + " | ".join(cells) + " |")
         csv_rows.append({k: r.get(k) for k in ("model", "family", "dataset", "preproc", "aug", "subset", "ablation_id", "smoke",
                                                "params_m", "gflops", "gflops_fc", "size_mb",
@@ -334,7 +339,7 @@ def write_table(rows, pick, out):
                                                "val_map", "unseen_map", "unseen_map50", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
                                                "fps_level", "fps_points", "lat_points", "jury_points", "meets_target",
-                                               "fp32_map", "fp16_map", "nano_fp32_fps",
+                                               "fp32_map", "fp16_map", "quant_n_images", "nano_fp32_fps",
                                                "coco_test_map", "coco_test_flag", "accelerator")} | {
                                                                   "seeds": " ".join(map(str, r["seeds"])),
                                                                   "cut_seeds": " ".join(map(str, r["cut"])),
@@ -348,6 +353,8 @@ def write_table(rows, pick, out):
         "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
         "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS;"
         " + uw colour correction for +uw rows).",
+        "Nano mAP FP32 / FP16: mAP50-95 of the row's own weights as TensorRT FP32 vs FP16 engines on the Nano "
+        "(jetson/quant_eval_jetson.py: Ultralytics val, first 200 val images), quantization check only.",
         "Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = "
         "UW-Aug (common/uw_aug.py, training images only); (noext) / (nocp) = train without the Seaclear / copy-paste "
         "images. Abl.: A0 base, A1 UW-Enh, A2 UW-Aug, A3 UW-Aug + UW-Enh, noext, nocp.",

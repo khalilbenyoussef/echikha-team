@@ -30,6 +30,7 @@ underwater/benchmark/results/**
 !underwater/benchmark/results/**/*.csv
 !underwater/benchmark/results/**/*.png
 !underwater/benchmark/results/teammate_yolo12n/*.json
+!underwater/benchmark/results/notebook04/**/*.json
 !underwater/benchmark/results/board/*.json
 !underwater/benchmark/results/board/run*/*.json
 !underwater/benchmark/results/board/tegrastats.log

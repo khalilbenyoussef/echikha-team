@@ -1,0 +1,186 @@
+{
+  "probe_raw": {
+    "state": "ok",
+    "at": "20:42",
+    "hours_in": 0.13
+  },
+  "probe_uw": {
+    "state": "ok",
+    "at": "20:42",
+    "hours_in": 0.13
+  },
+  "preflight": {
+    "state": "ok",
+    "at": "20:42",
+    "hours_in": 0.13,
+    "notes": [
+      "Ultralytics 8.4.227, albumentations 2.0.8, torch 2.11.0+cu130",
+      "GPUs: ['Tesla T4', 'Tesla T4'] -> 2 jobs in parallel",
+      "data: 11806 train / 1057 val / 532 test images (uw-prepared)",
+      "disk free: 21 GB",
+      "backups ON -> kaggle.com/datasets/khalilbenyoussef/uw-checkpoints (private)",
+      "test-set IDs for the COCO submission: /kaggle/input/datasets/mouradkadri/uw-prepared/UW-prepared/coco_test.json",
+      "probe_raw: 1 epoch 156 s, job total 209 s, val mAP50-95 0.2805 - OK",
+      "probe_uw: 1 epoch 213 s, job total 259 s, val mAP50-95 0.2485 - OK",
+      "time is short -> dropped ['yolo12n'] so the main runs keep enough epochs",
+      "epoch 213 s (yolo26n, 2 jobs sharing the CPUs) -> 25 epochs per run (fits 25)"
+    ],
+    "problems": []
+  },
+  "training jobs": {
+    "state": "ok",
+    "at": "04:41",
+    "hours_in": 8.11,
+    "minutes": 479.0
+  },
+  "base_s0": {
+    "state": "ok",
+    "at": "21:43",
+    "hours_in": 1.15,
+    "epochs": 25,
+    "hours": 1.014,
+    "val": 0.6025,
+    "test": 0.6086
+  },
+  "aug_s0": {
+    "state": "ok",
+    "at": "22:16",
+    "hours_in": 1.7,
+    "epochs": 25,
+    "hours": 1.557,
+    "val": 0.5821,
+    "test": 0.5916
+  },
+  "enh_s0": {
+    "state": "ok",
+    "at": "22:44",
+    "hours_in": 2.17,
+    "epochs": 25,
+    "hours": 1.006,
+    "val": 0.5877,
+    "test": 0.5939
+  },
+  "augenh_s0": {
+    "state": "ok",
+    "at": "23:50",
+    "hours_in": 3.27,
+    "epochs": 25,
+    "hours": 1.561,
+    "val": 0.5776,
+    "test": 0.5886
+  },
+  "noext_s0": {
+    "state": "ok",
+    "at": "23:30",
+    "hours_in": 2.93,
+    "epochs": 25,
+    "hours": 0.751,
+    "val": 0.5427,
+    "test": 0.5564
+  },
+  "nocp_s0": {
+    "state": "ok",
+    "at": "00:19",
+    "hours_in": 3.74,
+    "epochs": 25,
+    "hours": 0.796,
+    "val": 0.6128,
+    "test": 0.6175
+  },
+  "final_long": {
+    "state": "ok",
+    "at": "02:56",
+    "hours_in": 6.36,
+    "epochs": 50,
+    "hours": 3.074,
+    "val": 0.6188,
+    "test": 0.6126
+  },
+  "base_s1": {
+    "state": "ok",
+    "at": "01:20",
+    "hours_in": 4.76,
+    "epochs": 25,
+    "hours": 0.998,
+    "val": 0.6005,
+    "test": 0.6124
+  },
+  "base_s2": {
+    "state": "ok",
+    "at": "02:20",
+    "hours_in": 5.76,
+    "epochs": 25,
+    "hours": 0.995,
+    "val": 0.6144,
+    "test": 0.6175
+  },
+  "final_n_s1": {
+    "state": "ok",
+    "at": "03:50",
+    "hours_in": 7.25,
+    "epochs": 25,
+    "hours": 1.478,
+    "val": 0.5771,
+    "test": 0.5856
+  },
+  "final_n_s2": {
+    "state": "ok",
+    "at": "04:26",
+    "hours_in": 7.86,
+    "epochs": 25,
+    "hours": 1.488,
+    "val": 0.5735,
+    "test": 0.5848
+  },
+  "yolo11n_base_s0": {
+    "state": "ok",
+    "at": "04:40",
+    "hours_in": 8.1,
+    "epochs": 25,
+    "hours": 0.833,
+    "val": 0.6098,
+    "test": 0.6065
+  },
+  "tensorrt + pareto (base_s0)": {
+    "state": "ok",
+    "at": "04:45",
+    "hours_in": 8.19,
+    "minutes": 4.5
+  },
+  "tensorrt + pareto (final_long)": {
+    "state": "ok",
+    "at": "04:48",
+    "hours_in": 8.22,
+    "minutes": 2.2
+  },
+  "tensorrt + pareto (yolo11n_base_s0)": {
+    "state": "ok",
+    "at": "04:50",
+    "hours_in": 8.25,
+    "minutes": 2.0
+  },
+  "NCNN export + accuracy (Raspberry Pi 5 format)": {
+    "state": "ok",
+    "at": "04:51",
+    "hours_in": 8.29,
+    "minutes": 1.8
+  },
+  "COCO predictions": {
+    "state": "ok",
+    "at": "04:52",
+    "hours_in": 8.29,
+    "minutes": 0.5
+  },
+  "edge package": {
+    "state": "ok",
+    "at": "04:52",
+    "hours_in": 8.3,
+    "minutes": 0.4
+  },
+  "deliverables": {
+    "state": "ok",
+    "at": "04:53",
+    "hours_in": 8.3,
+    "minutes": 0.3
+  }
+}

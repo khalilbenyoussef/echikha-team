@@ -1,0 +1,4 @@
+run,model,cfg,test_mAP50_95,latency_p50_ms,latency_p95_ms,gpu_W,J_per_img,GFLOPs,board_for
+base_s0,yolo26n,base,0.6017,3.77,5.43,48.8,0.2,6.06,[]
+final_long,yolo26n,aug,0.6094,3.66,4.35,55.1,0.2067,6.06,"['nano', 'pi5']"
+yolo11n_base_s0,yolo11n,base,0.6066,3.62,4.36,58.4,0.2179,6.58,[]

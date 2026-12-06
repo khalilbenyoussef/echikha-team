@@ -1,0 +1,3 @@
+run,model,val_mAP50_95,test_mAP50_95,test_R,params_M,GFLOPs
+base_s0,yolo26n,0.6025,0.6086,0.8149,2.54,6.06
+yolo11n_base_s0,yolo11n,0.6098,0.6065,0.829,2.61,6.58

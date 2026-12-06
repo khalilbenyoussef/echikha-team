@@ -1,0 +1,6 @@
+run,model,cfg,fp32_mAP50_95,fp16_mAP50_95,fp16_loss_pts,runtime,ncnn_mAP50_95,loss_pts
+base_s0,yolo26n,base,0.6086,0.6017,0.69,,,
+final_long,yolo26n,aug,0.6126,0.6094,0.31,,,
+yolo11n_base_s0,yolo11n,base,0.6065,0.6066,-0.02,,,
+final_long,yolo26n,aug,0.6126,,,NCNN FP32 (Raspberry Pi 5 format),0.6079,0.47
+final_long,yolo26n,aug,0.6126,,,NCNN FP16 (Raspberry Pi 5 format),0.6082,0.43

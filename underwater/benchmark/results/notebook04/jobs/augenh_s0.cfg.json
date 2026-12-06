@@ -1,0 +1,32 @@
+{
+  "name": "augenh_s0",
+  "work": "/kaggle/working",
+  "weights": "yolo26n.pt",
+  "data": "/tmp/uwdata/enh/data.yaml",
+  "data_unseen": "/tmp/uwdata/enh/data_unseen.yaml",
+  "uw_aug": true,
+  "uw_p": 0.5,
+  "imgsz": 640,
+  "epochs": 25,
+  "batch": 32,
+  "seed": 0,
+  "workers": 2,
+  "patience": 50,
+  "project": "/kaggle/working/runs",
+  "names": [
+    "animal_etc",
+    "animal_fish",
+    "animal_shells",
+    "animal_sponge",
+    "animal_urchin",
+    "bag_plastic",
+    "bottle_glass",
+    "bottle_plastic",
+    "can_metal",
+    "net_plastic",
+    "rope_fiber",
+    "tire_rubber"
+  ],
+  "gpu": true,
+  "out": "/kaggle/working/jobs/augenh_s0.json"
+}

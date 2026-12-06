@@ -15,7 +15,29 @@ the official test-set submission, a second independent replication, and the team
 
 The earlier drone version is in the git history, commit e8de7b7.
 
-Datasets, weights and result zips are not committed (see `.gitignore`). They are listed in `underwater/INVENTORY.md`.
+## What is in the repo, what is not, and why
+
+**In the repo** (every file is under 50 MB):
+
+| What | Where |
+|---|---|
+| Final weights, `.pt` + `.onnx`: YOLO26n seeds 0, 1, 2; YOLO26n A1 and A2; YOLO11n | [`underwater/models/`](underwater/models/README.md) |
+| Kaggle result zips (run json, weights, ONNX, submission file, plots), all under 50 MB | `underwater/benchmark/results/*_results.zip` |
+| Deliverables package: models, code, results, `params_versions.json`, submission | `underwater/deliverables/echi5a/` and `echi5a_deliverables.zip` |
+| Seaclear-unseen-40 extra test set (15 frames, CC BY 4.0). Unzip it into `underwater/data/seaclear_unseen/` for `eval_extra.py` | `underwater/benchmark/extra_test/Seaclear-unseen-40.zip` |
+| Teammate's Nano runbook, check and run scripts, stand-in board bundle | `underwater/jetson/teammate/` |
+| Exploration notebooks, only the `.ipynb` files | `underwater/what i test/` |
+
+**Not in the repo:**
+
+| What | Why |
+|---|---|
+| The dataset (about 8 GB) | Too large for git. It is the Kaggle dataset [`uw-prepared`](https://www.kaggle.com/datasets/mouradkadri/uw-prepared): put its `UW-prepared` folder in `underwater/data/raw/`. |
+| TensorRT engines (`.engine`) | Tied to the board and to its TensorRT version. Build them on the Nano with `underwater/jetson/build_engines.sh`. |
+| Any file over 50 MB, such as `notebook04_results1.zip` (615 MB) | GitHub size limits. Its summary is in `underwater/benchmark/results/notebook04/`. |
+| `.venv`, caches, secrets (`.env`, `jetson.env`, keys), board IPs and passwords | Local or private. |
+
+Every local file and its git status is listed in `underwater/INVENTORY.md`.
 
 ## Headline results
 

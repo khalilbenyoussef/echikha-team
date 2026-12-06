@@ -1,6 +1,6 @@
 # Inventory of the repo folder on the laptop
 
-Generated 2026-12-06 10:08 from the working copy of `hachathon/` (read-only listing; nothing below
+Generated 2026-12-06 10:14 from the working copy of `hachathon/` (read-only listing; nothing below
 was uploaded unless its status is `tracked`). Status: **tracked** = in git, **ignored** = kept on this PC only
 (`.gitignore`: datasets, weights, zips, environments, scratch), **untracked** = neither (not committed yet).
 `.git/` is skipped, and so are the local copies of the earlier drone version (not in git; see the git history,
@@ -11,13 +11,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 `gooba/data_local/underwater_eval/`), the image copies in `underwater/what i test/smalltrash/` and the
 `__pycache__` / `.pytest_cache` folders.
 
-**Total: 96647 files, 8.4 GB**: 833 tracked (60.9 MB), 95814 ignored (8.3 GB), 0 untracked.
+**Total: 96665 files, 8.5 GB**: 963 tracked (319.4 MB), 95702 ignored (8.2 GB), 0 untracked.
 
 ## Folders
 
 | Folder | Status | Files | Size |
 |---|---|---|---|
-| `./` (repo root) | mixed: 833 tracked, 95814 ignored | 96647 | 8.4 GB |
+| `./` (repo root) | mixed: 963 tracked, 95702 ignored | 96665 | 8.5 GB |
 | `.venv/` (summary) | ignored | 57770 | 5.4 GB |
 | `.venv/Include/` (summary) | empty | 0 | 0 B |
 | `.venv/Lib/` (summary) | ignored | 57631 | 5.4 GB |
@@ -56,13 +56,14 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `gooba/report/results/` | tracked | 1 | 50.5 KB |
 | `gooba/underwater/` | tracked | 8 | 133.8 KB |
 | `gooba/underwater/board/` | tracked | 4 | 23.9 KB |
-| `underwater/` | mixed: 170 tracked, 30683 ignored | 30853 | 2.3 GB |
-| `underwater/benchmark/` | mixed: 160 tracked, 67 ignored | 227 | 757.9 MB |
+| `underwater/` | mixed: 300 tracked, 30571 ignored | 30871 | 2.4 GB |
+| `underwater/benchmark/` | mixed: 167 tracked, 61 ignored | 228 | 758.5 MB |
 | `underwater/benchmark/__pycache__/` (summary) | ignored | 4 | 130.4 KB |
+| `underwater/benchmark/extra_test/` | tracked | 1 | 564.8 KB |
 | `underwater/benchmark/figures/` | tracked | 3 | 400.1 KB |
 | `underwater/benchmark/kaggle_runs/` | tracked | 5 | 475.9 KB |
 | `underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
-| `underwater/benchmark/results/` | mixed: 125 tracked, 44 ignored | 169 | 756.1 MB |
+| `underwater/benchmark/results/` | mixed: 131 tracked, 38 ignored | 169 | 756.1 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 5 tracked, 6 ignored | 11 | 2.1 MB |
@@ -122,41 +123,43 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/data/standin/` (summary) | ignored | 181 | 6.9 MB |
 | `underwater/data/standin_abl/` (summary) | ignored | 199 | 7.6 MB |
 | `underwater/data/weights/` (summary) | ignored | 2 | 10.7 MB |
-| `underwater/deliverables/` | ignored | 100 | 58.4 MB |
-| `underwater/deliverables/echi5a/` | ignored | 99 | 31.7 MB |
-| `underwater/deliverables/echi5a/code/` | ignored | 57 | 1.2 MB |
-| `underwater/deliverables/echi5a/code/gooba/` | ignored | 30 | 629.1 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/` | ignored | 19 | 559.2 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/out/` | ignored | 3 | 147.7 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/` | ignored | 3 | 147.7 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/` | ignored | 6 | 272.8 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/results/` | ignored | 1 | 50.5 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/rs/` | ignored | 3 | 43.3 KB |
-| `underwater/deliverables/echi5a/code/gooba/agent/rs/src/` | ignored | 1 | 31.1 KB |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/` | ignored | 11 | 69.9 KB |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/static/` | ignored | 4 | 27.7 KB |
-| `underwater/deliverables/echi5a/code/underwater/` | ignored | 27 | 633.2 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/` | ignored | 22 | 597.8 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/` | ignored | 3 | 333.1 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/` | ignored | 12 | 137.0 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/` | ignored | 8 | 77.9 KB |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/` | ignored | 4 | 59.1 KB |
-| `underwater/deliverables/echi5a/code/underwater/jetson/` | ignored | 5 | 35.3 KB |
-| `underwater/deliverables/echi5a/models/` | ignored | 4 | 29.2 MB |
+| `underwater/deliverables/` | mixed: 99 tracked, 1 ignored | 100 | 58.4 MB |
+| `underwater/deliverables/echi5a/` | mixed: 98 tracked, 1 ignored | 99 | 31.7 MB |
+| `underwater/deliverables/echi5a/code/` | tracked | 57 | 1.2 MB |
+| `underwater/deliverables/echi5a/code/gooba/` | tracked | 30 | 629.1 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/` | tracked | 19 | 559.2 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/out/` | tracked | 3 | 147.7 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/` | tracked | 3 | 147.7 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/` | tracked | 6 | 272.8 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/results/` | tracked | 1 | 50.5 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/rs/` | tracked | 3 | 43.3 KB |
+| `underwater/deliverables/echi5a/code/gooba/agent/rs/src/` | tracked | 1 | 31.1 KB |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/` | tracked | 11 | 69.9 KB |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/static/` | tracked | 4 | 27.7 KB |
+| `underwater/deliverables/echi5a/code/underwater/` | tracked | 27 | 633.2 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/` | tracked | 22 | 597.8 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/` | tracked | 12 | 137.0 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/` | tracked | 8 | 77.9 KB |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/` | tracked | 4 | 59.1 KB |
+| `underwater/deliverables/echi5a/code/underwater/jetson/` | tracked | 5 | 35.3 KB |
+| `underwater/deliverables/echi5a/models/` | tracked | 4 | 29.2 MB |
 | `underwater/deliverables/echi5a/rapport/` | empty | 0 | 0 B |
-| `underwater/deliverables/echi5a/results/` | ignored | 35 | 502.0 KB |
-| `underwater/deliverables/echi5a/results/board/` | ignored | 10 | 24.2 KB |
-| `underwater/deliverables/echi5a/results/board/abl/` | ignored | 1 | 2.9 KB |
-| `underwater/deliverables/echi5a/results/board/stress/` | ignored | 2 | 6.2 KB |
-| `underwater/deliverables/echi5a/results/gooba_agent/` | ignored | 2 | 227.0 KB |
-| `underwater/deliverables/echi5a/results/notebook04/` | ignored | 2 | 7.3 KB |
-| `underwater/deliverables/echi5a/results/rfdetr_from_log/` | ignored | 1 | 2.2 KB |
-| `underwater/deliverables/echi5a/results/summary/` | ignored | 19 | 239.4 KB |
-| `underwater/deliverables/echi5a/results/teammate_yolo12n/` | ignored | 1 | 1.9 KB |
-| `underwater/jetson/` | mixed: 5 tracked, 1 ignored | 6 | 53.6 KB |
+| `underwater/deliverables/echi5a/results/` | tracked | 35 | 502.0 KB |
+| `underwater/deliverables/echi5a/results/board/` | tracked | 10 | 24.2 KB |
+| `underwater/deliverables/echi5a/results/board/abl/` | tracked | 1 | 2.9 KB |
+| `underwater/deliverables/echi5a/results/board/stress/` | tracked | 2 | 6.2 KB |
+| `underwater/deliverables/echi5a/results/gooba_agent/` | tracked | 2 | 227.0 KB |
+| `underwater/deliverables/echi5a/results/notebook04/` | tracked | 2 | 7.3 KB |
+| `underwater/deliverables/echi5a/results/rfdetr_from_log/` | tracked | 1 | 2.2 KB |
+| `underwater/deliverables/echi5a/results/summary/` | tracked | 19 | 239.4 KB |
+| `underwater/deliverables/echi5a/results/teammate_yolo12n/` | tracked | 1 | 1.9 KB |
+| `underwater/jetson/` | mixed: 9 tracked, 1 ignored | 10 | 21.9 MB |
 | `underwater/jetson/__pycache__/` (summary) | ignored | 1 | 18.3 KB |
+| `underwater/jetson/teammate/` | tracked | 4 | 21.9 MB |
+| `underwater/models/` | tracked | 13 | 88.4 MB |
 | `underwater/reference/` | tracked | 3 | 515.3 KB |
-| `underwater/what i test/` | ignored | 2665 | 907.6 MB |
+| `underwater/what i test/` | mixed: 7 tracked, 2658 ignored | 2665 | 907.6 MB |
 | `underwater/what i test/smalltrash/` | ignored | 2654 | 82.3 MB |
 | `underwater/what i test/smalltrash/data/` (summary) | ignored | 2647 | 71.8 MB |
 | `underwater/what i test/smalltrash/data/test/` (summary) | ignored | 532 | 22.7 MB |
@@ -173,8 +176,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | Path | Size | Status |
 |---|---|---|
 | `.gitattributes` | 89 B | tracked |
-| `.gitignore` | 1.3 KB | tracked |
-| `README.md` | 8.8 KB | tracked |
+| `.gitignore` | 2.2 KB | tracked |
+| `README.md` | 10.3 KB | tracked |
 
 ### `data/`
 
@@ -272,6 +275,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/build_deliverables.py` | 13.7 KB | tracked |
 | `underwater/benchmark/build_notebooks.py` | 24.1 KB | tracked |
 | `underwater/benchmark/eval_extra.py` | 14.9 KB | tracked |
+| `underwater/benchmark/extra_test/Seaclear-unseen-40.zip` | 564.8 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_1.jpg` | 99.0 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_2.jpg` | 118.0 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_3.jpg` | 183.1 KB | tracked |
@@ -286,8 +290,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/notebooks/nb_ultralytics.ipynb` | 147.2 KB | tracked |
 | `underwater/benchmark/README_benchmark.md` | 17.6 KB | tracked |
 | `underwater/benchmark/requirements_benchmark.txt` | 903 B | tracked |
-| `underwater/benchmark/results/abl-1-job2_acc6_results.zip` | 15.3 MB | ignored |
-| `underwater/benchmark/results/abl-2-job1_acc1_results.zip` | 14.8 MB | ignored |
+| `underwater/benchmark/results/abl-1-job2_acc6_results.zip` | 15.3 MB | tracked |
+| `underwater/benchmark/results/abl-2-job1_acc1_results.zip` | 14.8 MB | tracked |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/params.yaml` | 323 B | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/seed0_args.yaml` | 1.7 KB | ignored |
@@ -400,8 +404,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/status.json` | 3.8 KB | tracked |
 | `underwater/benchmark/results/notebook04_results1.zip` | 615.3 MB | ignored |
 | `underwater/benchmark/results/rfdetr_from_log/README.md` | 2.2 KB | tracked |
-| `underwater/benchmark/results/seeds-base-job1_acc1_results.zip` | 14.5 MB | ignored |
-| `underwater/benchmark/results/seeds-base-job2_acc3_results.zip` | 14.4 MB | ignored |
+| `underwater/benchmark/results/seeds-base-job1_acc1_results.zip` | 14.5 MB | tracked |
+| `underwater/benchmark/results/seeds-base-job2_acc3_results.zip` | 14.4 MB | tracked |
 | `underwater/benchmark/results/submission/echi5a_predictions.json` | 805.8 KB | ignored |
 | `underwater/benchmark/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
 | `underwater/benchmark/results/summary/ablation_table.csv` | 1.3 KB | tracked |
@@ -427,7 +431,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/teammate_yolo12n/README.md` | 1.5 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/results.json` | 50.5 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/summary.md` | 1.9 KB | tracked |
-| `underwater/benchmark/results/yolo11n_results.zip` | 15.1 MB | ignored |
+| `underwater/benchmark/results/yolo11n_results.zip` | 15.1 MB | tracked |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/params.yaml` | 303 B | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/plots/seed0_args.yaml` | 1.7 KB | ignored |
@@ -441,7 +445,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/yolo11n_results/yolo11n/yolo11n_seed0.json` | 5.3 KB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/yolo11n_seed0.onnx` | 10.2 MB | ignored |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/yolo11n_seed0_best.pt` | 5.2 MB | ignored |
-| `underwater/benchmark/results/yolo26n_results.zip` | 14.3 MB | ignored |
+| `underwater/benchmark/results/yolo26n_results.zip` | 14.3 MB | tracked |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/dataset_report.json` | 2.6 KB | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/params.yaml` | 303 B | ignored |
 | `underwater/benchmark/results/yolo26n_results/yolo26n/plots/seed0_args.yaml` | 1.7 KB | ignored |
@@ -478,105 +482,105 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | Path | Size | Status |
 |---|---|---|
 | `underwater/deliverables/echi5a/.echi5a_deliverables` | 66 B | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/agent.py` | 25.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/compare.py` | 7.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/compare_latency.png` | 92.4 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/compare_overhead.png` | 53.3 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/comparison.md` | 2.0 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto.json` | 3.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto.png` | 115.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto_cpu.json` | 1.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/report.md` | 5.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/runs.jsonl` | 35.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/out_real/workflow.png` | 111.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/plan.json` | 512 B | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/plots.py` | 7.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/README.md` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/results/results.json` | 50.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/rs/Cargo.lock` | 11.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/rs/Cargo.toml` | 557 B | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/rs/src/main.rs` | 31.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/agent/rules.json` | 1.8 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/.gitignore` | 37 B | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/config.json` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/planner.py` | 4.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/README.md` | 1.8 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/server.py` | 23.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/static/app.js` | 17.3 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/static/index.html` | 1.8 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/static/style.css` | 3.4 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/static/vehicle.js` | 5.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/test_planner.py` | 3.0 KB | ignored |
-| `underwater/deliverables/echi5a/code/gooba/mission_app/test_server.py` | 6.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/aggregate.py` | 43.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/build_notebooks.py` | 24.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/eval_extra.py` | 14.9 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/make_submission.py` | 8.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_deim_dfine_n.ipynb` | 96.3 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_rfdetr_nano.ipynb` | 89.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_ultralytics.ipynb` | 147.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/README_benchmark.md` | 17.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/requirements_benchmark.txt` | 903 B | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/robustness.py` | 18.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/__init__.py` | 87 B | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/coco_eval.py` | 7.8 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/dataset.py` | 28.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/profile.py` | 6.1 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/results.py` | 7.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/submission.py` | 5.4 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/underwater.py` | 8.6 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/uw_aug.py` | 14.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/__init__.py` | 63 B | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/deim_runner.py` | 17.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/rfdetr_runner.py` | 12.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/ultralytics_runner.py` | 29.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/jetson/bench_jetson.py` | 20.7 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/jetson/build_engines.sh` | 1.5 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/jetson/quant_eval_jetson.py` | 4.0 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/jetson/run_all.sh` | 2.2 KB | ignored |
-| `underwater/deliverables/echi5a/code/underwater/jetson/SETUP_JETSON.md` | 6.9 KB | ignored |
-| `underwater/deliverables/echi5a/echi5a_predictions.json` | 805.8 KB | ignored |
-| `underwater/deliverables/echi5a/models/yolo26n_A2_seed0.onnx` | 9.4 MB | ignored |
-| `underwater/deliverables/echi5a/models/yolo26n_A2_seed0_best.pt` | 5.2 MB | ignored |
-| `underwater/deliverables/echi5a/models/yolo26n_seed0.onnx` | 9.4 MB | ignored |
-| `underwater/deliverables/echi5a/models/yolo26n_seed0_best.pt` | 5.2 MB | ignored |
-| `underwater/deliverables/echi5a/params_versions.json` | 8.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/abl/bench_jetson_yolo26n_seed0_best_uw.json` | 2.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo12n_C_default_s0.json` | 2.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo26n_seed0_best.json` | 2.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo26n_seed0_best_fp32.json` | 2.8 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/quant_eval_yolo11n_seed0_best.json` | 598 B | ignored |
-| `underwater/deliverables/echi5a/results/board/quant_eval_yolo26n_seed0_best.json` | 601 B | ignored |
-| `underwater/deliverables/echi5a/results/board/stress/result_yolo26n_seed0_best_090123.json` | 3.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/board/stress/result_yolo26n_seed0_best_090123.md` | 2.3 KB | ignored |
-| `underwater/deliverables/echi5a/results/gooba_agent/pareto.png` | 115.5 KB | ignored |
-| `underwater/deliverables/echi5a/results/gooba_agent/workflow.png` | 111.5 KB | ignored |
-| `underwater/deliverables/echi5a/results/notebook04/config_summary.csv` | 1.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/notebook04/README.md` | 6.1 KB | ignored |
-| `underwater/deliverables/echi5a/results/rfdetr_from_log/README.md` | 2.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/ablation_per_class.csv` | 1.1 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/ablation_table.csv` | 1.3 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/ablation_table.md` | 2.1 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/benchmark_table.csv` | 1.6 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/benchmark_table.md` | 2.6 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/embedded_pick.json` | 3.0 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/final_vs_base.json` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/final_vs_base.md` | 842 B | ignored |
-| `underwater/deliverables/echi5a/results/summary/jetson_speed.csv` | 906 B | ignored |
-| `underwater/deliverables/echi5a/results/summary/jetson_speed.md` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_latency.png` | 46.0 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_nano_latency.png` | 53.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/map_vs_params.png` | 38.0 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/robustness.csv` | 1.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/robustness.md` | 3.2 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/robustness.png` | 61.5 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/seaclear_unseen.csv` | 1.7 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/seaclear_unseen.md` | 4.4 KB | ignored |
-| `underwater/deliverables/echi5a/results/summary/seaclear_unseen_checks.md` | 12.9 KB | ignored |
-| `underwater/deliverables/echi5a/results/teammate_yolo12n/summary.md` | 1.9 KB | ignored |
-| `underwater/deliverables/echi5a_deliverables.zip` | 26.7 MB | ignored |
+| `underwater/deliverables/echi5a/code/gooba/agent/agent.py` | 25.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/compare.py` | 7.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/compare_latency.png` | 92.4 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/compare_overhead.png` | 53.3 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out/compare/comparison.md` | 2.0 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto.json` | 3.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto.png` | 115.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/pareto_cpu.json` | 1.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/report.md` | 5.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/runs.jsonl` | 35.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/out_real/workflow.png` | 111.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/plan.json` | 512 B | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/plots.py` | 7.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/README.md` | 1.9 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/results/results.json` | 50.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/rs/Cargo.lock` | 11.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/rs/Cargo.toml` | 557 B | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/rs/src/main.rs` | 31.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/agent/rules.json` | 1.8 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/.gitignore` | 37 B | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/config.json` | 1.9 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/planner.py` | 4.9 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/README.md` | 1.8 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/server.py` | 23.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/static/app.js` | 17.3 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/static/index.html` | 1.8 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/static/style.css` | 3.4 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/static/vehicle.js` | 5.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/test_planner.py` | 3.0 KB | tracked |
+| `underwater/deliverables/echi5a/code/gooba/mission_app/test_server.py` | 6.9 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/aggregate.py` | 43.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/build_notebooks.py` | 24.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/eval_extra.py` | 14.9 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/make_submission.py` | 8.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_deim_dfine_n.ipynb` | 96.3 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_rfdetr_nano.ipynb` | 89.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/notebooks/nb_ultralytics.ipynb` | 147.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/README_benchmark.md` | 17.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/requirements_benchmark.txt` | 903 B | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/robustness.py` | 18.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/__init__.py` | 87 B | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/coco_eval.py` | 7.8 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/dataset.py` | 28.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/profile.py` | 6.1 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/results.py` | 7.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/submission.py` | 5.4 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/underwater.py` | 8.6 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/common/uw_aug.py` | 14.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/__init__.py` | 63 B | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/deim_runner.py` | 17.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/rfdetr_runner.py` | 12.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/benchmark/src/runners/ultralytics_runner.py` | 29.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/jetson/bench_jetson.py` | 20.7 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/jetson/build_engines.sh` | 1.5 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/jetson/quant_eval_jetson.py` | 4.0 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/jetson/run_all.sh` | 2.2 KB | tracked |
+| `underwater/deliverables/echi5a/code/underwater/jetson/SETUP_JETSON.md` | 6.9 KB | tracked |
+| `underwater/deliverables/echi5a/echi5a_predictions.json` | 805.8 KB | tracked |
+| `underwater/deliverables/echi5a/models/yolo26n_A2_seed0.onnx` | 9.4 MB | tracked |
+| `underwater/deliverables/echi5a/models/yolo26n_A2_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/deliverables/echi5a/models/yolo26n_seed0.onnx` | 9.4 MB | tracked |
+| `underwater/deliverables/echi5a/models/yolo26n_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/deliverables/echi5a/params_versions.json` | 8.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/abl/bench_jetson_yolo26n_seed0_best_uw.json` | 2.9 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo11n_seed0_best_fp32.json` | 2.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo12n_C_default_s0.json` | 2.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo26n_seed0_best.json` | 2.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/bench_jetson_yolo26n_seed0_best_fp32.json` | 2.8 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/quant_eval_yolo11n_seed0_best.json` | 598 B | tracked |
+| `underwater/deliverables/echi5a/results/board/quant_eval_yolo26n_seed0_best.json` | 601 B | tracked |
+| `underwater/deliverables/echi5a/results/board/stress/result_yolo26n_seed0_best_090123.json` | 3.9 KB | tracked |
+| `underwater/deliverables/echi5a/results/board/stress/result_yolo26n_seed0_best_090123.md` | 2.3 KB | tracked |
+| `underwater/deliverables/echi5a/results/gooba_agent/pareto.png` | 115.5 KB | tracked |
+| `underwater/deliverables/echi5a/results/gooba_agent/workflow.png` | 111.5 KB | tracked |
+| `underwater/deliverables/echi5a/results/notebook04/config_summary.csv` | 1.2 KB | tracked |
+| `underwater/deliverables/echi5a/results/notebook04/README.md` | 6.1 KB | tracked |
+| `underwater/deliverables/echi5a/results/rfdetr_from_log/README.md` | 2.2 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/ablation_table.csv` | 1.3 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/ablation_table.md` | 2.1 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/benchmark_table.csv` | 1.6 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/benchmark_table.md` | 2.6 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/embedded_pick.json` | 3.0 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/final_vs_base.json` | 1.9 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/final_vs_base.md` | 842 B | tracked |
+| `underwater/deliverables/echi5a/results/summary/jetson_speed.csv` | 906 B | tracked |
+| `underwater/deliverables/echi5a/results/summary/jetson_speed.md` | 1.9 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/map_vs_latency.png` | 46.0 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/map_vs_nano_latency.png` | 53.2 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/map_vs_params.png` | 38.0 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/robustness.csv` | 1.2 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/robustness.md` | 3.2 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/robustness.png` | 61.5 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/seaclear_unseen.csv` | 1.7 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/seaclear_unseen.md` | 4.4 KB | tracked |
+| `underwater/deliverables/echi5a/results/summary/seaclear_unseen_checks.md` | 12.9 KB | tracked |
+| `underwater/deliverables/echi5a/results/teammate_yolo12n/summary.md` | 1.9 KB | tracked |
+| `underwater/deliverables/echi5a_deliverables.zip` | 26.7 MB | tracked |
 
 ### `underwater/jetson/`
 
@@ -587,6 +591,28 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/jetson/quant_eval_jetson.py` | 4.0 KB | tracked |
 | `underwater/jetson/run_all.sh` | 2.2 KB | tracked |
 | `underwater/jetson/SETUP_JETSON.md` | 6.9 KB | tracked |
+| `underwater/jetson/teammate/board_bundle_standin.zip` | 21.9 MB | tracked |
+| `underwater/jetson/teammate/nano_1_check.sh` | 1.7 KB | tracked |
+| `underwater/jetson/teammate/nano_2_run.sh` | 2.2 KB | tracked |
+| `underwater/jetson/teammate/NANO_RUNBOOK.md` | 2.6 KB | tracked |
+
+### `underwater/models/`
+
+| Path | Size | Status |
+|---|---|---|
+| `underwater/models/README.md` | 1.4 KB | tracked |
+| `underwater/models/yolo11n_seed0.onnx` | 10.2 MB | tracked |
+| `underwater/models/yolo11n_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/models/yolo26n_A1_seed0.onnx` | 9.4 MB | tracked |
+| `underwater/models/yolo26n_A1_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/models/yolo26n_A2_seed0.onnx` | 9.4 MB | tracked |
+| `underwater/models/yolo26n_A2_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/models/yolo26n_seed0.onnx` | 9.4 MB | tracked |
+| `underwater/models/yolo26n_seed0_best.pt` | 5.2 MB | tracked |
+| `underwater/models/yolo26n_seed1.onnx` | 9.4 MB | tracked |
+| `underwater/models/yolo26n_seed1_best.pt` | 5.2 MB | tracked |
+| `underwater/models/yolo26n_seed2.onnx` | 9.4 MB | tracked |
+| `underwater/models/yolo26n_seed2_best.pt` | 5.2 MB | tracked |
 
 ### `underwater/reference/`
 
@@ -600,10 +626,10 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 
 | Path | Size | Status |
 |---|---|---|
-| `underwater/what i test/04-train-underwater-jetson (3).ipynb` | 101.7 KB | ignored |
-| `underwater/what i test/05-seaclear-unseen-40.ipynb` | 15.2 KB | ignored |
-| `underwater/what i test/notebook9d57038b72.ipynb` | 125.3 KB | ignored |
-| `underwater/what i test/notebookc55f6ca07b.ipynb` | 322.4 KB | ignored |
+| `underwater/what i test/04-train-underwater-jetson (3).ipynb` | 101.7 KB | tracked |
+| `underwater/what i test/05-seaclear-unseen-40.ipynb` | 15.2 KB | tracked |
+| `underwater/what i test/notebook9d57038b72.ipynb` | 125.3 KB | tracked |
+| `underwater/what i test/notebookc55f6ca07b.ipynb` | 322.4 KB | tracked |
 | `underwater/what i test/results.zip` | 180.2 MB | ignored |
 | `underwater/what i test/results1.zip` | 615.3 MB | ignored |
 | `underwater/what i test/seeds-base-job1_acc1_results.zip` | 14.5 MB | ignored |
@@ -615,6 +641,6 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/what i test/smalltrash/quant_eval_jetson.py` | 4.0 KB | ignored |
 | `underwater/what i test/smalltrash/run_all.sh` | 2.2 KB | ignored |
 | `underwater/what i test/smalltrash/underwater.py` | 8.6 KB | ignored |
-| `underwater/what i test/uw-a0-yolo26nn.ipynb` | 127.3 KB | ignored |
-| `underwater/what i test/uw-bench-rfdetr.ipynb` | 94.4 KB | ignored |
-| `underwater/what i test/uw-bench-yolo11n.ipynb` | 127.4 KB | ignored |
+| `underwater/what i test/uw-a0-yolo26nn.ipynb` | 127.3 KB | tracked |
+| `underwater/what i test/uw-bench-rfdetr.ipynb` | 94.4 KB | tracked |
+| `underwater/what i test/uw-bench-yolo11n.ipynb` | 127.4 KB | tracked |

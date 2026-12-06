@@ -1,0 +1,131 @@
+{
+  "model": "yolo26n",
+  "run": "yolo26n",
+  "ablation_id": "A0",
+  "reason": "no model meets FPS >= 30 and p95 < 40 ms; best test mAP50-95 among the models with the most jury points (6/10)",
+  "jury": {
+    "fps_levels": [
+      [
+        30.0,
+        1,
+        6
+      ],
+      [
+        15.0,
+        2,
+        4
+      ],
+      [
+        5.0,
+        3,
+        2
+      ],
+      [
+        0.0,
+        4,
+        1
+      ]
+    ],
+    "p95_points": [
+      [
+        40.0,
+        false,
+        4
+      ],
+      [
+        100.0,
+        true,
+        2
+      ],
+      [
+        null,
+        null,
+        1
+      ]
+    ],
+    "target_fps": 30.0,
+    "target_p95_ms": 40.0,
+    "max_points": 10
+  },
+  "row": {
+    "model": "yolo26n",
+    "family": "YOLO26",
+    "dataset": "A",
+    "preproc": "none",
+    "aug": "none",
+    "subset": "all",
+    "cut": [],
+    "coco_test_map": 0.618345,
+    "coco_test_flag": false,
+    "ablation_id": "A0",
+    "run_name": "yolo26n",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "smoke": false,
+    "accelerator": "2x Tesla T4",
+    "errors": [],
+    "map": 0.6213099999999999,
+    "map_std": 0.0016591865476793225,
+    "map50": 0.87637,
+    "map50_std": 0.005583869625985165,
+    "recall": 0.6961733333333333,
+    "recall_std": 0.004846672397979202,
+    "val_map": 0.6212366666666667,
+    "val_map_std": 0.0033228953238603853,
+    "unseen_map": 0.6081166666666666,
+    "unseen_map_std": 0.0020287270228725833,
+    "unseen_map50": 0.8642033333333333,
+    "unseen_map50_std": 0.007329872668289225,
+    "params_m": 2.392,
+    "params_m_std": 0.0,
+    "gflops": 5.389,
+    "gflops_std": 0.0,
+    "gflops_fc": 5.389,
+    "gflops_fc_std": 0.0,
+    "size_mb": 9.406,
+    "size_mb_std": 0.0,
+    "lat_p50": 10.889666666666665,
+    "lat_p50_std": 0.34333996757344365,
+    "lat_p95": 12.134333333333332,
+    "lat_p95_std": 1.0363557947603381,
+    "fps_gpu": 91.89999999999999,
+    "fps_gpu_std": 2.858321185591292,
+    "train_min": 92.85333333333334,
+    "train_min_std": 3.606512627640913,
+    "per_class_ap": {
+      "animal_etc": 0.6463133333333334,
+      "animal_fish": 0.2887633333333333,
+      "animal_shells": 0.49356,
+      "animal_sponge": 0.71023,
+      "animal_urchin": 0.52581,
+      "bag_plastic": 0.71427,
+      "bottle_glass": 0.5938533333333333,
+      "bottle_plastic": 0.6827200000000001,
+      "can_metal": 0.5736733333333334,
+      "net_plastic": 0.7027233333333333,
+      "rope_fiber": 0.6483166666666667,
+      "tire_rubber": 0.8755033333333334
+    },
+    "nano_engine": "yolo26n_seed0_best",
+    "nano_shared": false,
+    "nano_fps": 17.18,
+    "nano_p50": 58.156,
+    "nano_p95": 59.311,
+    "nano_inf_fps": 20.61,
+    "nano_w": null,
+    "nano_j_per_img": 0.3748,
+    "nano_precision": "fp16",
+    "fps_level": 2,
+    "fps_points": 4,
+    "lat_points": 2,
+    "jury_points": 6,
+    "meets_target": false,
+    "nano_fp32_fps": 14.28,
+    "fp32_map": 0.62953,
+    "fp16_map": 0.62579,
+    "quant_n_images": 200
+  }
+}

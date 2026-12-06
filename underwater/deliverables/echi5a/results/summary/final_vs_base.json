@@ -1,0 +1,80 @@
+{
+  "recommended_final_cfg": "A2",
+  "recommendation": {
+    "model": "yolo26n",
+    "val_map_seed0": {
+      "A1": 0.5984,
+      "A2": 0.59942
+    },
+    "penalty": {
+      "A1": 0.01,
+      "A2": 0.0
+    },
+    "a0_val_map": 0.62491,
+    "pick": "A2",
+    "rule": "max val mAP50-95 (seed 0); A1/A3 (UW-Enh) minus 1 pt (Nano CPU cost)",
+    "missing": [
+      "A3"
+    ],
+    "warning": "A2 does not beat A0 on val after the rule (59.94 vs 62.49): the base recipe is as good; seeds-final adds nothing over seeds-base"
+  },
+  "final_cfg_used": "A2",
+  "final_vs_base": {
+    "model": "yolo26n",
+    "final_cfg": "A2",
+    "base_seeds": [
+      0,
+      1,
+      2
+    ],
+    "final_seeds": [
+      0
+    ],
+    "val_map": {
+      "base_mean": 0.6212366666666667,
+      "final_mean": 0.59942,
+      "n_base": 3,
+      "n_final": 1,
+      "gain_pts": -2.18,
+      "welch": "needs >= 2 seeds on both sides"
+    },
+    "map": {
+      "base_mean": 0.6213099999999999,
+      "final_mean": 0.60601,
+      "n_base": 3,
+      "n_final": 1,
+      "gain_pts": -1.53,
+      "welch": "needs >= 2 seeds on both sides"
+    },
+    "map50": {
+      "base_mean": 0.87637,
+      "final_mean": 0.86141,
+      "n_base": 3,
+      "n_final": 1,
+      "gain_pts": -1.5,
+      "welch": "needs >= 2 seeds on both sides"
+    },
+    "recall": {
+      "base_mean": 0.6961733333333333,
+      "final_mean": 0.68761,
+      "n_base": 3,
+      "n_final": 1,
+      "gain_pts": -0.86,
+      "welch": "needs >= 2 seeds on both sides"
+    },
+    "per_class_change_pts": {
+      "animal_etc": -1.39,
+      "animal_fish": -6.16,
+      "animal_shells": -0.63,
+      "animal_sponge": -0.75,
+      "animal_urchin": -1.19,
+      "bag_plastic": -1.83,
+      "bottle_glass": -2.4,
+      "bottle_plastic": -0.16,
+      "can_metal": -2.35,
+      "net_plastic": 1.62,
+      "rope_fiber": -2.09,
+      "tire_rubber": -1.03
+    }
+  }
+}

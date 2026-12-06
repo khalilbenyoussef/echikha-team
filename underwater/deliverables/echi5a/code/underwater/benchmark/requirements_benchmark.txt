@@ -1,0 +1,31 @@
+# Exact versions of the local environment that ran the smoke tests (Python 3.12.8, Windows, CUDA 12.8).
+# The Kaggle notebooks pin ultralytics / rfdetr / pycocotools the same way and record every version they
+# actually ran with in each results json ("versions").
+#   torch / torchvision: from the CUDA index, e.g.
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0
+torchvision==0.26.0
+faster-coco-eval==1.8.1
+ipykernel==7.4.0
+jupyter_client==8.10.0
+matplotlib==3.11.2
+nbconvert==7.17.2
+nbformat==5.11.1
+numpy==2.5.4
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxslim==0.1.99
+opencv-python==5.1.0.95
+peft==0.22.0
+pillow==13.0.0
+psutil==7.2.2
+pycocotools==2.0.11
+pytorch-lightning==2.6.6
+PyYAML==6.0.4
+rfdetr[train,onnx]==1.13.0
+scipy==1.18.1
+supervision==0.32.3
+torchmetrics==1.8.2
+transformers==5.26.0
+ultralytics==8.4.227
+ultralytics-thop==2.2.5

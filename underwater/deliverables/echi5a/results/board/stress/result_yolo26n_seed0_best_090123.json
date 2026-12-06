@@ -1,0 +1,219 @@
+{
+ "model": "yolo26n_seed0_best",
+ "board": "Linux-4.9.253-tegra-aarch64-with-glibc2.27",
+ "engine": "ultralytics 8.4.227 / yolo26n_seed0_best.engine",
+ "date": "2026-12-06 08:50",
+ "input": 640,
+ "python": "3.8.0",
+ "power_mode": null,
+ "model_mb": 9.396946,
+ "ram_before_mb": 929,
+ "temperature_before_c": 42.0,
+ "speed": {
+  "images": 200,
+  "pipeline": {
+   "mean_ms": 62.19,
+   "p50_ms": 61.79,
+   "p95_ms": 64.06
+  },
+  "inference": {
+   "mean_ms": 48.48,
+   "p50_ms": 48.31,
+   "p95_ms": 50.25
+  },
+  "fps": 16.08,
+  "sensor_watts": 5.9,
+  "sensor": "INA3221 on-board sensor, board input"
+ },
+ "stress": {
+  "minutes": 10.0,
+  "images": 9652,
+  "seconds": 600.2616560459137,
+  "fps": 16.08,
+  "windows": [
+   {
+    "at_s": 30,
+    "fps": 16.28,
+    "p95_ms": 63.42,
+    "temperature_c": 45.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.96
+   },
+   {
+    "at_s": 60,
+    "fps": 16.17,
+    "p95_ms": 63.57,
+    "temperature_c": 46.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.94
+   },
+   {
+    "at_s": 90,
+    "fps": 16.27,
+    "p95_ms": 63.72,
+    "temperature_c": 48.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.02
+   },
+   {
+    "at_s": 120,
+    "fps": 16.28,
+    "p95_ms": 63.49,
+    "temperature_c": 49.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.02
+   },
+   {
+    "at_s": 151,
+    "fps": 16.21,
+    "p95_ms": 63.7,
+    "temperature_c": 50.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.94
+   },
+   {
+    "at_s": 181,
+    "fps": 16.22,
+    "p95_ms": 63.49,
+    "temperature_c": 51.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.97
+   },
+   {
+    "at_s": 211,
+    "fps": 16.21,
+    "p95_ms": 63.62,
+    "temperature_c": 53.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.94
+   },
+   {
+    "at_s": 241,
+    "fps": 16.22,
+    "p95_ms": 63.49,
+    "temperature_c": 53.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.93
+   },
+   {
+    "at_s": 271,
+    "fps": 16.22,
+    "p95_ms": 63.67,
+    "temperature_c": 54.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.03
+   },
+   {
+    "at_s": 302,
+    "fps": 16.18,
+    "p95_ms": 63.97,
+    "temperature_c": 55.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 5.99
+   },
+   {
+    "at_s": 332,
+    "fps": 16.18,
+    "p95_ms": 63.73,
+    "temperature_c": 56.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.08
+   },
+   {
+    "at_s": 362,
+    "fps": 16.19,
+    "p95_ms": 63.81,
+    "temperature_c": 56.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.05
+   },
+   {
+    "at_s": 392,
+    "fps": 16.21,
+    "p95_ms": 63.67,
+    "temperature_c": 57.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.09
+   },
+   {
+    "at_s": 423,
+    "fps": 16.2,
+    "p95_ms": 63.58,
+    "temperature_c": 58.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.02
+   },
+   {
+    "at_s": 453,
+    "fps": 16.21,
+    "p95_ms": 63.42,
+    "temperature_c": 59.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.12
+   },
+   {
+    "at_s": 483,
+    "fps": 16.2,
+    "p95_ms": 63.85,
+    "temperature_c": 59.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.13
+   },
+   {
+    "at_s": 513,
+    "fps": 16.21,
+    "p95_ms": 63.73,
+    "temperature_c": 60.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.14
+   },
+   {
+    "at_s": 544,
+    "fps": 16.21,
+    "p95_ms": 63.74,
+    "temperature_c": 60.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.18
+   },
+   {
+    "at_s": 574,
+    "fps": 16.19,
+    "p95_ms": 63.76,
+    "temperature_c": 61.0,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.16
+   },
+   {
+    "at_s": 600,
+    "fps": 16.19,
+    "p95_ms": 63.78,
+    "temperature_c": 61.5,
+    "cpu_mhz": 1479,
+    "gpu_mhz": 921,
+    "sensor_watts": 6.1
+   }
+  ]
+ },
+ "ram_running_mb": 3742,
+ "process_peak_mb": 2796,
+ "temperature_after_c": 61.0
+}

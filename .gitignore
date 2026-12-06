@@ -37,7 +37,8 @@ underwater/benchmark/results/**
 !underwater/benchmark/results/board/abl/*.json
 !underwater/benchmark/results/board/stress/*.json
 !underwater/benchmark/results/board/stress/*.txt
-underwater/what\ i\ test/
+underwater/what\ i\ test/*
+!underwater/what\ i\ test/*.ipynb
 
 # model weights and binary artifacts
 *.zip
@@ -50,5 +51,21 @@ underwater/what\ i\ test/
 smalltrash-platform/
 archive/
 
-# deliverables package (built locally, shipped as a zip)
-underwater/deliverables/
+# deliverables package (built by underwater/benchmark/build_deliverables.py; folder + zip are tracked)
+underwater/deliverables/echi5a/.echi5a_deliverables
+
+# selected binaries tracked on purpose (all < 50 MB). Never tracked: underwater/data/ (dataset, ~8 GB, on Kaggle),
+# *.engine (built on the board), .venv, caches, secrets, any file > 50 MB (e.g. notebook04_results1.zip, 615 MB)
+!underwater/models/*.pt
+!underwater/models/*.onnx
+!underwater/deliverables/echi5a_deliverables.zip
+!underwater/deliverables/echi5a/models/*.pt
+!underwater/deliverables/echi5a/models/*.onnx
+!underwater/benchmark/results/abl-1-job2_acc6_results.zip
+!underwater/benchmark/results/abl-2-job1_acc1_results.zip
+!underwater/benchmark/results/seeds-base-job1_acc1_results.zip
+!underwater/benchmark/results/seeds-base-job2_acc3_results.zip
+!underwater/benchmark/results/yolo11n_results.zip
+!underwater/benchmark/results/yolo26n_results.zip
+!underwater/benchmark/extra_test/Seaclear-unseen-40.zip
+!underwater/jetson/teammate/board_bundle_standin.zip

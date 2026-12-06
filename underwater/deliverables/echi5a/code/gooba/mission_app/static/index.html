@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underwater Survey</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login" hidden>
+  <form id="login-form" class="card">
+    <h1>Underwater Survey</h1>
+    <p class="muted">Seabed litter detection by underwater drones</p>
+    <label>User name<input id="user" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Sign in</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <strong>Underwater Survey</strong>
+    <nav id="tabs"></nav>
+    <span class="spacer"></span>
+    <span id="who" class="muted"></span>
+    <button id="logout">Sign out</button>
+  </header>
+  <div class="banner">Demonstration: the detector and the underwater footage are real; the drones, their positions and the radio link are simulated. Prices are assumptions.</div>
+
+  <main id="tab-missions">
+    <aside id="panel"></aside>
+    <section id="map"></section>
+    <aside id="detail"></aside>
+  </main>
+
+  <main id="tab-vehicle" hidden>
+    <section id="scene"></section>
+    <aside id="parts"></aside>
+  </main>
+
+  <main id="tab-business" hidden><section id="business"></section></main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

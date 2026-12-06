@@ -1,0 +1,178 @@
+[
+ {
+  "model": "yolo12n-A",
+  "imgsz": 320,
+  "precision": "fp16",
+  "map": 47.00449000517492,
+  "ms": 0.272493750344438,
+  "total_ms": 1.2746546872222098,
+  "joules": 0.030657494273216426,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 320,
+  "precision": "fp32",
+  "map": 47.01946654079048,
+  "ms": 0.3779390626732493,
+  "total_ms": 1.3852406245860038,
+  "joules": 0.04514406126843778,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 416,
+  "precision": "fp16",
+  "map": 54.71347074479392,
+  "ms": 0.44745546802005265,
+  "total_ms": 1.7130070314124168,
+  "joules": 0.04960745289449414,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 416,
+  "precision": "fp32",
+  "map": 54.72259155706005,
+  "ms": 0.6724906243107398,
+  "total_ms": 1.91189531233249,
+  "joules": 0.08390195568815878,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 512,
+  "precision": "fp16",
+  "map": 58.28566918937429,
+  "ms": 0.5691359369848215,
+  "total_ms": 1.9611531251939596,
+  "joules": 0.07680544185015234,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 512,
+  "precision": "fp32",
+  "map": 58.35157750448159,
+  "ms": 1.1040328122362553,
+  "total_ms": 2.6405257813166827,
+  "joules": 0.10994557057653884,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 640,
+  "precision": "fp16",
+  "map": 60.025359874834535,
+  "ms": 1.0838234375114553,
+  "total_ms": 2.4141203130056965,
+  "joules": 0.11069965316201255,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 640,
+  "precision": "fp32",
+  "map": 60.13290031149893,
+  "ms": 1.9828546874123276,
+  "total_ms": 3.384073437700863,
+  "joules": 0.1744165686821032,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 320,
+  "precision": "fp16",
+  "map": 46.08396073231295,
+  "ms": 0.2723031257119146,
+  "total_ms": 1.4228125000954606,
+  "joules": 0.03476313675275295,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 320,
+  "precision": "fp32",
+  "map": 46.15256978547419,
+  "ms": 0.40437812504023896,
+  "total_ms": 1.7651859375291679,
+  "joules": 0.04632691794758744,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 416,
+  "precision": "fp16",
+  "map": 54.04010445831897,
+  "ms": 0.4488359372771811,
+  "total_ms": 2.1816734379171976,
+  "joules": 0.05672558606654264,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 416,
+  "precision": "fp32",
+  "map": 54.07456929126515,
+  "ms": 0.6812671872467035,
+  "total_ms": 1.8689937496674247,
+  "joules": 0.08239496986785533,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 512,
+  "precision": "fp16",
+  "map": 58.51566019722816,
+  "ms": 0.6022625002515269,
+  "total_ms": 2.5227656251445296,
+  "joules": 0.07948724090469003,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 512,
+  "precision": "fp32",
+  "map": 58.546470490936244,
+  "ms": 1.1406265625737433,
+  "total_ms": 3.083070312641212,
+  "joules": 0.11323078993161696,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 640,
+  "precision": "fp16",
+  "map": 60.2059967666675,
+  "ms": 1.093128906632046,
+  "total_ms": 2.595287500298582,
+  "joules": 0.11247733730081472,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 640,
+  "precision": "fp32",
+  "map": 60.30592251408802,
+  "ms": 1.9789859370575869,
+  "total_ms": 3.55174687501858,
+  "joules": 0.1751272574049621,
+  "trusted": true,
+  "pareto": true
+ }
+]

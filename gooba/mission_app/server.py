@@ -4,17 +4,21 @@
 Real: the model, the underwater frames, the detections. Simulated: the drones, their positions and the link.
 """
 import argparse
+import base64
 import hashlib
 import hmac
 import json
 import math
 import os
+import re
 import secrets
+import socket
 import sqlite3
 import sys
 import threading
 import time
 import urllib.request
+from collections import OrderedDict, deque
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +31,41 @@ sys.path.insert(0, str(HERE.parent / "underwater" / "board"))       # the same d
 SESSION_SECONDS = 8 * 3600
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/vehicle.js": ("vehicle.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
+# prototype devices (ESP32 / Jetson bridge / simulator): kept in memory only
+MAX_DEVICES, TRACK_POINTS, DETECTIONS_KEPT, IMAGES_KEPT, IMAGE_BYTES = 8, 500, 200, 50, 60_000
+DEVICE_ID = re.compile(r"[A-Za-z0-9_.-]{1,32}")
+_lan = {"at": 0.0, "ips": set()}
+
+
+def lan_addresses(refresh=False):
+    """IPv4 addresses of this computer (looked up again at most every 5 s, so a network change needs no restart)."""
+    if not _lan["at"] or (refresh and time.time() - _lan["at"] > 5):
+        ips = set()
+        try:
+            ips.update(info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
+        except OSError:
+            pass
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.connect(("10.255.255.255", 1))             # picks the outgoing interface; sends nothing
+                ips.add(s.getsockname()[0])
+        except OSError:
+            pass
+        _lan.update(at=time.time(), ips={ip for ip in ips if not ip.startswith("127.")})
+    return _lan["ips"]
+
+
+def number(body, key, lo, hi, wrap=None, required=False):
+    """A finite number clamped to [lo, hi] (or wrapped modulo wrap); None when absent. Anything else: 400."""
+    v = body.get(key)
+    if v is None:
+        if required:
+            raise Fail(400, f"{key} is required.")
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise Fail(400, f"{key} must be a number.")
+    v = float(v) % wrap if wrap else float(v)
+    return round(min(max(v, lo), hi), 3)
 
 
 class Fail(Exception):
@@ -90,6 +129,8 @@ class App:
         self.sessions, self.failures, self.depths, self.asked = {}, {}, {}, {}
         self.detector, self.detector_error = None, None
         self.model_lock = threading.Lock()
+        self.device_key = os.environ.get("DEVICE_KEY", "")   # empty: the device endpoints are off
+        self.devices, self.device_seq, self.device_lock = {}, 0, threading.Lock()
         self._accounts()
 
     # ---------------- storage and accounts
@@ -244,6 +285,109 @@ class App:
             print("simulation failed:", type(e).__name__, e, flush=True)
             self.run("update missions set status='interrupted' where id=?", mission_id)
 
+    # ---------------- prototype devices
+    def device_post(self, kind, body, key, ip):
+        """POST /api/device/telemetry or /api/device/detection, authenticated by the X-Device-Key header."""
+        if not self.device_key:
+            raise Fail(404, "Device input is off: start the server with DEVICE_KEY set.")
+        if kind not in ("telemetry", "detection"):
+            raise Fail(404, "Not found.")
+        slot = "device " + ip
+        with self.lock:
+            count, until = self.failures.get(slot, (0, 0))
+            if time.time() >= until:
+                count = 0
+            if count >= 5:
+                raise Fail(429, "Too many wrong device keys. Wait half a minute.")
+            if not key or not hmac.compare_digest(hashlib.sha256(key[:200].encode()).digest(),
+                                                  hashlib.sha256(self.device_key.encode()).digest()):
+                self.failures[slot] = (count + 1, time.time() + 30)
+                raise Fail(401, "X-Device-Key header missing.") if not key else Fail(403, "Wrong device key.")
+            self.failures.pop(slot, None)
+        did = body.get("device_id")
+        if not isinstance(did, str) or not DEVICE_ID.fullmatch(did):
+            raise Fail(400, "device_id: 1 to 32 letters, digits, '.', '_' or '-'.")
+        lat, lon = body.get("lat"), body.get("lon")
+        for name, v, limit in (("lat", lat, 90), ("lon", lon, 180)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or abs(v) > limit:
+                raise Fail(400, f"{name} must be a number between -{limit} and {limit}.")
+        fix = body.get("fix", False)
+        if not isinstance(fix, bool):
+            raise Fail(400, "fix must be true or false.")
+        now = time.time()
+        rec = {"t": number(body, "t", 0, 4e9) or now, "rx": now, "lat": round(float(lat), 7), "lon": round(float(lon), 7),
+               "fix": fix, "heading_deg": number(body, "heading_deg", 0, 360, wrap=360)}
+        if kind == "telemetry":
+            source, camera = body.get("source", "hw"), body.get("camera")
+            if source not in ("sim", "hw"):
+                raise Fail(400, "source must be 'sim' or 'hw'.")
+            if camera is not None and camera not in ("webcam", "frames", "none"):
+                raise Fail(400, "camera must be 'webcam', 'frames' or 'none'.")
+            sats = number(body, "sats", 0, 64)
+            rec.update(source=source, camera=camera, sats=None if sats is None else int(sats),
+                       hdop=number(body, "hdop", 0, 99.9), speed_ms=number(body, "speed_ms", 0, 100),
+                       roll_deg=number(body, "roll_deg", -180, 180), pitch_deg=number(body, "pitch_deg", -90, 90),
+                       yaw_deg=number(body, "yaw_deg", 0, 360, wrap=360), temp_c=number(body, "temp_c", -40, 125),
+                       fps=number(body, "fps", 0, 1000))
+        else:
+            if body.get("cls") not in self.cfg["classes"]:
+                raise Fail(400, "cls must be one of the model classes.")
+            box = body.get("bbox")
+            if not isinstance(box, list) or len(box) != 4 or any(
+                    isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in box):
+                raise Fail(400, "bbox must be [x, y, w, h] in pixels.")
+            image = body.get("image_jpeg_b64")
+            if image is not None:
+                if not isinstance(image, str) or len(image) > IMAGE_BYTES * 4 // 3 + 4:
+                    raise Fail(400, f"image_jpeg_b64 must be a JPEG of at most {IMAGE_BYTES // 1000} kB.")
+                try:
+                    image = base64.b64decode(image, validate=True)
+                except ValueError:
+                    raise Fail(400, "image_jpeg_b64 is not valid base64.")
+                if len(image) > IMAGE_BYTES or image[:3] != b"\xff\xd8\xff":
+                    raise Fail(400, f"image_jpeg_b64 must be a JPEG of at most {IMAGE_BYTES // 1000} kB.")
+            rec.update(cls=body["cls"], conf=number(body, "conf", 0, 1, required=True),
+                       bbox=[round(min(max(float(v), 0.0), 100_000.0), 1) for v in box])
+        with self.device_lock:
+            d = self.devices.get(did)
+            if d is None:
+                if len(self.devices) >= MAX_DEVICES:                 # forget the device heard from least recently
+                    del self.devices[min(self.devices, key=lambda k: max(self.devices[k]["rx"], self.devices[k]["det_rx"]))]
+                d = self.devices[did] = {"latest": None, "rx": 0.0, "det_rx": 0.0, "track": deque(maxlen=TRACK_POINTS),
+                                         "detections": deque(maxlen=DETECTIONS_KEPT), "images": OrderedDict()}
+            if kind == "telemetry":
+                d["latest"], d["rx"] = rec, now
+                if fix:                                              # a fallback position is not part of the track
+                    d["track"].append([rec["lat"], rec["lon"]])
+                return {"ok": True}
+            self.device_seq += 1
+            rec["id"], d["det_rx"] = self.device_seq, now
+            d["detections"].append(rec)
+            if image is not None:
+                d["images"][rec["id"]] = image
+                while len(d["images"]) > IMAGES_KEPT:
+                    d["images"].popitem(last=False)
+            return {"ok": True, "id": rec["id"]}
+
+    def device_state(self):
+        now = time.time()
+        with self.device_lock:
+            out = []
+            for did, d in sorted(self.devices.items(), key=lambda kv: -max(kv[1]["rx"], kv[1]["det_rx"])):
+                out.append({"device_id": did, "latest": d["latest"], "age_s": round(now - d["rx"], 1) if d["rx"] else None,
+                            "track": list(d["track"]),
+                            "detections": [{**x, "has_image": x["id"] in d["images"]} for x in d["detections"]]})
+        return {"enabled": bool(self.device_key), "server_time": now, "devices": out}
+
+    def device_image(self, parts):
+        if len(parts) != 1 or not parts[0].isdigit():
+            raise Fail(404, "Not found.")
+        with self.device_lock:
+            for d in self.devices.values():
+                if int(parts[0]) in d["images"]:
+                    return d["images"][int(parts[0])]
+        raise Fail(404, "No picture.")
+
     # ---------------- views
     def mission_view(self, m, role, full=False):
         quote = json.loads(m["quote"])
@@ -291,6 +435,8 @@ class App:
                     "max_drones": self.cfg["max_drones"], "components": self.cfg["components"], "currency": self.cfg["currency"],
                     "maintenance_per_year": self.cfg["maintenance_per_year"], "fixed_per_month": self.cfg["fixed_per_month"], "note": self.cfg["note"],
                     "model": Path(self.cfg["model"]).name}, **private}
+        if method == "GET" and parts == ["device", "state"]:
+            return self.device_state()
         if method == "POST" and parts == ["quote"]:
             q, source, _ = self.quote(body.get("polygon"), body.get("drones"))
             if not admin:
@@ -355,6 +501,7 @@ class App:
 
 class Handler(BaseHTTPRequestHandler):
     app = None
+    extra_hosts = set()        # --allow-host names
     server_version = "mission"
     timeout = 15               # a client that stops sending is dropped
 
@@ -382,11 +529,22 @@ class Handler(BaseHTTPRequestHandler):
             raise Fail(401, "Please sign in.")
         return token, found[0], found[1]
 
+    def host_allowed(self, host):
+        """Loopback names always; the bound address; with --host 0.0.0.0 also this computer's LAN addresses."""
+        bound = self.server.server_address[0]
+        if host in ("127.0.0.1", "localhost") or host in self.extra_hosts:
+            return True
+        if bound == "127.0.0.1":
+            return False
+        if bound != "0.0.0.0":
+            return host == bound
+        return host in lan_addresses() or host in lan_addresses(refresh=True)
+
     def handle_request(self, method):
         try:
             # only answer to the names this server is meant to be reached by (stops DNS rebinding)
             host = self.headers.get("Host", "").rsplit(":", 1)[0]
-            if self.server.server_address[0] == "127.0.0.1" and host not in ("127.0.0.1", "localhost"):
+            if not self.host_allowed(host):
                 raise Fail(403, "Unknown host.")
             path = self.path.split("?", 1)[0]
             if method == "GET" and path in STATIC:
@@ -403,6 +561,9 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.loads(self.rfile.read(size) or b"{}")
                 if not isinstance(body, dict):
                     raise Fail(400, "Bad request.")
+            if method == "POST" and len(parts) == 3 and parts[:2] == ["api", "device"]:   # devices: key, not session
+                reply = self.app.device_post(parts[2], body, self.headers.get("X-Device-Key", ""), self.client_address[0])
+                return self.send(200, json.dumps(reply).encode())
             if method == "POST" and path == "/api/login":
                 token = self.app.login(str(body.get("user", ""))[:40], str(body.get("password", ""))[:200], self.client_address[0])
                 return self.send(200, b"{}", cookie=f"session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_SECONDS}")
@@ -412,6 +573,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, b"{}", cookie="session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
             if parts[:1] == ["api"]:
                 return self.send(200, json.dumps(self.app.api(method, parts[1:], body, user, role)).encode())
+            if method == "GET" and parts[:2] == ["image", "device"]:
+                return self.send(200, self.app.device_image(parts[2:]), "image/jpeg")
             if method == "GET" and parts[:1] == ["image"]:
                 return self.send(200, self.app.image(parts[1:], user, role), "image/jpeg")
             raise Fail(404, "Not found.")
@@ -435,10 +598,16 @@ def main():
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 shares it on the local network, without encryption")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--config", default=str(HERE / "config.json"))
+    ap.add_argument("--allow-host", action="append", default=[], help="extra host name the server answers to")
     a = ap.parse_args()
     Handler.app = App(a.config)
+    Handler.extra_hosts = set(a.allow_host)
     server = ThreadingHTTPServer((a.host, a.port), Handler)
-    print(f"http://{a.host}:{a.port}   accounts: {DATA / 'accounts.txt'}", flush=True)
+    print(f"http://{'127.0.0.1' if a.host == '0.0.0.0' else a.host}:{a.port}   accounts: {DATA / 'accounts.txt'}", flush=True)
+    if a.host == "0.0.0.0":
+        for ip in sorted(ip for ip in lan_addresses() if not ip.startswith("169.254.")):    # skip link-local adapters
+            print(f"LAN: http://{ip}:{a.port}   (devices post here; plain HTTP, private network only)", flush=True)
+    print("device input:", "ON (DEVICE_KEY set)" if Handler.app.device_key else "OFF (set DEVICE_KEY to enable)", flush=True)
     server.serve_forever()
 
 

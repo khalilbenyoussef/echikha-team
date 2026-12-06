@@ -58,6 +58,7 @@ async function start() {
       renderPanel();
       drawDraft();
     });
+    protoInit();
   }
   await refresh(true);
   timer = setInterval(() => refresh(false), 1500);
@@ -299,6 +300,109 @@ function renderBusiness() {
       el("table", {}, el("tbody", {}, ...me.components.map((c) => el("tr", {}, el("td", { textContent: c.name }), el("td", { textContent: money(c.cost) }))),
         el("tr", {}, el("th", { textContent: "Total parts" }), el("th", { textContent: money(vehicle) })))),
       row("Maintenance per vehicle per year", money(me.maintenance_per_year))));
+}
+
+// ---------------- Prototype: live device (ESP32 + Jetson bridge, or the simulator), polled every second
+const CLASS_COLOURS = { animal_etc: "#6b7280", animal_fish: "#16a34a", animal_shells: "#65a30d", animal_sponge: "#0d9488",
+  animal_urchin: "#7c3aed", bag_plastic: "#dc2626", bottle_glass: "#0891b2", bottle_plastic: "#ea580c", can_metal: "#ca8a04",
+  net_plastic: "#db2777", rope_fiber: "#92400e", tire_rubber: "#111827" };
+let proto = null, protoBox = null, protoBusy = false, protoCentred = false;
+const protoDevices = {};
+
+function protoInit() {
+  proto = L.layerGroup().addTo(map);
+  L.control.layers(null, { "Prototype": proto }, { collapsed: false }).addTo(map);
+  const Box = L.Control.extend({ onAdd: () => {
+    const d = L.DomUtil.create("div", "proto-panel");
+    L.DomEvent.disableClickPropagation(d);                 // clicks here must not mark the survey area
+    L.DomEvent.disableScrollPropagation(d);
+    return d;
+  } });
+  protoBox = new Box({ position: "topright" }).addTo(map).getContainer();
+  map.on("overlayremove", (e) => { if (e.layer === proto) protoBox.hidden = true; });
+  map.on("overlayadd", (e) => { if (e.layer === proto) protoBox.hidden = false; });
+  setInterval(protoRefresh, 1000);
+  protoRefresh();
+}
+
+async function protoRefresh() {
+  if (protoBusy || $("app").hidden) return;
+  protoBusy = true;
+  try { protoDraw(await api("device/state")); } catch (err) { console.log("device state:", err.message); }
+  protoBusy = false;
+}
+
+const fmt = (v, digits = 1, unit = "") => (v === null || v === undefined ? "-" : `${Number(v).toFixed(digits)}${unit}`);
+
+function protoPopup(det) {
+  return el("div", { className: "proto-pop" },
+    el("strong", { textContent: det.cls }),
+    row("Confidence", det.conf.toFixed(2)), row("Time", new Date(det.rx * 1000).toLocaleTimeString()),
+    row("GPS", det.fix ? "fix" : "NO FIX (fallback position)"),
+    det.heading_deg !== null && row("Heading", fmt(det.heading_deg, 0, "°")),
+    det.has_image && el("img", { className: "proto-thumb", alt: det.cls, src: `/image/device/${det.id}` }));
+}
+
+function protoDraw(s) {
+  const seen = new Set();
+  for (const d of s.devices) {
+    seen.add(d.device_id);
+    let v = protoDevices[d.device_id];
+    if (!v) v = protoDevices[d.device_id] = { track: L.polyline([], { color: "#0ea5e9", weight: 2 }).addTo(proto), marker: null, arrow: null, dets: new Map() };
+    v.track.setLatLngs(d.track);
+    const t = d.latest;
+    if (t) {
+      if (!v.marker) {
+        v.arrow = el("div", { className: "proto-arrow" });
+        v.marker = L.marker([t.lat, t.lon], { icon: L.divIcon({ className: "proto-icon", html: v.arrow, iconSize: [30, 30], iconAnchor: [15, 15] }),
+          zIndexOffset: 1000 }).bindTooltip(d.device_id, { direction: "right", offset: [14, 0] }).addTo(proto);
+      } else v.marker.setLatLng([t.lat, t.lon]);
+      v.arrow.style.transform = `rotate(${t.heading_deg ?? t.yaw_deg ?? 0}deg)`;
+      v.arrow.classList.toggle("nofix", !t.fix);
+      v.arrow.classList.toggle("stale", d.age_s > 5);
+      if (!protoCentred) { map.setView([t.lat, t.lon], 19); protoCentred = true; }
+    }
+    const keep = new Set(d.detections.map((x) => x.id));
+    for (const det of d.detections) {
+      if (v.dets.has(det.id)) continue;
+      v.dets.set(det.id, L.circleMarker([det.lat, det.lon], { radius: 6, color: "#fff", weight: 1.5,
+        fillColor: CLASS_COLOURS[det.cls] || "#b42318", fillOpacity: 0.95 }).bindPopup(() => protoPopup(det), { minWidth: 220 }).addTo(proto));
+    }
+    for (const [id, m] of v.dets) if (!keep.has(id)) { proto.removeLayer(m); v.dets.delete(id); }
+  }
+  for (const id of Object.keys(protoDevices)) {
+    if (seen.has(id)) continue;
+    const v = protoDevices[id];
+    [v.track, v.marker, ...v.dets.values()].forEach((m) => m && proto.removeLayer(m));
+    delete protoDevices[id];
+  }
+  protoPanel(s);
+}
+
+function protoPanel(s) {
+  const kids = [el("h2", { textContent: "Prototype" })];
+  if (!s.enabled) kids.push(el("p", { className: "small muted", textContent: "Device input is off: start the server with DEVICE_KEY set." }));
+  else if (!s.devices.length) kids.push(el("p", { className: "small muted", textContent: "Waiting for the device..." }));
+  for (const d of s.devices) {
+    const t = d.latest || {};
+    const counts = {};
+    d.detections.forEach((x) => (counts[x.cls] = (counts[x.cls] || 0) + 1));
+    kids.push(
+      el("div", { className: "row" }, el("strong", { textContent: d.device_id }),
+        el("span", { className: "badge " + (t.source === "sim" ? "sim" : "hw"), textContent: t.source === "sim" ? "SIM" : t.source ? "HARDWARE" : "-" })),
+      el("div", { className: "row" }, el("span", { textContent: "GPS" }),
+        el("span", { className: t.fix ? "" : "nofix", textContent: t.fix ? `FIX · ${t.sats ?? "-"} sats · hdop ${fmt(t.hdop)}` : "NO FIX" })),
+      row("Position", t.lat !== undefined ? `${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}` : "-"),
+      row("Roll / pitch / yaw", `${fmt(t.roll_deg, 0)}° / ${fmt(t.pitch_deg, 0)}° / ${fmt(t.yaw_deg, 0)}°`),
+      row("Speed · heading", `${fmt(t.speed_ms, 2, " m/s")} · ${fmt(t.heading_deg, 0, "°")}`),
+      row("Detector FPS", fmt(t.fps)),
+      t.camera && row("Camera", t.camera),
+      row("Detections", `${d.detections.length}` + (Object.keys(counts).length ? ` (${Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${n}`).join(", ")})` : "")),
+      el("div", { className: "row" }, el("span", { textContent: "Last update" }),
+        el("span", { className: d.age_s > 5 ? "nofix" : "", textContent: d.age_s === null ? "-" : `${d.age_s.toFixed(1)} s ago` })),
+      t.lat !== undefined && el("button", { textContent: "Centre on device", onclick: () => map.setView([t.lat, t.lon], 19) }));
+  }
+  protoBox.replaceChildren(...kids);
 }
 
 api("me").then(start).catch(showLogin);

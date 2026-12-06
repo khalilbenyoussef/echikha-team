@@ -1,0 +1,107 @@
+{
+ "splits": {
+  "train": {
+   "images": 3726,
+   "boxes": 10828,
+   "per_class": {
+    "animal_etc": 1630,
+    "animal_fish": 462,
+    "animal_shells": 456,
+    "animal_sponge": 506,
+    "animal_urchin": 2899,
+    "bag_plastic": 389,
+    "bottle_glass": 937,
+    "bottle_plastic": 556,
+    "can_metal": 512,
+    "net_plastic": 410,
+    "rope_fiber": 963,
+    "tire_rubber": 1108
+   }
+  },
+  "val": {
+   "images": 1065,
+   "boxes": 3051,
+   "per_class": {
+    "animal_etc": 483,
+    "animal_fish": 104,
+    "animal_shells": 151,
+    "animal_sponge": 137,
+    "animal_urchin": 796,
+    "bag_plastic": 120,
+    "bottle_glass": 290,
+    "bottle_plastic": 153,
+    "can_metal": 122,
+    "net_plastic": 148,
+    "rope_fiber": 258,
+    "tire_rubber": 289
+   }
+  },
+  "test": {
+   "images": 532,
+   "boxes": 1407,
+   "per_class": {
+    "animal_etc": 253,
+    "animal_fish": 14,
+    "animal_shells": 67,
+    "animal_sponge": 55,
+    "animal_urchin": 354,
+    "bag_plastic": 53,
+    "bottle_glass": 137,
+    "bottle_plastic": 64,
+    "can_metal": 69,
+    "net_plastic": 59,
+    "rope_fiber": 112,
+    "tire_rubber": 170
+   }
+  }
+ },
+ "balance": {
+  "train_images_before": 3726,
+  "train_images_after": 5112,
+  "boxes_before": {
+   "animal_etc": 1630,
+   "animal_fish": 462,
+   "animal_shells": 456,
+   "animal_sponge": 506,
+   "animal_urchin": 2899,
+   "bag_plastic": 389,
+   "bottle_glass": 937,
+   "bottle_plastic": 556,
+   "can_metal": 512,
+   "net_plastic": 410,
+   "rope_fiber": 963,
+   "tire_rubber": 1108
+  },
+  "boxes_after": {
+   "animal_etc": 2496,
+   "animal_fish": 2628,
+   "animal_shells": 966,
+   "animal_sponge": 883,
+   "animal_urchin": 4405,
+   "bag_plastic": 678,
+   "bottle_glass": 1578,
+   "bottle_plastic": 934,
+   "can_metal": 934,
+   "net_plastic": 695,
+   "rope_fiber": 1588,
+   "tire_rubber": 1249
+  }
+ },
+ "quality": {
+  "images": 5323,
+  "mean_red": 94.06951304813957,
+  "mean_green": 154.24133313706184,
+  "mean_blue": 140.56499800974342,
+  "share_red_weakest_pct": 93.1993236896487,
+  "contrast_median": 18.978055792385348,
+  "contrast_p10": 11.371163580698852,
+  "sharpness_median": 65.6844442286213,
+  "sharpness_p10": 13.124064137612407,
+  "measured_on": "each image decoded at one quarter size"
+ },
+ "box_side_at_640": {
+  "median_px": 36.78767909685705,
+  "under_32px_pct": 44.63561428758341,
+  "under_16px_pct": 13.051157922281826
+ }
+}

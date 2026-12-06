@@ -1,0 +1,27 @@
+{
+ "models": {
+  "yolo12n-A": "../data_local/kaggle_run1/out/weights/yolo12n_A_default_s0.pt",
+  "yolo12n-C": "../data_local/kaggle_run1/out/weights/yolo12n_C_default_s0.pt"
+ },
+ "data": "../data_local/underwater_eval/clean_val.yaml",
+ "images": "../data_local/underwater/test/images",
+ "imgsz": [
+  640,
+  512,
+  416,
+  320
+ ],
+ "precision": [
+  "fp32",
+  "fp16"
+ ],
+ "cpu_images": 100,
+ "gpu_images": 192,
+ "threads": 4,
+ "conf": 0.25,
+ "iou": 0.7,
+ "results": [
+  "results/results.json"
+ ],
+ "gpu_batch": 64
+}

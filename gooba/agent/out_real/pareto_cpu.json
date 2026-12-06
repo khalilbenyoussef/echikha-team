@@ -1,0 +1,66 @@
+[
+ {
+  "model": "yolo12n-A",
+  "imgsz": 320,
+  "map": 47.01946654079048,
+  "ms": 21.24319996801205,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 416,
+  "map": 54.72259155706005,
+  "ms": 28.840400045737624,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 512,
+  "map": 58.35157750448159,
+  "ms": 37.16449998319149,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-A",
+  "imgsz": 640,
+  "map": 60.13290031149893,
+  "ms": 55.86355002014898,
+  "trusted": true,
+  "pareto": false
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 320,
+  "map": 46.15256978547419,
+  "ms": 20.717250008601695,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 416,
+  "map": 54.07456929126515,
+  "ms": 28.00829999614507,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 512,
+  "map": 58.546470490936244,
+  "ms": 37.118549982551485,
+  "trusted": true,
+  "pareto": true
+ },
+ {
+  "model": "yolo12n-C",
+  "imgsz": 640,
+  "map": 60.30592251408802,
+  "ms": 53.74040000606328,
+  "trusted": true,
+  "pareto": true
+ }
+]

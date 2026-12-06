@@ -1,7 +1,7 @@
 | Model | Family | Data | Abl. | Seeds | Params (M) | GFLOPs | Size (MB) | mAP50-95 | mAP50 | Recall | Unseen mAP50-95 | GPU p50 (ms) | GPU p95 (ms) | FPS (GPU) | Train (min) | Nano FPS e2e | Nano p95 (ms) | FPS level | Latency pts | Embedded |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| yolo11n | YOLO11 | A | A0 | 0 | 2.60 | 6.5 | 10.2 | 0.615 | 0.870 | 0.694 | 0.605 | 9.29 | 9.99 | 108 | 78 | - | - | - | - |  |
-| yolo26n | YOLO26 | A | A0 | 0 | 2.39 | 5.4 | 9.4 | 0.620 | 0.882 | 0.692 | 0.607 | 10.68 | 11.53 | 94 | 96 | - | - | - | - |  |
+| yolo11n | YOLO11 | A | A0 | 0 | 2.60 | 6.5 | 10.2 | 0.615 | 0.870 | 0.694 | 0.605 | 9.29 | 9.99 | 108 | 78 | 16.0 | 64.6 | 2 | none |  |
+| yolo26n | YOLO26 | A | A0 | 0 | 2.39 | 5.4 | 9.4 | 0.620 | 0.882 | 0.692 | 0.607 | 10.68 | 11.53 | 94 | 96 | 17.2 | 60.0 | 2 | partial | **pick** |
 | yolo26n | YOLO26 | A+enh | A1 | 0 | 2.39 | 5.4 | 9.4 | 0.609 | 0.857 | 0.692 | 0.594 | 10.32 | 10.99 | 97 | 90 | - | - | - | - |  |
 
 Test split, common evaluator (pycocotools, classes matched by name). mean ± std over seeds when > 1.

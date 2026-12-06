@@ -1,0 +1,4 @@
+model,family,dataset,preproc,aug,subset,ablation_id,smoke,params_m,gflops,gflops_fc,size_mb,map,map_std,map50,map50_std,recall,recall_std,val_map,unseen_map,unseen_map50,lat_p50,lat_p95,fps_gpu,train_min,nano_fps,nano_p50,nano_p95,nano_inf_fps,nano_w,nano_j_per_img,fps_level,lat_points,meets_target,fp32_map,fp16_map,nano_fp32_fps,coco_test_map,coco_test_flag,accelerator,seeds,cut_seeds,errors,embedded_pick
+yolo11n,YOLO11,A,none,none,all,A0,False,2.6,6.451,6.451,10.18,0.6151,,0.87029,,0.69405,,0.62933,0.60474,0.85621,9.292,9.989,107.6,78.08,,,,,,,,,,,,,,False,2x Tesla T4,0,,,False
+yolo26n,YOLO26,A,none,none,all,A0,False,2.392,5.389,5.389,9.406,0.61954,,0.88183,,0.69196,,0.62491,0.60677,0.87116,10.683,11.531,93.6,95.92,,,,,,,,,,,,,,False,2x Tesla T4,0,,,False
+yolo26n,YOLO26,A,uw,none,all,A1,False,2.392,5.389,5.389,9.406,0.60851,,0.85688,,0.6918,,0.5984,0.59356,0.84295,10.319,10.99,96.9,90.35,,,,,,,,,,,,,0.6045,False,2x Tesla T4,0,,,False

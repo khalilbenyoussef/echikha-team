@@ -1,0 +1,13 @@
+model,ablation_id,class,ap_a0,ap,delta_pts
+yolo26n,A1,animal_fish,0.2784,0.21969,-5.87
+yolo26n,A1,can_metal,0.58678,0.55476,-3.2
+yolo26n,A1,animal_shells,0.48801,0.46566,-2.23
+yolo26n,A1,animal_etc,0.64912,0.62949,-1.96
+yolo26n,A1,animal_sponge,0.70691,0.69295,-1.4
+yolo26n,A1,net_plastic,0.71821,0.70622,-1.2
+yolo26n,A1,animal_urchin,0.51982,0.51654,-0.33
+yolo26n,A1,bottle_plastic,0.68843,0.68595,-0.25
+yolo26n,A1,bottle_glass,0.5908,0.59096,0.02
+yolo26n,A1,bag_plastic,0.71027,0.71591,0.56
+yolo26n,A1,tire_rubber,0.86569,0.87465,0.9
+yolo26n,A1,rope_fiber,0.63207,0.64927,1.72

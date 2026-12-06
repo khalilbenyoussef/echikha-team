@@ -8,8 +8,17 @@ data with its own class balancing (train 3726 -> 5112 images, val 1065 images), 
 `nb_ultralytics`. Their numbers are not comparable with `../summary/benchmark_table.md`, and `aggregate.py` does
 not read these files.
 
-Setup: `yolo12n.pt`, 640 px, 50 epochs, batch 16. Arms A-D are four training-data variants with the same
-hyper-parameters, plus one AdamW + cosine run on D. Per-run numbers are in `summary.md`.
+Setup: `yolo12n.pt`, 640 px, 50 epochs, batch 16, the same hyper-parameters for every arm (plus one AdamW + cosine
+run on D). The arms differ only in the training data:
+
+- **A**: balanced baseline.
+- **B**: A + water cast, physics model `I = J·e^(−βd) + A·(1 − e^(−βd))`, bluish / greenish (this `A` is the
+  water light, not arm A).
+- **C**: B + blur / low contrast.
+- **D**: C + light noise.
+
+The degradations (B-D) are applied only to the extra copies made by the balancing, never to the original train
+images. Per-run numbers are in `summary.md`.
 
 ## Key findings
 

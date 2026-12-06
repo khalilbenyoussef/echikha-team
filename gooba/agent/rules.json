@@ -1,0 +1,34 @@
+{
+ "R1": {
+  "rule": "A gain or loss is claimed only if it is larger than the spread between seeds; otherwise the result is 'no clear difference'. The threshold is our choice.",
+  "source": "Phantom Guardrails (self-improving agents can fix failures that never happened), passages 14019-14020"
+ },
+ "R2": {
+  "rule": "The model is chosen on clean validation scores, never on test.",
+  "source": "Harnesses That Improve Themselves (validation gates, evaluator tampering), passage 8404; using test last is our choice"
+ },
+ "R3": {
+  "rule": "Stages run in a fixed order and a stage is skipped when what it needs is missing.",
+  "source": "SDOF (stage preconditions), passage 11928"
+ },
+ "R4": {
+  "rule": "Every experiment is logged with its parameters, duration and software versions.",
+  "source": "AI Harness Engineering (logs and verification reports), passage 6756"
+ },
+ "R5": {
+  "rule": "Configurations are compared on accuracy, latency and energy together.",
+  "source": "Edge-Constrained UAV Small-Object Detection, passage 17294"
+ },
+ "R6": {
+  "rule": "Runs trained for under 30 epochs are screening only and do not rank models. The number 30 is our choice.",
+  "source": "Same paper: proxy rankings did not necessarily transfer to final AP50:95, passage 17295"
+ },
+ "R7": {
+  "rule": "A GPU timing is believed only if the model takes longer at the largest image size than at the smallest and the card was not throttled; otherwise it is measured once more, then left off the Pareto front.",
+  "source": "our own rule, added after we saw implausible laptop timings; not from a paper"
+ },
+ "R8": {
+  "rule": "The baseline and the best other arm of each model need 3 seeds; the agent proposes the missing runs and a person approves and launches them.",
+  "source": "the challenge rulebook asks for 3 to 5 seeds; the human approval step is our design"
+ }
+}

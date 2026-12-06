@@ -8,8 +8,8 @@ themselves are in [seaclear_unseen.md](seaclear_unseen.md).
 ## Summary
 
 - **The evaluators agree.** Ultralytics `model.val()` and our pycocotools scoring (`eval_extra.py`) agree within 0.006
-  mAP50-95 and 0.008 mAP50 for all six models (Table 1). The notebook's own result table was not available for this check,
-  because the saved notebook 05 has no outputs. Compare it row by row with Table 1.
+  mAP50-95 and 0.008 mAP50 for all six models (Table 1). The notebook's own result table agrees with our scores within
+  about 1 pt on the four models both evaluated (Table 1b).
 - **No frame is copied from train or val.** None of the 15 frames is the same file, the same photo name or a
   near-identical copy of a train or val frame. The near-identical rule fires once (947 against ext_948), and that is a
   false alarm: both frames are low-texture sand with different objects in view.
@@ -41,6 +41,25 @@ UW-Enh images were used for A1, as in training.
 | nb04 base_s0 | 0.921 | 0.929 | 0.962 | 0.723 | 0.49 | 0.963 | 0.726 | 0.753 | 0.622 |
 
 The pycocotools columns reproduce [seaclear_unseen.md](seaclear_unseen.md) exactly.
+
+**Table 1b.** The notebook's result table against our pycocotools scores (mAP50-95 / mAP50). Rows are matched by
+name; yolo26n-UW is compared with A1 (UW-Enh).
+
+| Notebook row | Notebook | Our row | Ours (pycocotools) | Difference (pts) |
+|---|---|---|---|---|
+| yolo26n-base | 0.7566 / 0.9733 | yolo26n_seed0 | 0.7463 / 0.9824 | +1.0 / −0.9 |
+| yolo26n-UW | 0.7589 / 0.9666 | yolo26n_A1_seed0 | 0.7580 / 0.9756 | +0.1 / −0.9 |
+| final_long | 0.7427 / 0.9657 | nb04 final_long | 0.7381 / 0.9763 | +0.5 / −1.1 |
+| yolo11n | 0.7467 / 0.9519 | yolo11n_seed0 | 0.7476 / 0.9491 | −0.1 / +0.3 |
+| yolov12n | 0.7090 / 0.9620 | (not scored by `eval_extra.py`) | - | - |
+
+The two tables agree within about 1 pt: at most 1.0 pt on mAP50-95 and 1.1 pt on mAP50. On 15 images and 56 boxes,
+one box changes a class AP by several points, so gaps of this size are expected between two evaluation setups.
+
+The gaps are large enough to reorder close models. yolo26n-base and yolo11n swap places between the two tables. The
+three main-pipeline models (yolo26n base, yolo26n UW-Enh, yolo11n) are within 1.3 pts of each other in both tables,
+which is why this set is not used to rank models. The teammate's YOLOv12n scores 0.709 mAP50-95 in the notebook
+table, 3 to 5 pts below the others.
 
 ## 2. Overlap with train and val
 

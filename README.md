@@ -63,8 +63,9 @@ test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (�
   underwater colour cast and haze, A2 keeps 0.60 test mAP50-95 while the base falls to 0.24. A2 is also +4 pts on the
   mean of the held-out degradations. But every model loses about 50 pts under JPEG quality 20 or sensor noise, so the
   board camera must send clean, high-quality frames.
-- On 15 new Seaclear frames never used in training
-  ([`seaclear_unseen.md`](underwater/benchmark/results/summary/seaclear_unseen.md)), every model scores 0.72 to 0.76
+- On 15 new Seaclear frames never used in training (new frames of known scenes, comparable to `test_unseen`;
+  [`seaclear_unseen.md`](underwater/benchmark/results/summary/seaclear_unseen.md),
+  [checks](underwater/benchmark/results/summary/seaclear_unseen_checks.md)), every model scores 0.72 to 0.76
   mAP50-95. On the same 10 classes, the official test gives 0.65 to 0.67, so there is no sign of overfitting to the
   official split. The set is too small to rank models.
 

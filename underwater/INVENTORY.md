@@ -1,6 +1,6 @@
 # Inventory of the repo folder on the laptop
 
-Generated 2026-12-06 07:37 from the working copy of `hachathon/` (read-only listing; nothing below
+Generated 2026-12-06 07:44 from the working copy of `hachathon/` (read-only listing; nothing below
 was uploaded unless its status is `tracked`). Status: **tracked** = in git, **ignored** = kept on this PC only
 (`.gitignore`: datasets, weights, zips, environments, scratch), **untracked** = neither (not committed yet).
 `.git/` is skipped. Sizes are 1024-based.
@@ -10,19 +10,19 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 `gooba/data_local/underwater_eval/`), the image copies in `underwater/what i test/smalltrash/` and the
 `__pycache__` / `.pytest_cache` folders.
 
-**Total: 114790 files, 9.2 GB**: 1028 tracked (124.0 MB), 113760 ignored (9.0 GB), 2 untracked.
+**Total: 112705 files, 8.8 GB**: 1037 tracked (124.1 MB), 111668 ignored (8.7 GB), 0 untracked.
 
 ## Folders
 
 | Folder | Status | Files | Size |
 |---|---|---|---|
-| `./` (repo root) | mixed: 1028 tracked, 113760 ignored, 2 untracked | 114790 | 9.2 GB |
+| `./` (repo root) | mixed: 1037 tracked, 111668 ignored | 112705 | 8.8 GB |
 | `.venv/` (summary) | ignored | 57770 | 5.4 GB |
 | `.venv/Include/` (summary) | empty | 0 | 0 B |
 | `.venv/Lib/` (summary) | ignored | 57631 | 5.4 GB |
 | `.venv/Scripts/` (summary) | ignored | 70 | 7.2 MB |
 | `.venv/share/` (summary) | ignored | 64 | 674.4 KB |
-| `archive/` | mixed: 59 tracked, 3 ignored, 1 untracked | 63 | 66.7 MB |
+| `archive/` | mixed: 60 tracked, 3 ignored | 63 | 66.7 MB |
 | `archive/drone_version/` | mixed: 59 tracked, 3 ignored | 62 | 66.7 MB |
 | `archive/drone_version/firmware/` | tracked | 10 | 45.0 KB |
 | `archive/drone_version/firmware/esp32_gps_bridge/` | tracked | 10 | 45.0 KB |
@@ -111,13 +111,13 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `smalltrash-platform/tests/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/` | mixed: 1 tracked, 1 ignored | 2 | 33.5 KB |
 | `smalltrash-platform/tests/e2e/__pycache__/` (summary) | ignored | 1 | 24.7 KB |
-| `underwater/` | mixed: 149 tracked, 32671 ignored | 32820 | 2.5 GB |
-| `underwater/benchmark/` | mixed: 139 tracked, 63 ignored | 202 | 729.0 MB |
-| `underwater/benchmark/__pycache__/` (summary) | ignored | 2 | 90.6 KB |
+| `underwater/` | mixed: 156 tracked, 30579 ignored | 30735 | 2.2 GB |
+| `underwater/benchmark/` | mixed: 146 tracked, 65 ignored | 211 | 730.1 MB |
+| `underwater/benchmark/__pycache__/` (summary) | ignored | 3 | 103.9 KB |
 | `underwater/benchmark/figures/` | tracked | 3 | 400.1 KB |
 | `underwater/benchmark/kaggle_runs/` | tracked | 5 | 475.9 KB |
 | `underwater/benchmark/notebooks/` | tracked | 3 | 333.1 KB |
-| `underwater/benchmark/results/` | mixed: 106 tracked, 42 ignored | 148 | 727.2 MB |
+| `underwater/benchmark/results/` | mixed: 112 tracked, 43 ignored | 155 | 728.3 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/` | mixed: 5 tracked, 12 ignored | 17 | 17.4 MB |
 | `underwater/benchmark/results/abl-2-job1_acc1_results/yolo26n_A1/plots/` | mixed: 5 tracked, 6 ignored | 11 | 2.1 MB |
@@ -145,8 +145,9 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/runs/probe_raw/` | tracked | 1 | 306 B |
 | `underwater/benchmark/results/notebook04/runs/probe_uw/` | tracked | 1 | 307 B |
 | `underwater/benchmark/results/notebook04/runs/yolo11n_base_s0/` | tracked | 1 | 3.1 KB |
-| `underwater/benchmark/results/submission/` | ignored | 1 | 984.7 KB |
-| `underwater/benchmark/results/summary/` | mixed: 11 tracked, 2 ignored | 13 | 137.0 KB |
+| `underwater/benchmark/results/rfdetr_from_log/` | tracked | 1 | 2.2 KB |
+| `underwater/benchmark/results/submission/` | ignored | 2 | 1.9 MB |
+| `underwater/benchmark/results/summary/` | mixed: 16 tracked, 2 ignored | 18 | 209.0 KB |
 | `underwater/benchmark/results/teammate_yolo12n/` | tracked | 5 | 56.6 KB |
 | `underwater/benchmark/results/yolo11n_results/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
 | `underwater/benchmark/results/yolo11n_results/yolo11n/` | mixed: 5 tracked, 8 ignored | 13 | 17.1 MB |
@@ -161,7 +162,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/src/runners/__pycache__/` (summary) | ignored | 4 | 69.5 KB |
 | `underwater/benchmark/tests/` | mixed: 3 tracked, 1 ignored | 4 | 10.6 KB |
 | `underwater/benchmark/tests/__pycache__/` (summary) | ignored | 1 | 4.7 KB |
-| `underwater/data/` (summary) | ignored | 29944 | 983.0 MB |
+| `underwater/data/` (summary) | ignored | 27850 | 633.1 MB |
 | `underwater/data/ext/` (summary) | ignored | 152 | 3.1 MB |
 | `underwater/data/raw/` (summary) | ignored | 27280 | 603.6 MB |
 | `underwater/data/raw/UW-prepared/` (summary) | ignored | 27280 | 603.6 MB |
@@ -169,7 +170,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/data/raw/UW-prepared/test_unseen/` (summary) | ignored | 484 | 12.2 MB |
 | `underwater/data/raw/UW-prepared/train/` (summary) | ignored | 23612 | 518.3 MB |
 | `underwater/data/raw/UW-prepared/val/` (summary) | ignored | 2114 | 49.2 MB |
-| `underwater/data/robustness_tmp/` (summary) | ignored | 2127 | 350.4 MB |
+| `underwater/data/seaclear_unseen/` (summary) | ignored | 33 | 563.4 KB |
 | `underwater/data/standin/` (summary) | ignored | 181 | 6.9 MB |
 | `underwater/data/standin_abl/` (summary) | ignored | 199 | 7.6 MB |
 | `underwater/data/weights/` (summary) | ignored | 2 | 10.7 MB |
@@ -194,7 +195,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 |---|---|---|
 | `.gitattributes` | 89 B | tracked |
 | `.gitignore` | 984 B | tracked |
-| `README.md` | 6.2 KB | untracked |
+| `README.md` | 7.4 KB | tracked |
 
 ### `archive/`
 
@@ -262,7 +263,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `archive/drone_version/SmallTrash_Net_Kaggle.orig.ipynb` | 18.4 KB | tracked |
 | `archive/drone_version/smoketest.ipynb` | 10.4 MB | tracked |
 | `archive/drone_version/yolo26n.pt` | 5.3 MB | tracked |
-| `archive/README.md` | 2.2 KB | untracked |
+| `archive/README.md` | 2.2 KB | tracked |
 
 ### `data/`
 
@@ -528,6 +529,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 |---|---|---|
 | `underwater/benchmark/aggregate.py` | 38.0 KB | tracked |
 | `underwater/benchmark/build_notebooks.py` | 24.1 KB | tracked |
+| `underwater/benchmark/eval_extra.py` | 14.9 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_1.jpg` | 99.0 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_2.jpg` | 118.0 KB | tracked |
 | `underwater/benchmark/figures/uw_preproc_example_3.jpg` | 183.1 KB | tracked |
@@ -540,7 +542,7 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/notebooks/nb_deim_dfine_n.ipynb` | 96.3 KB | tracked |
 | `underwater/benchmark/notebooks/nb_rfdetr_nano.ipynb` | 89.5 KB | tracked |
 | `underwater/benchmark/notebooks/nb_ultralytics.ipynb` | 147.2 KB | tracked |
-| `underwater/benchmark/README_benchmark.md` | 17.4 KB | tracked |
+| `underwater/benchmark/README_benchmark.md` | 17.6 KB | tracked |
 | `underwater/benchmark/requirements_benchmark.txt` | 903 B | tracked |
 | `underwater/benchmark/results/abl-1-job2_acc6_results.zip` | 15.3 MB | ignored |
 | `underwater/benchmark/results/abl-2-job1_acc1_results.zip` | 14.8 MB | ignored |
@@ -643,6 +645,8 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/notebook04/seeds_test.csv` | 494 B | tracked |
 | `underwater/benchmark/results/notebook04/status.json` | 3.8 KB | tracked |
 | `underwater/benchmark/results/notebook04_results1.zip` | 615.3 MB | ignored |
+| `underwater/benchmark/results/rfdetr_from_log/README.md` | 2.2 KB | tracked |
+| `underwater/benchmark/results/submission/echi5a_predictions.json` | 984.7 KB | ignored |
 | `underwater/benchmark/results/submission/echikha_predictions.json` | 984.7 KB | ignored |
 | `underwater/benchmark/results/summary/ablation_per_class.csv` | 1.1 KB | tracked |
 | `underwater/benchmark/results/summary/ablation_table.csv` | 955 B | tracked |
@@ -657,6 +661,11 @@ Bulk folders are summarised per sub-folder (files, size) instead of file by file
 | `underwater/benchmark/results/summary/map_vs_latency.png` | 40.5 KB | tracked |
 | `underwater/benchmark/results/summary/map_vs_nano_latency.png` | 49.6 KB | tracked |
 | `underwater/benchmark/results/summary/map_vs_params.png` | 32.6 KB | tracked |
+| `underwater/benchmark/results/summary/robustness.csv` | 1.2 KB | tracked |
+| `underwater/benchmark/results/summary/robustness.md` | 3.2 KB | tracked |
+| `underwater/benchmark/results/summary/robustness.png` | 61.5 KB | tracked |
+| `underwater/benchmark/results/summary/seaclear_unseen.csv` | 1.7 KB | tracked |
+| `underwater/benchmark/results/summary/seaclear_unseen.md` | 4.4 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/data_report.json` | 2.4 KB | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/model_info.json` | 255 B | tracked |
 | `underwater/benchmark/results/teammate_yolo12n/README.md` | 1.5 KB | tracked |

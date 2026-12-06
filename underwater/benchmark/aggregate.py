@@ -32,6 +32,10 @@ from common.results import ABLATION_LABELS, ablation_id  # noqa: E402  (same map
 
 ABLATION_DROP_PTS = 1.0  # flag an ablation config whose mAP drops more than this (points) vs A0
 ABLATION_ORDER = ["noext", "nocp", "A0", "A1", "A2", "A3"]
+# ablation configs that will get no run in this protocol: a marked row in the ablation table instead of "Not run yet"
+# (a real run of that config, if one ever appears, replaces the marker)
+NOT_RUN = {("yolo26n", "A3"): "not run in the 50-epoch protocol; see notebook 04 augenh_s0: val 0.578 / test 0.589 "
+                              "(25 epochs)"}
 ENH_PENALTY_PTS = 1.0  # UW-Enh (A1, A3) must win by >= 1 pt of val mAP50-95 (CPU cost on the Nano; notebook 04's rule)
 
 # ---- Official jury scale, embedded GPU category (Jetson Nano, 640x640, end-to-end). Max 6 + 4 = 10 points.
@@ -405,11 +409,18 @@ def ablation_table(rows, out):
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     csv_rows, pc_rows, missing = [], [], []
     for m in models:
-        rs = sorted(by_model[m], key=lambda r: (order.get(r["ablation_id"], 99), str(r["dataset"]), r["preproc"]))
-        a0 = next((r for r in rs if r["ablation_id"] == "A0"), None)
-        have = {r["ablation_id"] for r in rs}
-        missing += [f"{m} {a}" for a in ABLATION_ORDER if a not in have]
+        have = {r["ablation_id"] for r in by_model[m]}
+        markers = [{"_not_run": note, "ablation_id": a, "dataset": "", "preproc": ""}
+                   for (mm, a), note in NOT_RUN.items() if mm == m and a not in have]
+        rs = sorted(by_model[m] + markers, key=lambda r: (order.get(r["ablation_id"], 99), str(r["dataset"]), r["preproc"]))
+        a0 = next((r for r in rs if r["ablation_id"] == "A0" and not r.get("_not_run")), None)
+        missing += [f"{m} {a}" for a in ABLATION_ORDER if a not in have and (m, a) not in NOT_RUN]
         for r in rs:
+            if r.get("_not_run"):
+                label = ABLATION_LABELS.get(r["ablation_id"], r["ablation_id"])
+                lines.append("| " + " | ".join([m, r["ablation_id"], label, "-", *["-"] * 11, r["_not_run"], "-"]) + " |")
+                csv_rows.append({"model": m, "ablation_id": r["ablation_id"], "technique": label, "flag": r["_not_run"]})
+                continue
             dl = {k: None for k in ("val_map", "map", "map50", "recall", "unseen_map")}
             flag, moved = "", []
             if a0 is not None and r is not a0:
@@ -453,7 +464,7 @@ def ablation_table(rows, out):
         notes.append("Not run yet: " + ", ".join(missing) + ".")
     (out / "ablation_table.md").write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
     with open(out / "ablation_table.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(max(csv_rows, key=len).keys()))  # marker rows carry fewer fields
         w.writeheader()
         w.writerows(csv_rows)
     if pc_rows:

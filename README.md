@@ -32,6 +32,7 @@ with leakage removed, plus Seaclear images and copy-paste balancing in train onl
 | RF-DETR Nano (**from log**) | A0 base | 0 | 0.637 | **0.647** | 0.906 | 0.640 |
 | YOLO26n | A1 + UW-Enh | 0 | 0.598 | 0.609 | 0.857 | 0.594 |
 | YOLO26n | A2 + UW-Aug | 0 | 0.599 | 0.606 | 0.861 | 0.598 |
+| YOLO26n | A3 + UW-Aug + UW-Enh | – | not run in the 50-epoch protocol; see notebook 04 augenh_s0: val 0.578 / test 0.589 (25 epochs) | – | – | – |
 
 - **RF-DETR Nano** numbers are copied from the Kaggle run log, because its result zip is not downloadable yet
   ([`results/rfdetr_from_log/`](underwater/benchmark/results/rfdetr_from_log/README.md)). The run stopped at 16 epochs on

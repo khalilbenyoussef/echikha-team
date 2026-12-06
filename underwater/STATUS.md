@@ -8,7 +8,9 @@ about **05:30** → Jetson Nano measurement **2026-12-06 9:00** → deadline 12:
 
 - **Round 1 results** (seed 0, test mAP50-95; val in brackets): yolo11n **0.615** (0.629), yolo26n **0.620** (0.625),
   yolo26n A1 (UW-Enh) **0.609** (0.598). A1 drops 2.7 pts on val vs A0 → no FINAL_CFG beats the base yet.
-- **Running since ~01:45**: A2 (`abl-1` job 2, acc6) and A3 (`abl-2` job 2, acc7).
+- A2 (`abl-1` job 2, acc6): done, in the tables. **A3 (`abl-2` job 2, acc7) is lost: no zip will come.** It is marked
+  in the ablation table and the root README as not run in the 50-epoch protocol (notebook 04 augenh_s0: val 0.578 /
+  test 0.589, 25 epochs).
 - **Jetson Nano** (TensorRT 8.2 FP16, 640, end-to-end): yolo26n **17.2 FPS / p95 60.0 ms**, yolo11n **16.0 / 64.6 ms**.
   Neither meets FPS >= 30 and p95 < 40 ms; embedded pick yolo26n. FP16 = FP32 accuracy (yolo11n, 200 val images:
   0.6043 vs 0.6040 mAP50-95).

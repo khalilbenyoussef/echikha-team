@@ -4,6 +4,17 @@ Timeline: round 1 is training on Kaggle (accounts 1-4 since the afternoon, 5-9 f
 budget each) → results by about **00:30** → `aggregate.py` picks FINAL_CFG → round 2 (seeds) → results by
 about **05:30** → Jetson Nano measurement **2026-12-06 9:00** → deadline 12:00.
 
+## State at 03:00 (2026-12-06)
+
+- **Round 1 results** (seed 0, test mAP50-95; val in brackets): yolo11n **0.615** (0.629), yolo26n **0.620** (0.625),
+  yolo26n A1 (UW-Enh) **0.609** (0.598). A1 drops 2.7 pts on val vs A0 → no FINAL_CFG beats the base yet.
+- **Running since ~01:45**: A2 (`abl-1` job 2, acc6) and A3 (`abl-2` job 2, acc7).
+- **Jetson Nano** (TensorRT 8.2 FP16, 640, end-to-end): yolo26n **17.2 FPS / p95 60.0 ms**, yolo11n **16.0 / 64.6 ms**.
+  Neither meets FPS >= 30 and p95 < 40 ms; embedded pick yolo26n. FP16 = FP32 accuracy (yolo11n, 200 val images:
+  0.6043 vs 0.6040 mAP50-95).
+- **Submission #1 ready**: `benchmark/results/submission/echikha_predictions.json` (yolo11n seed 0, best on val;
+  pycocotools 0.6110 on all 532 test images, 0.41 pt from our evaluator).
+
 ## Accounts and exact CONFIG
 
 Common to every account: Accelerator **GPU T4 x2**, Internet **On**, dataset input `uw-prepared` added,

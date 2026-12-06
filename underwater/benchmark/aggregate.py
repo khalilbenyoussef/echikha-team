@@ -81,11 +81,21 @@ def load(paths, include_smoke=False):
         if name.startswith("bench_jetson_"):
             # speed depends on the architecture and the pre-processing, not on the training data:
             # key (model, preproc), so yolo26n_A1 and yolo26n_A3 engines share the (yolo26n, uw) measurement
-            key = (_model_key(d.get("model") or name[len("bench_jetson_"):-5]), d.get("preproc") or "none")
+            mname = d.get("model") or name[len("bench_jetson_"):-5]
+            pp = d.get("preproc") or "none"
+            key = (_model_key(mname), pp)
             # FP32 engine of the final model: quantization comparison only
-            bucket = boards.setdefault("_fp32", {}) if d.get("precision") == "fp32" else boards
-            if _newer(bucket.get(key), d):  # repeated board runs (board/run1/ ...): the latest measurement counts
+            fp32 = d.get("precision") == "fp32"
+            bucket = boards.setdefault("_fp32", {}) if fp32 else boards
+            # repeated board runs (board/run1/ ...): the latest measurement counts, but in this shared bucket the base
+            # engine wins over an ablation engine of the same architecture (yolo26n_A2 must not replace yolo26n's numbers)
+            if _board_preferred(bucket.get(key), d, mname):
                 bucket[key] = {**d, "_src": src}
+            if not fp32:  # per engine: a run gets its own engine's measurement when there is one
+                exact = boards.setdefault("_exact", {})
+                k2 = (_weights_key(mname), pp)
+                if _newer(exact.get(k2), d):
+                    exact[k2] = {**d, "_src": src}
         elif name.startswith("quant_eval_"):
             # accuracy belongs to the weights, not the architecture: key 'yolo26n_seed0' (from yolo26n_seed0_best)
             k = re.sub(r"(_best)?(_fp16|_fp32)?$", "", Path(str(d.get("model") or name[len("quant_eval_"):-5])).stem)
@@ -105,6 +115,22 @@ def load(paths, include_smoke=False):
 
 def _newer(old, new):
     return old is None or str(new.get("created") or "") >= str(old.get("created") or "")
+
+
+def _weights_key(s):
+    """'yolo26n_A2_seed0_best' -> 'yolo26n_A2_seed0': the run + seed a board engine was built from."""
+    return re.sub(r"(_best)?(_fp16|_fp32)?(_uw)?$", "", Path(str(s)).stem)
+
+
+def _is_base_engine(s):
+    return not re.search(r"_a[0-3](?=_|$)|_noext|_nocp", Path(str(s)).stem.lower())
+
+
+def _board_preferred(old, new, new_name):
+    if old is None:
+        return True
+    nb, ob = _is_base_engine(new_name), _is_base_engine(old.get("model") or "")
+    return nb if nb != ob else _newer(old, new)
 
 
 def _model_key(s):
@@ -196,8 +222,11 @@ def summarize(runs, boards, quants):
                 if isinstance(v, dict) and isinstance(v.get("ap"), (int, float)):
                     per_class.setdefault(cname, []).append(float(v["ap"]))
         row["per_class_ap"] = {c: statistics.fmean(v) for c, v in per_class.items()}
-        b = boards.get((_model_key(model), pp))
+        exact = boards.get("_exact", {})
+        own = next((exact[k] for k in ((f"{row['run_name']}_seed{s}", pp) for s in row["seeds"]) if k in exact), None)
+        b = own or boards.get((_model_key(model), pp))
         if b:
+            row["nano_engine"] = b.get("model")
             e2e = b.get("end_to_end", {})
             row.update(nano_fps=e2e.get("fps"), nano_p50=e2e.get("p50_ms"), nano_p95=e2e.get("p95_ms"),
                        nano_inf_fps=b.get("inference_only", {}).get("fps"), nano_w=b.get("power_w_usb"),
@@ -278,14 +307,13 @@ def _jury_cells(r):
 
 def jetson_speed_table(boards, rows, out):
     """Every FP16 engine measured on the board (benchmark runs and board-only engines): speed, energy, jury points."""
-    by_key = {(_model_key(r["model"]), r["preproc"]): r for r in rows if r["ablation_id"] in ("A0", "A1", None)}
+    by_weights = {(f"{r['run_name']}_seed{s}", r["preproc"]): r for r in rows for s in r["seeds"]}
     items = []
-    for key, b in boards.items():
-        if key == "_fp32":
-            continue
+    for key, b in boards.get("_exact", {}).items():
         e2e = b.get("end_to_end") or {}
-        r = by_key.get(key)
-        src = (f"benchmark run ({r['run_name']})" if r else BOARD_ONLY_SOURCES.get(key[0], "board only (no benchmark run json)"))
+        r = by_weights.get(key)
+        src = (f"benchmark run ({r['run_name']})" if r else
+               BOARD_ONLY_SOURCES.get(_model_key(b.get("model") or key[0]), "board only (no benchmark run json)"))
         items.append({"engine": b.get("model") or key[0], "preproc": key[1], "source": src, "board_only": r is None,
                       "params_m": b.get("params_m"), "gflops": b.get("gflops"), "nano_fps": e2e.get("fps"),
                       "nano_p50": e2e.get("p50_ms"), "nano_p95": e2e.get("p95_ms"),
@@ -356,7 +384,8 @@ def write_table(rows, pick, out):
         f"GPU latency: bare forward, batch 1, 640x640, FP16, 30 warm-up + 200 runs on {', '.join(acc) or '-'}.",
         "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
         "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS;"
-        " + uw colour correction for +uw rows).",
+        " + uw colour correction for +uw rows). Each row uses its own engine's board measurement; a row without one "
+        "shows the base engine of the same architecture and pre-processing (speed does not depend on the training data).",
         "Nano mAP FP32 / FP16: mAP50-95 of the row's own weights as TensorRT FP32 vs FP16 engines on the Nano "
         "(jetson/quant_eval_jetson.py: Ultralytics val, first 200 val images), quantization check only.",
         "Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = "
@@ -454,7 +483,8 @@ def ablation_table(rows, out):
                              **{f"delta_{k}_pts": dl[k] for k in dl}, "nano_p95": r.get("nano_p95"),
                              "flag": flag, "classes_moved": "; ".join(moved), "smoke": r["smoke"]})
     notes = ["", "Ablation, common evaluator; mean ± std over seeds when > 1. Δ = config minus A0 of the same model, in "
-             "mAP points (x100). Choose on VAL; the test columns are reported only.",
+             "mAP points (x100). Choose on VAL; the test columns are reported only. Nano p95: the row's own engine on "
+             "the board, else the base engine of the same architecture and pre-processing.",
              "A0 base (dataset A, default Ultralytics augmentation), A1 + UW-Enh (red compensation + gray-world + CLAHE, "
              "common/underwater.py, on every train/val/test image and on the board), A2 + UW-Aug (physics-based underwater "
              "degradation + blur / low contrast on training images, common/uw_aug.py, from teammate's notebook 04), "

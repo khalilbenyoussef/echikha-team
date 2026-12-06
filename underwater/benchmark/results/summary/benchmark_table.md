@@ -9,7 +9,7 @@ Test split, common evaluator (pycocotools, classes matched by name). mean ± std
 Unseen mAP50-95: the dataset's test_unseen split (a subset of test, by its name the images unlike the training scenes), when present.
 GPU latency: bare forward, batch 1, 640x640, FP16, 30 warm-up + 200 runs on 2x Tesla T4.
 GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).
-Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS; + uw colour correction for +uw rows).
+Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS; + uw colour correction for +uw rows). Each row uses its own engine's board measurement; a row without one shows the base engine of the same architecture and pre-processing (speed does not depend on the training data).
 Nano mAP FP32 / FP16: mAP50-95 of the row's own weights as TensorRT FP32 vs FP16 engines on the Nano (jetson/quant_eval_jetson.py: Ultralytics val, first 200 val images), quantization check only.
 Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = UW-Aug (common/uw_aug.py, training images only); (noext) / (nocp) = train without the Seaclear / copy-paste images. Abl.: A0 base, A1 UW-Enh, A2 UW-Aug, A3 UW-Aug + UW-Enh, noext, nocp.
 Jury scale (official, embedded GPU category, end-to-end at 640): FPS level 1 >= 30 FPS = 6 pts, level 2 15-30 = 4 pts, level 3 5-15 = 2 pts, level 4 < 5 = 1 pt; p95 < 40 ms = 4 pts, 40-100 ms = 2 pts, > 100 ms = 1 pt; Jury pts = FPS pts + latency pts (max 10).

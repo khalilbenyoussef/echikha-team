@@ -24,3 +24,11 @@ jetson.env
 # underwater benchmark: dataset and training runs stay local
 underwater/data/
 underwater/**/runs/
+underwater/benchmark/results/
+underwater/what\ i\ test/
+
+# model weights and binary artifacts
+*.pt
+*.pth
+*.onnx
+*.engine

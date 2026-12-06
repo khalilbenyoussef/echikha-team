@@ -12,7 +12,8 @@ the official test-set submission, a second independent replication, and the team
 | [`underwater/benchmark/results/summary/`](underwater/benchmark/results/summary/) | Result tables: `benchmark_table.md`, `ablation_table.md`, `jetson_speed.md`, `final_vs_base.md`, charts |
 | [`underwater/benchmark/results/notebook04/`](underwater/benchmark/results/notebook04/README.md) | **Second replication**: the teammate's notebook 04 (same data, separate protocol: 25 epochs, Ultralytics evaluator). Configs, seeds and mean ± std |
 | [`gooba/`](gooba/README.md) | Teammate's work: the YOLOv12n study ([`gooba/underwater/`](gooba/underwater/)), the experiment agent in Python and Rust (P6, [`gooba/agent/`](gooba/agent/README.md)), the mission platform (simulation bonus, [`gooba/mission_app/`](gooba/mission_app/README.md)) and the report builder ([`gooba/report/`](gooba/report/)) |
-| [`archive/`](archive/README.md) | Our earlier **drone** version (aerial tiles, 7 classes, ESP32 rig firmware). Not part of the submission. `smalltrash-platform/` at the root is that version's mission platform: Windows kept the folder locked during the move |
+
+The earlier drone version is in the git history, commit e8de7b7.
 
 Datasets, weights and result zips are not committed (see `.gitignore`). They are listed in `underwater/INVENTORY.md`.
 

@@ -13,7 +13,7 @@ __pycache__/
 .vscode/
 .idea/
 
-# secrets (also listed in smalltrash-platform/.gitignore)
+# secrets
 .env
 jetson.env
 *.pem
@@ -42,3 +42,10 @@ underwater/what\ i\ test/
 *.pth
 *.onnx
 *.engine
+
+# earlier drone version: removed from the repo (git history, commit e8de7b7); local copies never come back
+smalltrash-platform/
+archive/
+
+# deliverables package (built locally, shipped as a zip)
+underwater/deliverables/

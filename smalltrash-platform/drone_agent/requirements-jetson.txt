@@ -1,2 +1,0 @@
-# Extra packages on the Jetson Nano (base image already has torch + ultralytics + OpenCV with GStreamer)
-mavsdk>=1.4,<3

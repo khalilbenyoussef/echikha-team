@@ -29,6 +29,7 @@ underwater/benchmark/results/**
 !underwater/benchmark/results/**/*.md
 !underwater/benchmark/results/**/*.csv
 !underwater/benchmark/results/**/*.png
+!underwater/benchmark/results/teammate_yolo12n/*.json
 underwater/what\ i\ test/
 
 # model weights and binary artifacts

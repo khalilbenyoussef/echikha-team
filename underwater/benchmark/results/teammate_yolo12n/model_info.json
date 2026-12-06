@@ -1,0 +1,11 @@
+{
+ "best_run": "yolo12n_C_default_s0",
+ "params": 2585764,
+ "GFLOPs": 7.5427456,
+ "MACs_G": 3.7713728,
+ "pt_MB": 5.53,
+ "val_fp32": 0.6210045623112241,
+ "val_fp16_on_gpu_proxy": 0.6199388361772799,
+ "onnx": "yolo12n_C_default_s0.onnx",
+ "onnx_MB": 10.63
+}

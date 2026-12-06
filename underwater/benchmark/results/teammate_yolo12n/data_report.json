@@ -1,0 +1,116 @@
+{
+ "cleaning": {
+  "train": {
+   "images_found": 3726,
+   "unreadable": 0,
+   "bad_boxes": 0,
+   "removed_identical_to_eval": 0,
+   "images_used": 3726
+  },
+  "val": {
+   "images_found": 1065,
+   "unreadable": 0,
+   "bad_boxes": 0,
+   "images_with_a_look_alike_in_train": 448,
+   "clean_subset_size": 617,
+   "images_used": 1065
+  },
+  "test": {
+   "images_found": 532,
+   "unreadable": 0,
+   "bad_boxes": 0,
+   "images_with_a_look_alike_in_train": 235,
+   "clean_subset_size": 297,
+   "images_used": 532
+  },
+  "leak_mode": "report"
+ },
+ "balance": {
+  "images_with_class_before": {
+   "animal_etc": 873,
+   "animal_fish": 29,
+   "animal_shells": 235,
+   "animal_sponge": 337,
+   "animal_urchin": 859,
+   "bag_plastic": 376,
+   "bottle_glass": 552,
+   "bottle_plastic": 500,
+   "can_metal": 360,
+   "net_plastic": 387,
+   "rope_fiber": 621,
+   "tire_rubber": 993
+  },
+  "images_with_class_after": {
+   "animal_etc": 1323,
+   "animal_fish": 166,
+   "animal_shells": 493,
+   "animal_sponge": 592,
+   "animal_urchin": 1315,
+   "bag_plastic": 657,
+   "bottle_glass": 899,
+   "bottle_plastic": 828,
+   "can_metal": 673,
+   "net_plastic": 652,
+   "rope_fiber": 994,
+   "tire_rubber": 1110
+  },
+  "train_before": {
+   "animal_etc": 1630,
+   "animal_fish": 462,
+   "animal_shells": 456,
+   "animal_sponge": 506,
+   "animal_urchin": 2899,
+   "bag_plastic": 389,
+   "bottle_glass": 937,
+   "bottle_plastic": 556,
+   "can_metal": 512,
+   "net_plastic": 410,
+   "rope_fiber": 963,
+   "tire_rubber": 1107
+  },
+  "train_after": {
+   "animal_etc": 2496,
+   "animal_fish": 2628,
+   "animal_shells": 966,
+   "animal_sponge": 883,
+   "animal_urchin": 4405,
+   "bag_plastic": 678,
+   "bottle_glass": 1578,
+   "bottle_plastic": 934,
+   "can_metal": 934,
+   "net_plastic": 695,
+   "rope_fiber": 1588,
+   "tire_rubber": 1248
+  },
+  "val": {
+   "animal_etc": 483,
+   "animal_fish": 104,
+   "animal_shells": 151,
+   "animal_sponge": 137,
+   "animal_urchin": 796,
+   "bag_plastic": 120,
+   "bottle_glass": 290,
+   "bottle_plastic": 153,
+   "can_metal": 122,
+   "net_plastic": 148,
+   "rope_fiber": 258,
+   "tire_rubber": 289
+  },
+  "test": {
+   "animal_etc": 253,
+   "animal_fish": 14,
+   "animal_shells": 67,
+   "animal_sponge": 55,
+   "animal_urchin": 354,
+   "bag_plastic": 53,
+   "bottle_glass": 137,
+   "bottle_plastic": 64,
+   "can_metal": 69,
+   "net_plastic": 59,
+   "rope_fiber": 112,
+   "tire_rubber": 170
+  },
+  "train_images_before": 3726,
+  "train_images_after": 5112
+ }
+}

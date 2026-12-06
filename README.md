@@ -28,11 +28,16 @@ with leakage removed, plus Seaclear images and copy-paste balancing in train onl
 |---|---|---|---|---|---|---|
 | YOLO26n | A0 base | 0 | 0.625 | **0.620** | 0.882 | 0.607 |
 | YOLO11n | A0 base | 0 | 0.629 | **0.615** | 0.870 | 0.605 |
+| RF-DETR Nano (**from log**) | A0 base | 0 | 0.637 | **0.647** | 0.906 | 0.640 |
 | YOLO26n | A1 + UW-Enh | 0 | 0.598 | 0.609 | 0.857 | 0.594 |
 | YOLO26n | A2 + UW-Aug | 0 | 0.599 | 0.606 | 0.861 | 0.598 |
 
-Seeds 1 and 2 of YOLO26n A0 are still training. Once their zips are in `results/`, `aggregate.py` adds mean ± std
-and the Welch test.
+- **RF-DETR Nano** numbers are copied from the Kaggle run log, because its result zip is not downloadable yet
+  ([`results/rfdetr_from_log/`](underwater/benchmark/results/rfdetr_from_log/README.md)). The run stopped at 16 epochs on
+  its time budget while still improving. It is the most accurate model so far, but GPU-only: TensorRT 8.2 on the Nano
+  cannot run its deformable attention.
+- Seeds 1 and 2 of YOLO26n A0 are still training. Once their zips are in `results/`, `aggregate.py` adds mean ± std
+  and the Welch test.
 
 **Second replication** (notebook 04: 25 epochs, Ultralytics evaluator): YOLO26n base, seeds 0 1 2, val **0.606 ± 0.008**,
 test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (−2.55 pts, Welch p = 0.0018).
@@ -52,6 +57,14 @@ test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (�
 - Neither underwater technique beats the base. UW-Enh (colour correction) and UW-Aug (physics-based degradation)
   are 2.5 to 2.7 pts below base on val in the main pipeline, and 1.5 to 2.0 pts below in notebook 04.
 - The external Seaclear images are worth about +5 pts of test mAP50-95 (notebook 04, noext ablation).
+- UW-Aug does buy robustness ([`robustness.md`](underwater/benchmark/results/summary/robustness.md)). Under a strong
+  underwater colour cast and haze, A2 keeps 0.60 test mAP50-95 while the base falls to 0.24. A2 is also +4 pts on the
+  mean of the held-out degradations. But every model loses about 50 pts under JPEG quality 20 or sensor noise, so the
+  board camera must send clean, high-quality frames.
+- On 15 new Seaclear frames never used in training
+  ([`seaclear_unseen.md`](underwater/benchmark/results/summary/seaclear_unseen.md)), every model scores 0.72 to 0.76
+  mAP50-95. On the same 10 classes, the official test gives 0.65 to 0.67, so there is no sign of overfitting to the
+  official split. The set is too small to rank models.
 
 **Submission**: `underwater/benchmark/results/submission/echi5a_predictions.json`, from YOLO11n seed 0 (best val
 mAP50-95 of the finished runs). It scores 0.611 mAP50-95 with pycocotools against `coco_test.json` on all 532 test images.

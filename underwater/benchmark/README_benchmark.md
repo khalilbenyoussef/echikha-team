@@ -21,6 +21,8 @@ benchmark/
   aggregate.py           all results (+ Jetson files) -> table (md/csv), charts, embedded-model pick, ablation table,
                          FINAL_CFG recommendation (val) and Welch t-test FINAL vs base
   make_submission.py     --team <name>: <team>_predictions.json from the best finished run on val
+  robustness.py          A0 / A1 / A2 on degraded val / test images -> results/summary/robustness.md
+  eval_extra.py          score runs on an extra labelled set (Seaclear-unseen-40) -> results/summary/<name>.md
   requirements_benchmark.txt
 ../jetson/               Jetson Nano measurement (SETUP_JETSON.md, build_engines.sh, bench_jetson.py, ...)
 ```

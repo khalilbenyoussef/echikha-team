@@ -9,49 +9,49 @@
   "iou": 0.7,
   "protocol": "30 warm-up + 300 runs, 50 test images preloaded in RAM (JPEG decode excluded)",
   "inference_only": {
-    "p50_ms": 52.557,
-    "p95_ms": 52.764,
-    "mean_ms": 52.604,
-    "fps": 19.01
+    "p50_ms": 52.577,
+    "p95_ms": 53.611,
+    "mean_ms": 52.664,
+    "fps": 18.99
   },
   "end_to_end": {
-    "p50_ms": 62.247,
-    "p95_ms": 63.68,
-    "mean_ms": 62.456,
-    "fps": 16.01,
-    "preprocess_ms": 3.975,
-    "postprocess_ms": 4.412
+    "p50_ms": 63.036,
+    "p95_ms": 65.254,
+    "mean_ms": 62.903,
+    "fps": 15.9,
+    "preprocess_ms": 4.167,
+    "postprocess_ms": 4.593
   },
   "uw_correction": null,
   "ram": {
-    "process_rss_mb_max": 2791.2,
-    "system_used_mb_max": 3520,
+    "process_rss_mb_max": 2499.1,
+    "system_used_mb_max": 3442,
     "system_total_mb": 3956
   },
   "thermal": {
     "before_c": {
-      "AO-therm": 43.0,
-      "CPU-therm": 35.5,
-      "GPU-therm": 33.5,
-      "PLL-therm": 32.5,
+      "AO-therm": 31.0,
+      "CPU-therm": 23.5,
+      "GPU-therm": 22.0,
+      "PLL-therm": 21.5,
       "PMIC-Die": 50.0,
-      "thermal-fan-est": 34.5
+      "thermal-fan-est": 22.5
     },
     "after_c": {
-      "AO-therm": 45.0,
-      "CPU-therm": 37.5,
-      "GPU-therm": 36.5,
-      "PLL-therm": 34.5,
+      "AO-therm": 35.0,
+      "CPU-therm": 27.0,
+      "GPU-therm": 26.5,
+      "PLL-therm": 24.5,
       "PMIC-Die": 50.0,
-      "thermal-fan-est": 36.8
+      "thermal-fan-est": 26.5
     },
     "max_during_c": {
-      "AO-therm": 45.0,
-      "CPU-therm": 37.5,
-      "GPU-therm": 36.5,
-      "PLL-therm": 34.5,
+      "AO-therm": 34.5,
+      "CPU-therm": 27.5,
+      "GPU-therm": 26.5,
+      "PLL-therm": 24.5,
       "PMIC-Die": 50.0,
-      "thermal-fan-est": 36.8
+      "thermal-fan-est": 27.0
     }
   },
   "clocks": {
@@ -83,24 +83,24 @@
       ],
       "max_mhz": 1479
     },
-    "gpu_load_pct_mean": 87.13
+    "gpu_load_pct_mean": 85.0
   },
   "power": {
     "rails_w": {
       "POM_5V_IN": {
-        "mean": 6.529,
-        "max": 7.077
+        "mean": 6.36,
+        "max": 6.93
       },
       "POM_5V_GPU": {
-        "mean": 3.286,
-        "max": 3.538
+        "mean": 3.191,
+        "max": 3.483
       },
       "POM_5V_CPU": {
-        "mean": 0.727,
-        "max": 1.039
+        "mean": 0.684,
+        "max": 0.813
       }
     },
-    "pom_5v_in_w_mean": 6.529,
+    "pom_5v_in_w_mean": 6.36,
     "source": "sysfs"
   },
   "power_w_usb": null,
@@ -111,8 +111,8 @@
     "cpu_clock_drop": false,
     "note": "with nvpmodel -m 0 + jetson_clocks the clocks are locked at max; a drop means thermal/power throttling"
   },
-  "j_per_image": 0.4078,
-  "fps_per_w": 2.452,
+  "j_per_image": 0.4,
+  "fps_per_w": 2.5,
   "energy_power_source": "POM_5V_IN",
   "size_mb": {
     "engine": 9.19,
@@ -133,5 +133,5 @@
     "cuda": "10.2",
     "ultralytics": "8.4.227"
   },
-  "created": "2026-12-06 03:22:12"
+  "created": "2026-12-06 08:35:33"
 }

@@ -34,6 +34,9 @@ underwater/benchmark/results/**
 !underwater/benchmark/results/board/*.json
 !underwater/benchmark/results/board/run*/*.json
 !underwater/benchmark/results/board/tegrastats.log
+!underwater/benchmark/results/board/abl/*.json
+!underwater/benchmark/results/board/stress/*.json
+!underwater/benchmark/results/board/stress/*.txt
 underwater/what\ i\ test/
 
 # model weights and binary artifacts

@@ -15,6 +15,10 @@ about **05:30** → Jetson Nano measurement **2026-12-06 9:00** → deadline 12:
   test **0.621 ± 0.002** (mAP50 0.876 ± 0.006, test_unseen 0.608 ± 0.002). The Welch test against A2 needs 2+ A2 seeds
   (A2 has seed 0 only, and does not beat A0 on val, so seeds-final is skipped). The submission is unchanged (seed 0,
   same file, pycocotools 0.6156).
+- **Board (2026-12-06, jury run)**: yolo26n 17.2 FPS / p95 59.3 ms, yolo11n 15.9 / 65.3, yolo12n 9.3 / 109.2; A1 speed
+  (yolo26n engine + UW-Enh) 12.7 / 80.4 (UW-Enh alone p95 19.8 ms); A2 = A0 speed (same network). 10-min stress:
+  16.3 → 16.2 FPS, 42 → 61.5 °C, no throttling. Files in `benchmark/results/board/` (root = jury run; earlier runs in
+  run1/ run2/ run3/; `abl/`, `stress/`).
 - **Jetson Nano** (TensorRT 8.2 FP16, 640, end-to-end): yolo26n **17.2 FPS / p95 60.0 ms**, yolo11n **16.0 / 64.6 ms**.
   Neither meets FPS >= 30 and p95 < 40 ms; embedded pick yolo26n. FP16 = FP32 accuracy (yolo11n, 200 val images:
   0.6043 vs 0.6040 mAP50-95).

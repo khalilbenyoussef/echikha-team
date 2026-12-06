@@ -101,6 +101,8 @@ def load(paths, include_smoke=False):
             k = re.sub(r"(_best)?(_fp16|_fp32)?$", "", Path(str(d.get("model") or name[len("quant_eval_"):-5])).stem)
             if _newer(quants.get(k), d):
                 quants[k] = {**d, "_src": src}
+        elif name.startswith("result_") and isinstance(d.get("stress"), dict):  # board_bench.py sustained run
+            boards.setdefault("_stress", []).append({**d, "_src": src})
         elif re.match(r".+_seed\d+\.json$", name) and "model" in d and "test" in d:
             if d.get("smoke") and not include_smoke:
                 continue
@@ -227,6 +229,7 @@ def summarize(runs, boards, quants):
         b = own or boards.get((_model_key(model), pp))
         if b:
             row["nano_engine"] = b.get("model")
+            row["nano_shared"] = own is None  # measured on another engine of the same architecture (+ same preproc)
             e2e = b.get("end_to_end", {})
             row.update(nano_fps=e2e.get("fps"), nano_p50=e2e.get("p50_ms"), nano_p95=e2e.get("p95_ms"),
                        nano_inf_fps=b.get("inference_only", {}).get("fps"), nano_w=b.get("power_w_usb"),
@@ -308,12 +311,19 @@ def _jury_cells(r):
 def jetson_speed_table(boards, rows, out):
     """Every FP16 engine measured on the board (benchmark runs and board-only engines): speed, energy, jury points."""
     by_weights = {(f"{r['run_name']}_seed{s}", r["preproc"]): r for r in rows for s in r["seeds"]}
+    by_arch = {(_model_key(r["model"]), r["preproc"]): r for r in rows if r["ablation_id"] in ("A0", "A1", None)}
     items = []
     for key, b in boards.get("_exact", {}).items():
         e2e = b.get("end_to_end") or {}
         r = by_weights.get(key)
-        src = (f"benchmark run ({r['run_name']})" if r else
-               BOARD_ONLY_SOURCES.get(_model_key(b.get("model") or key[0]), "board only (no benchmark run json)"))
+        ra = None if r else by_arch.get((_model_key(b.get("model") or key[0]), key[1]))
+        if r:
+            src = f"benchmark run ({r['run_name']})"
+        elif ra:
+            src = f"speed of {ra['run_name']} (same architecture, + {key[1]} pre-processing)"
+        else:
+            src = BOARD_ONLY_SOURCES.get(_model_key(b.get("model") or key[0]), "board only (no benchmark run json)")
+        r = r or ra
         items.append({"engine": b.get("model") or key[0], "preproc": key[1], "source": src, "board_only": r is None,
                       "params_m": b.get("params_m"), "gflops": b.get("gflops"), "nano_fps": e2e.get("fps"),
                       "nano_p50": e2e.get("p50_ms"), "nano_p95": e2e.get("p95_ms"),
@@ -337,6 +347,7 @@ def jetson_speed_table(boards, rows, out):
              "latest measurement per engine. Energy: J/image and FPS/W from "
              + ", ".join(sorted({f"{x['power_source']} ({x['power_w']} W)" for x in items})) + ".",
              "Board-only engines have no benchmark run json: their accuracy is not comparable with benchmark_table.md.",
+             *[x for x in (_sustained_line(d) for d in _latest_stress(boards)) if x],
              JURY_NOTE]
     (out / "jetson_speed.md").write_text("# Jetson speed by architecture\n\n" + table + "\n" + "\n".join(notes) + "\n",
                                          encoding="utf-8")
@@ -345,6 +356,36 @@ def jetson_speed_table(boards, rows, out):
         w.writeheader()
         w.writerows(items)
     return table
+
+
+def _latest_stress(boards):
+    latest = {}
+    for d in boards.get("_stress", []):
+        if str(d.get("date") or "") >= str((latest.get(d.get("model")) or {}).get("date") or ""):
+            latest[d.get("model")] = d
+    return list(latest.values())
+
+
+def _sustained_line(d):
+    """One line for jetson_speed.md from a board_bench.py stress result (result_<engine>_<time>.json)."""
+    s, w = d["stress"], d["stress"].get("windows") or []
+    if not w:
+        return None
+    p95, temps = [x["p95_ms"] for x in w], [x["temperature_c"] for x in w]
+    cpu, gpu = sorted({x.get("cpu_mhz") for x in w}), sorted({x.get("gpu_mhz") for x in w})
+    watts = [x["sensor_watts"] for x in w if x.get("sensor_watts") is not None]
+    clocks = (f"CPU {cpu[0]} MHz / GPU {gpu[0]} MHz throughout, no throttling" if len(cpu) == 1 and len(gpu) == 1
+              else f"clocks changed (CPU {cpu} MHz, GPU {gpu} MHz)")
+    sp = (d.get("speed") or {}).get("pipeline") or {}
+    return (f"**Sustained {s['minutes']:.0f}-min** ({d['model']}, board_bench.py stress test, {s['images']} images): "
+            f"FPS {w[0]['fps']:.1f} → {w[-1]['fps']:.1f} (first → last 30-s window; {s['fps']:.2f} overall), "
+            f"p95 {min(p95):.1f} to {max(p95):.1f} ms, temperature {d.get('temperature_before_c')} → {max(temps)} °C, "
+            f"{clocks}, RAM {d.get('ram_before_mb')} MB before → {d.get('ram_running_mb')} MB while running "
+            f"(process peak {d.get('process_peak_mb')} MB)"
+            + (f", on-board sensor {min(watts):.1f} to {max(watts):.1f} W" if watts else "") + ". "
+            f"board_bench.py times its own pipeline ({(d.get('speed') or {}).get('fps')} FPS, p95 {sp.get('p95_ms')} ms "
+            f"in its {(d.get('speed') or {}).get('images')}-image speed run), so compare it with itself over time, "
+            "not with the bench_jetson.py rows above.")
 
 
 def write_table(rows, pick, out):
@@ -361,7 +402,7 @@ def write_table(rows, pick, out):
                  _f(r["params_m"], 2), _f(r["gflops"], 1), _f(r["size_mb"], 1),
                  _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]), _f(r["recall"], 3, r["recall_std"]),
                  _f(r["unseen_map"], 3, r["unseen_map_std"]), _f(r["lat_p50"], 2), _f(r["lat_p95"], 2), _f(r["fps_gpu"], 0), _f(r["train_min"], 0),
-                 _f(r.get("nano_fps"), 1), _f(r.get("nano_p95"), 1),
+                 _f(r.get("nano_fps"), 1) + (" (same architecture)" if r.get("nano_shared") else ""), _f(r.get("nano_p95"), 1),
                  f"{_f(r['fp32_map'])} / {_f(r['fp16_map'])}" if r.get("fp32_map") is not None else "-",
                  *_jury_cells(r), mark]
         lines.append("| " + " | ".join(cells) + " |")
@@ -371,7 +412,7 @@ def write_table(rows, pick, out):
                                                "val_map", "unseen_map", "unseen_map50", "lat_p50", "lat_p95", "fps_gpu", "train_min", "nano_fps",
                                                "nano_p50", "nano_p95", "nano_inf_fps", "nano_w", "nano_j_per_img",
                                                "fps_level", "fps_points", "lat_points", "jury_points", "meets_target",
-                                               "fp32_map", "fp16_map", "quant_n_images", "nano_fp32_fps",
+                                               "fp32_map", "fp16_map", "quant_n_images", "nano_fp32_fps", "nano_engine", "nano_shared",
                                                "coco_test_map", "coco_test_flag", "accelerator")} | {
                                                                   "seeds": " ".join(map(str, r["seeds"])),
                                                                   "cut_seeds": " ".join(map(str, r["cut"])),
@@ -384,8 +425,9 @@ def write_table(rows, pick, out):
         f"GPU latency: bare forward, batch 1, 640x640, FP16, 30 warm-up + 200 runs on {', '.join(acc) or '-'}.",
         "GFLOPs: Ultralytics' count for YOLO, torch FlopCounterMode otherwise (CSV column gflops_fc: FlopCounterMode for all, attention included).",
         "Size: ONNX FP32 file. Recall: AR@100. Nano: Jetson Nano B01, TensorRT FP16, end-to-end (pre + infer + NMS;"
-        " + uw colour correction for +uw rows). Each row uses its own engine's board measurement; a row without one "
-        "shows the base engine of the same architecture and pre-processing (speed does not depend on the training data).",
+        " + uw colour correction for +uw rows). Each row uses its own engine's board measurement; \"(same architecture)\" "
+        "= no engine of its own, measured on the base engine of the same network with the same pre-processing (speed "
+        "does not depend on the training data).",
         "Nano mAP FP32 / FP16: mAP50-95 of the row's own weights as TensorRT FP32 vs FP16 engines on the Nano "
         "(jetson/quant_eval_jetson.py: Ultralytics val, first 200 val images), quantization check only.",
         "Data: dataset A (uw-prepared); +enh = UW-Enh (common/underwater.py on every train/val/test image), +aug = "
@@ -473,7 +515,8 @@ def ablation_table(rows, out):
                      _f(r["val_map"], 3, r["val_map_std"]), _f(r["map"], 3, r["map_std"]), _f(r["map50"], 3, r["map50_std"]),
                      _f(r["recall"], 3, r["recall_std"]), _f(r["unseen_map"], 3, r["unseen_map_std"]),
                      *["ref" if ref else _pts(dl[k]) for k in ("val_map", "map", "map50", "recall", "unseen_map")],
-                     _f(r.get("nano_p95"), 1), flag or "ok", ", ".join(moved) or "-"]
+                     _f(r.get("nano_p95"), 1) + (" (same architecture)" if r.get("nano_shared") else ""),
+                     flag or "ok", ", ".join(moved) or "-"]
             lines.append("| " + " | ".join(cells) + " |")
             csv_rows.append({"model": m, "ablation_id": r["ablation_id"], "technique": label, "dataset": r["dataset"],
                              "preproc": r["preproc"], "aug": r["aug"], "subset": r["subset"],
@@ -481,10 +524,12 @@ def ablation_table(rows, out):
                              "map": r["map"], "map_std": r["map_std"], "map50": r["map50"], "map50_std": r["map50_std"],
                              "recall": r["recall"], "unseen_map": r["unseen_map"],
                              **{f"delta_{k}_pts": dl[k] for k in dl}, "nano_p95": r.get("nano_p95"),
-                             "flag": flag, "classes_moved": "; ".join(moved), "smoke": r["smoke"]})
+                             "nano_engine": r.get("nano_engine"), "nano_shared": r.get("nano_shared"), "flag": flag, "classes_moved": "; ".join(moved), "smoke": r["smoke"]})
     notes = ["", "Ablation, common evaluator; mean ± std over seeds when > 1. Δ = config minus A0 of the same model, in "
              "mAP points (x100). Choose on VAL; the test columns are reported only. Nano p95: the row's own engine on "
-             "the board, else the base engine of the same architecture and pre-processing.",
+             "the board; \"(same architecture)\" = measured on the base engine of the same network with the same "
+             "pre-processing (A1: yolo26n_seed0_best + UW-Enh; A2: the A0 engine), since speed does not depend on the "
+             "training data.",
              "A0 base (dataset A, default Ultralytics augmentation), A1 + UW-Enh (red compensation + gray-world + CLAHE, "
              "common/underwater.py, on every train/val/test image and on the board), A2 + UW-Aug (physics-based underwater "
              "degradation + blur / low contrast on training images, common/uw_aug.py, from teammate's notebook 04), "

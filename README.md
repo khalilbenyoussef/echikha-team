@@ -47,15 +47,23 @@ with leakage removed, plus Seaclear images and copy-paste balancing in train onl
 **Second replication** (notebook 04: 25 epochs, Ultralytics evaluator): YOLO26n base, seeds 0 1 2, val **0.606 ± 0.008**,
 test **0.613 ± 0.004**. Its UW-Aug recipe over 3 seeds: test 0.587 ± 0.004 (−2.55 pts, Welch p = 0.0018).
 
-**Jetson Nano B01** (TensorRT 8.2 **FP16**, 640x640, end-to-end = pre-processing + inference + NMS):
+**Jetson Nano B01** (TensorRT 8.2 **FP16**, 640x640, end-to-end = pre-processing + inference + NMS; jury run of
+2026-12-06, [`jetson_speed.md`](underwater/benchmark/results/summary/jetson_speed.md)):
 
 | Engine | FPS | p95 latency | Jury points (FPS + latency) |
 |---|---|---|---|
 | YOLO26n (our embedded pick) | **17.2** | **59 ms** | 4 + 2 = 6 / 10 |
-| YOLO11n | 16.0 | 64 ms | 4 + 2 = 6 / 10 |
-| YOLOv12n (teammate's study) | 8.9 | 125 ms | 2 + 1 = 3 / 10 |
+| YOLO11n | 15.9 | 65 ms | 4 + 2 = 6 / 10 |
+| YOLO26n + UW-Enh (A1 speed: same network, colour correction inside the timing) | 12.7 | 80 ms | 2 + 2 = 4 / 10 |
+| YOLOv12n (teammate's study) | 9.3 | 109 ms | 2 + 1 = 3 / 10 |
 
 - **FP16 vs FP32**: YOLO26n 0.626 vs 0.630 mAP50-95 on the Nano, so FP16 costs **−0.4 pt** (200 val images).
+- **A2 (UW-Aug)** has A0's speed: it is the same network, and only the training images differ. It was not measured
+  separately. **UW-Enh** (A1) costs 19.8 ms p95 per
+  frame on the Nano's CPU, which takes YOLO26n from 17.2 to 12.7 FPS.
+- **Sustained 10 min** (YOLO26n, 9,652 frames): 16.3 → 16.2 FPS, p95 63.4 to 64.0 ms, 42 → 61.5 °C, clocks
+  locked at CPU 1479 / GPU 921 MHz the whole time (no throttling), 3.7 GB RAM in use. This stress test uses a
+  separate timing script, so compare it only with itself.
 - No nano model reaches the full-points target (≥ 30 FPS and p95 < 40 ms) on this board.
 
 **What we learned**

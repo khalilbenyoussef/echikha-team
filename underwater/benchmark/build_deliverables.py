@@ -10,7 +10,9 @@ Contents of echi5a/:
   code/        git-tracked files only (no outputs, caches or secrets), files > 5 MB skipped: underwater/benchmark
                (src, notebooks, aggregate.py, robustness.py, eval_extra.py, make_submission.py, build_notebooks.py,
                requirements, README), underwater/jetson, gooba/agent, gooba/mission_app
-  results/     results/summary/*, board/*.json, notebook04 README + config_summary.csv, rfdetr_from_log/README.md,
+  results/     results/summary/*, board/*.json (latest board run) + board/abl/*.json (A1 speed: yolo26n + UW-Enh)
+               + board/stress/result_*.json|md (10-min stress test), notebook04 README + config_summary.csv,
+               rfdetr_from_log/README.md,
                teammate_yolo12n/summary.md, gooba/agent/out_real workflow.png + pareto.png
   params_versions.json   versions, epochs, batch, seeds (mean +- std when > 1 seed), data, board, quantization and the
                          submission's pycocotools score: every value read from the run / board / quant jsons
@@ -147,6 +149,9 @@ def build():
             cp(f, Path("results/summary") / f.name)
     for f in sorted((RES / "board").glob("*.json")):
         cp(f, Path("results/board") / f.name)
+    for pattern in ("abl/*.json", "stress/result_*.json", "stress/result_*.md"):
+        for f in sorted((RES / "board").glob(pattern)):
+            cp(f, Path("results/board") / f.relative_to(RES / "board"))
     for rel in ("notebook04/README.md", "notebook04/config_summary.csv", "rfdetr_from_log/README.md",
                 "teammate_yolo12n/summary.md"):
         cp(RES / rel, Path("results") / rel)
@@ -161,6 +166,10 @@ def build():
     # params_versions.json: every value read from the run / board / quant files
     board = json.loads((RES / "board" / "bench_jetson_yolo26n_seed0_best.json").read_text(encoding="utf-8"))
     quant = json.loads((RES / "board" / "quant_eval_yolo26n_seed0_best.json").read_text(encoding="utf-8"))
+    uw_f = RES / "board" / "abl" / "bench_jetson_yolo26n_seed0_best_uw.json"
+    uw = json.loads(uw_f.read_text(encoding="utf-8")) if uw_f.is_file() else None
+    stress_f = sorted((RES / "board" / "stress").glob("result_yolo26n_seed0_best_*.json"))
+    stress = json.loads(stress_f[-1].read_text(encoding="utf-8")) if stress_f else None
     counts = {sp: len([p for p in (DATA_ROOT / sp / "images").iterdir() if p.is_file()])
               for sp in ("train", "val", "test", "test_unseen")}
     params = {
@@ -181,7 +190,26 @@ def build():
                   "precision": board["precision"], "imgsz": board["imgsz"], "protocol": board["protocol"],
                   "gpu_mhz": board["clocks"].get("gpu_mhz_max_during"),
                   "end_to_end": {k: board["end_to_end"].get(k) for k in ("fps", "p50_ms", "p95_ms") if k in board["end_to_end"]},
-                  "jury": board.get("jury"), "created": board["created"]},
+                  "jury": board.get("jury"), "created": board["created"],
+                  "a1_speed_uw_enh": None if uw is None else {
+                      "engine": uw["model"], "preproc": uw["preproc"], "note": "same network as A0 + UW-Enh in the timing",
+                      "end_to_end": {k: uw["end_to_end"].get(k) for k in ("fps", "p50_ms", "p95_ms")},
+                      "uw_correction_ms": {k: (uw.get("uw_correction") or {}).get(k) for k in ("p50_ms", "p95_ms")},
+                      "created": uw["created"]},
+                  "a2_speed": "same network as A0: A0's end_to_end applies",
+                  "sustained_10min": None if stress is None else {
+                      "script": "board_bench.py (its own pipeline timing)", "minutes": stress["stress"]["minutes"],
+                      "images": stress["stress"]["images"], "fps_overall": stress["stress"]["fps"],
+                      "fps_first_last_window": [stress["stress"]["windows"][0]["fps"], stress["stress"]["windows"][-1]["fps"]],
+                      "p95_ms_range": [min(w["p95_ms"] for w in stress["stress"]["windows"]),
+                                       max(w["p95_ms"] for w in stress["stress"]["windows"])],
+                      "temperature_c": [stress.get("temperature_before_c"),
+                                        max(w["temperature_c"] for w in stress["stress"]["windows"])],
+                      "clocks_mhz": {"cpu": sorted({w["cpu_mhz"] for w in stress["stress"]["windows"]}),
+                                     "gpu": sorted({w["gpu_mhz"] for w in stress["stress"]["windows"]})},
+                      "ram_mb": {"before": stress.get("ram_before_mb"), "running": stress.get("ram_running_mb"),
+                                 "process_peak": stress.get("process_peak_mb")},
+                      "date": stress.get("date")}},
         "quantization": {"model": quant["model"], "n_images": quant["n_images"], "protocol": quant["protocol"],
                          "fp32_map50_95": quant["fp32"]["map"], "fp16_map50_95": quant["fp16"]["map"],
                          "delta_map50_95": quant["delta_map"], "speedup_fp16": quant["speedup_fp16"]},

@@ -7,18 +7,18 @@
     "engine": "yolo26n_seed0_best_fp32.engine",
     "map": 0.62953,
     "map50": 0.86938,
-    "inference_ms_per_img": 60.501,
-    "val_time_s": 43.1
+    "inference_ms_per_img": 60.192,
+    "val_time_s": 42.1
   },
   "fp16": {
     "engine": "yolo26n_seed0_best.engine",
     "map": 0.62579,
     "map50": 0.86708,
-    "inference_ms_per_img": 48.661,
+    "inference_ms_per_img": 48.606,
     "val_time_s": 15.4
   },
   "delta_map": -0.00374,
   "delta_map50": -0.0023,
   "speedup_fp16": 1.24,
-  "created": "2026-12-06 03:25:13"
+  "created": "2026-12-06 08:38:36"
 }

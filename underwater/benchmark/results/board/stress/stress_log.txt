@@ -1,0 +1,77 @@
+nohup: ignoring input
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+engine: ultralytics 8.4.227 / yolo26n_seed0_best.engine
+Loading /work/models/yolo26n_seed0_best.engine for TensorRT inference...
+[12/06/2026-08:50:40] [TRT] [I] [MemUsageChange] Init CUDA: CPU +230, GPU +0, now: CPU 591, GPU 3036 (MiB)
+[12/06/2026-08:50:40] [TRT] [I] Loaded engine size: 8 MiB
+[12/06/2026-08:50:42] [TRT] [I] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +158, GPU +244, now: CPU 767, GPU 3307 (MiB)
+[12/06/2026-08:50:45] [TRT] [I] [MemUsageChange] Init cuDNN: CPU +241, GPU +347, now: CPU 1008, GPU 3654 (MiB)
+[12/06/2026-08:50:45] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +7, now: CPU 0, GPU 7 (MiB)
+[12/06/2026-08:50:45] [TRT] [I] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +0, GPU +0, now: CPU 999, GPU 3645 (MiB)
+[12/06/2026-08:50:45] [TRT] [I] [MemUsageChange] Init cuDNN: CPU +0, GPU +0, now: CPU 999, GPU 3645 (MiB)
+[12/06/2026-08:50:45] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +16, now: CPU 0, GPU 23 (MiB)
+STRESS TEST: read the USB wattmeter after the first minute and note the value
+   {'at_s': 30, 'fps': 16.28, 'p95_ms': 63.42, 'temperature_c': 45.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.96}
+   {'at_s': 60, 'fps': 16.17, 'p95_ms': 63.57, 'temperature_c': 46.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.94}
+   {'at_s': 90, 'fps': 16.27, 'p95_ms': 63.72, 'temperature_c': 48.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.02}
+   {'at_s': 120, 'fps': 16.28, 'p95_ms': 63.49, 'temperature_c': 49.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.02}
+   {'at_s': 151, 'fps': 16.21, 'p95_ms': 63.7, 'temperature_c': 50.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.94}
+   {'at_s': 181, 'fps': 16.22, 'p95_ms': 63.49, 'temperature_c': 51.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.97}
+   {'at_s': 211, 'fps': 16.21, 'p95_ms': 63.62, 'temperature_c': 53.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.94}
+   {'at_s': 241, 'fps': 16.22, 'p95_ms': 63.49, 'temperature_c': 53.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.93}
+   {'at_s': 271, 'fps': 16.22, 'p95_ms': 63.67, 'temperature_c': 54.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.03}
+   {'at_s': 302, 'fps': 16.18, 'p95_ms': 63.97, 'temperature_c': 55.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 5.99}
+   {'at_s': 332, 'fps': 16.18, 'p95_ms': 63.73, 'temperature_c': 56.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.08}
+   {'at_s': 362, 'fps': 16.19, 'p95_ms': 63.81, 'temperature_c': 56.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.05}
+   {'at_s': 392, 'fps': 16.21, 'p95_ms': 63.67, 'temperature_c': 57.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.09}
+   {'at_s': 423, 'fps': 16.2, 'p95_ms': 63.58, 'temperature_c': 58.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.02}
+   {'at_s': 453, 'fps': 16.21, 'p95_ms': 63.42, 'temperature_c': 59.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.12}
+   {'at_s': 483, 'fps': 16.2, 'p95_ms': 63.85, 'temperature_c': 59.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.13}
+   {'at_s': 513, 'fps': 16.21, 'p95_ms': 63.73, 'temperature_c': 60.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.14}
+   {'at_s': 544, 'fps': 16.21, 'p95_ms': 63.74, 'temperature_c': 60.5, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.18}
+   {'at_s': 574, 'fps': 16.19, 'p95_ms': 63.76, 'temperature_c': 61.0, 'cpu_mhz': 1479, 'gpu_mhz': 921, 'sensor_watts': 6.16}
+# yolo26n_seed0_best on Linux-4.9.253-tegra-aarch64-with-glibc2.27
+
+- Date 2026-12-06 08:50; engine ultralytics 8.4.227 / yolo26n_seed0_best.engine; input 640 x 640
+- Power mode: not reported
+- Model size 9.4 MB
+- RAM: system used 929 MB before loading, 3742 MB while running; process peak 2796 MB
+- Temperature: 42.0 C before, 61.0 C after
+
+| | mean ms | p50 ms | p95 ms |
+|---|---|---|---|
+| model only | 48.48 | 48.31 | 50.25 |
+| whole pipeline | 62.19 | 61.79 | 64.06 |
+
+**FPS (whole pipeline): 16.08** over 200 images
+
+On-board sensor (INA3221 on-board sensor, board input): 5.9 W during the speed run, 0.3669 J per image
+
+## Stress test, 10.0 minutes, 9652 images
+
+| after s | FPS | p95 ms | temperature C | clocks / throttle flags |
+|---|---|---|---|---|
+| 30 | 16.28 | 63.42 | 45.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.96 |
+| 60 | 16.17 | 63.57 | 46.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.94 |
+| 90 | 16.27 | 63.72 | 48.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.02 |
+| 120 | 16.28 | 63.49 | 49.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.02 |
+| 151 | 16.21 | 63.7 | 50.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.94 |
+| 181 | 16.22 | 63.49 | 51.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.97 |
+| 211 | 16.21 | 63.62 | 53.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.94 |
+| 241 | 16.22 | 63.49 | 53.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.93 |
+| 271 | 16.22 | 63.67 | 54.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.03 |
+| 302 | 16.18 | 63.97 | 55.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=5.99 |
+| 332 | 16.18 | 63.73 | 56.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.08 |
+| 362 | 16.19 | 63.81 | 56.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.05 |
+| 392 | 16.21 | 63.67 | 57.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.09 |
+| 423 | 16.2 | 63.58 | 58.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.02 |
+| 453 | 16.21 | 63.42 | 59.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.12 |
+| 483 | 16.2 | 63.85 | 59.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.13 |
+| 513 | 16.21 | 63.73 | 60.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.14 |
+| 544 | 16.21 | 63.74 | 60.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.18 |
+| 574 | 16.19 | 63.76 | 61.0 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.16 |
+| 600 | 16.19 | 63.78 | 61.5 | cpu_mhz=1479, gpu_mhz=921, sensor_watts=6.1 |
+
+written /work/stress/result_yolo26n_seed0_best_090123.json

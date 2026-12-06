@@ -19,6 +19,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import feedback
 import planner
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +87,12 @@ class App:
         """)
         if "evaluation" not in [r["name"] for r in self.rows("pragma table_info(missions)")]:
             self.run("alter table missions add column evaluation text")
+        self.run("create table if not exists frames(id integer primary key autoincrement, mission integer, drone integer, step integer, "
+                 "source text, raw text, width integer, height integer, verdict text)")
+        have = [r["name"] for r in self.rows("pragma table_info(detections)")]
+        for column in ("frame_id integer", "x1 real", "y1 real", "x2 real", "y2 real"):
+            if column.split()[0] not in have:
+                self.run("alter table detections add column " + column)
         self.run("update missions set status='interrupted' where status='in_progress'")
         self.sessions, self.failures, self.depths, self.asked = {}, {}, {}, {}
         self.detector, self.detector_error = None, None
@@ -197,6 +204,7 @@ class App:
             if cur.rowcount != 1:
                 raise Fail(409, "Only an approved mission can be dispatched.")
             self.run("delete from detections where mission=?", mission_id)
+            self.run("delete from frames where mission=?", mission_id)
         threading.Thread(target=self.simulate, args=(mission_id, frames), daemon=True).start()
 
     def simulate(self, mission_id, frames):
@@ -223,6 +231,12 @@ class App:
                             score[key] += value
                     found = found[:20]
                     lat, lon = planner.position(path, step / max(steps - 1, 1))
+                    frame_id = None
+                    if found:
+                        raw = f"raw_m{mission_id}_d{drone}_s{step}.jpg"
+                        cv2.imwrite(str(DATA / "frames" / raw), image)       # without boxes: this is what could be learned from
+                        frame_id = self.run("insert into frames(mission,drone,step,source,raw,width,height) values(?,?,?,?,?,?,?)",
+                                            mission_id, drone, step, source.name, raw, image.shape[1], image.shape[0]).lastrowid
                     k = max(1.0, image.shape[1] / 640)       # readable when the frame is shown small
                     for c, conf, x1, y1, x2, y2 in found:
                         cv2.rectangle(image, (int(x1), int(y1)), (int(x2), int(y2)), (0, 190, 255), int(2 * k))
@@ -233,10 +247,10 @@ class App:
                         name = f"m{mission_id}_d{drone}_s{step}.jpg"
                         cv2.imwrite(str(DATA / "frames" / name), image)
                     cv2.imwrite(str(DATA / "frames" / f"m{mission_id}_d{drone}.jpg"), image)
-                    for c, conf, *_ in found:
-                        self.run("insert into detections(mission,drone,step,cls,conf,lat,lon,frame,status) values(?,?,?,?,?,?,?,?,?)",
+                    for c, conf, x1, y1, x2, y2 in found:
+                        self.run("insert into detections(mission,drone,step,cls,conf,lat,lon,frame,status,frame_id,x1,y1,x2,y2) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                  mission_id, drone, step, self.cfg["classes"][c], conf, lat, lon, name,
-                                 "auto" if conf >= self.cfg["review_below"] else "pending")
+                                 "auto" if conf >= self.cfg["review_below"] else "pending", frame_id, x1, y1, x2, y2)
                 self.run("update missions set progress=?, evaluation=? where id=?", (step + 1) / steps, json.dumps(score), mission_id)
                 time.sleep(max(0.0, self.cfg["sim_step_seconds"] - (time.time() - started)))
             self.run("update missions set status='completed', finished=? where id=?", time.time(), mission_id)
@@ -322,10 +336,24 @@ class App:
                 return {"status": "in_progress"}
         if method == "POST" and admin and len(parts) == 3 and parts[0] == "detections" and parts[1].isdigit() and parts[2] == "review":
             status = "confirmed" if body.get("keep") is True else "dismissed"
-            cur = self.run("update detections set status=? where id=? and status='pending'", status, int(parts[1]))
+            cur = self.run("update detections set status=? where id=? and status in ('pending','auto')", status, int(parts[1]))
             if cur.rowcount != 1:
                 raise Fail(409, "Already reviewed.")
             return {"status": status}
+        if method == "GET" and admin and parts == ["learning"]:
+            return self.learning()
+        if method == "POST" and admin and len(parts) == 3 and parts[0] == "frames" and parts[1].isdigit() and parts[2] == "verdict":
+            complete = body.get("complete") is True
+            with self.lock:
+                if complete and self.rows("select 1 from detections where frame_id=? and status in ('pending','auto')", int(parts[1])):
+                    raise Fail(409, "Judge every box of this frame first.")
+                cur = self.run("update frames set verdict=? where id=? and verdict is null", "complete" if complete else "missing", int(parts[1]))
+            if cur.rowcount != 1:
+                raise Fail(409, "This frame was already checked.")
+            return {"ok": True}
+        if method == "POST" and admin and parts == ["learning", "export"]:
+            with self.lock:
+                return feedback.export(self.db, DATA / "frames", DATA / "feedback_set", self.cfg["classes"], self.cfg["frames_are_new_footage"] is True)
         if method == "GET" and admin and parts == ["fleet"]:
             out = []
             for m in self.rows("select * from missions where status='in_progress'"):
@@ -334,6 +362,24 @@ class App:
             return out
         raise Fail(404, "Not found.")
 
+    def learning(self):
+        count = lambda sql: self.rows(sql)[0]["n"]
+        with self.lock:
+            usable = len(feedback.usable_frames(self.db))
+        out = {"confirmed": count("select count(*) n from detections where status='confirmed'"),
+               "rejected": count("select count(*) n from detections where status='dismissed'"),
+               "checked_frames": usable,
+               "needs_annotation": count("select count(*) n from frames where verdict='missing'"),
+               "to_check": count("select count(*) n from frames where verdict is null"),
+               "new_footage": self.cfg["frames_are_new_footage"] is True, "margin": feedback.MARGIN, "frame": None}
+        # least confident first: that is where a person's judgement tells the model the most
+        nxt = self.rows("select f.id, f.mission, min(d.conf) c from frames f join detections d on d.frame_id=f.id "
+                        "where f.verdict is null group by f.id order by c limit 1")
+        if nxt:
+            out["frame"] = {"id": nxt[0]["id"], "mission": nxt[0]["mission"],
+                            "boxes": self.rows("select id,cls,conf,status from detections where frame_id=? order by id", nxt[0]["id"])}
+        return out
+
     def image(self, parts, user, role):
         """/image/<mission>/drone/<n>  or  /image/<mission>/detection/<id>. Administrator only."""
         if len(parts) != 3 or not (parts[0].isdigit() and parts[2].isdigit()):
@@ -341,6 +387,21 @@ class App:
         if role != "admin":                                 # saved frames show unchecked boxes too
             raise Fail(404, "Not found.")
         m = self.mission(int(parts[0]), user, role)
+        if parts[1] == "frame":                             # the untouched frame with numbered boxes, for checking
+            f = self.rows("select raw from frames where id=? and mission=?", int(parts[2]), m["id"])
+            if not f:
+                raise Fail(404, "Not found.")
+            import cv2
+            picture = cv2.imread(str(DATA / "frames" / f[0]["raw"]))
+            k = max(1.0, picture.shape[1] / 640)
+            placed = []
+            for i, d in enumerate(self.rows("select x1,y1,x2,y2,status from detections where frame_id=? order by id", int(parts[2])), 1):
+                colour = {"confirmed": (60, 200, 60), "dismissed": (60, 60, 220)}.get(d["status"], (0, 190, 255))
+                cv2.rectangle(picture, (int(d["x1"]), int(d["y1"])), (int(d["x2"]), int(d["y2"])), colour, int(2 * k))
+                near = sum(abs(d["x1"] - x) < 25 * k and abs(d["y1"] - y) < 25 * k for x, y in placed)    # same corner: side by side
+                placed.append((d["x1"], d["y1"]))
+                cv2.putText(picture, str(i), (int(d["x1"] + 4 + near * 24 * k), int(d["y1"] + 22 * k)), cv2.FONT_HERSHEY_SIMPLEX, 0.8 * k, colour, int(2 * k))
+            return cv2.imencode(".jpg", picture)[1].tobytes()
         if parts[1] == "drone":
             path = DATA / "frames" / f"m{m['id']}_d{int(parts[2])}.jpg"
         else:

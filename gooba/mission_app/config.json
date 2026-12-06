@@ -27,6 +27,7 @@
  "frames": "../data_local/underwater_eval/test_clean",
  "frame_labels": "../data_local/underwater_eval/test_clean_labels",
  "classes": ["animal_etc", "animal_fish", "animal_shells", "animal_sponge", "animal_urchin", "bag_plastic", "bottle_glass", "bottle_plastic", "can_metal", "net_plastic", "rope_fiber", "tire_rubber"],
+ "frames_are_new_footage": false,
  "detect_conf": 0.25,
  "review_below": 0.5,
  "sim_steps": 30,

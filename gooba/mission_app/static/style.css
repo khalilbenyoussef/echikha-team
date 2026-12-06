@@ -33,7 +33,7 @@ h2 { font-size:15px; margin:0 0 8px; } h3 { font-size:13px; margin:12px 0 6px; }
 .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 progress { width:100%; }
 img.frame { width:100%; aspect-ratio:16/9; border-radius:8px; border:1px solid var(--line); margin-top:6px; }
-#business { padding:20px; overflow:auto; width:100%; max-width:900px; margin:0 auto; }
+#business, #learning { padding:20px; overflow:auto; width:100%; max-width:900px; margin:0 auto; }
 table { width:100%; border-collapse:collapse; background:var(--card); } th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
 .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:14px; }
 @media (max-width: 1000px) { main { flex-direction:column; overflow:auto; } aside { width:100%; } #map, #scene { min-height:420px; } }

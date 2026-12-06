@@ -21,7 +21,7 @@
  "conf": 0.25,
  "iou": 0.7,
  "results": [
-  "results/results.json"
+  "results/results.json", "results/results_run2.json"
  ],
  "gpu_batch": 64
 }

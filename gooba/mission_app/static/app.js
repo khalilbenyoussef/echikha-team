@@ -44,7 +44,7 @@ async function start() {
   $("app").hidden = false;
   $("who").textContent = `${me.user} (${me.role === "admin" ? "administrator" : "client"})`;
   const tabs = [["missions", me.role === "admin" ? "Operations" : "My surveys"], ["vehicle", "Vehicle"]];
-  if (me.role === "admin") tabs.push(["business", "Business"]);
+  if (me.role === "admin") tabs.push(["business", "Business"], ["learning", "Learning"]);
   $("tabs").replaceChildren(...tabs.map(([id, label], i) =>
     el("button", { textContent: label, id: "nav-" + id, className: i ? "" : "on", onclick: () => openTab(id) })));
   if (!map) {
@@ -64,13 +64,14 @@ async function start() {
 }
 
 function openTab(id) {
-  for (const t of ["missions", "vehicle", "business"]) {
+  for (const t of ["missions", "vehicle", "business", "learning"]) {
     $("tab-" + t).hidden = t !== id;
     $("nav-" + t)?.classList.toggle("on", t === id);
   }
   if (id === "missions") map.invalidateSize();
   if (id === "vehicle") import("./vehicle.js").then((v) => v.show($("scene"), $("parts"), me));
   if (id === "business") renderBusiness();
+  if (id === "learning") renderLearning();
 }
 
 async function refresh(first) {
@@ -299,6 +300,45 @@ function renderBusiness() {
       el("table", {}, el("tbody", {}, ...me.components.map((c) => el("tr", {}, el("td", { textContent: c.name }), el("td", { textContent: money(c.cost) }))),
         el("tr", {}, el("th", { textContent: "Total parts" }), el("th", { textContent: money(vehicle) })))),
       row("Maintenance per vehicle per year", money(me.maintenance_per_year))));
+}
+
+let learningNote = "";
+
+async function renderLearning() {
+  const s = await api("learning");
+  const act = (path, body) => async () => {
+    learningNote = "";
+    try { await api(path, body); } catch (err) { learningNote = err.message; }
+    await renderLearning();
+  };
+  const kids = [el("div", { className: "card" }, el("h2", { textContent: "Learning from the operator" }),
+    el("p", { textContent: "Human-verified retraining: only boxes a person judged become labels, a frame counts only when nothing is missing, " +
+      `old training images are mixed back in, and a new model replaces this one only if it is better by ${s.margin} on frozen validation images.` }),
+    row("Boxes confirmed", String(s.confirmed)), row("Boxes rejected", String(s.rejected)),
+    row("Frames fully checked", String(s.checked_frames)), row("Frames needing annotation", String(s.needs_annotation)),
+    row("Frames still to check", String(s.to_check)),
+    !s.new_footage && el("p", { className: "small error", textContent: "The demo frames are TEST images: they are protected and can never be exported for training." }),
+    el("div", { className: "actions" }, el("button", { textContent: "Export training set", onclick: async () => {
+      const r = await api("learning/export", {});
+      learningNote = r.exported ? `Exported ${r.exported} frame(s) to ${r.folder}` : `Nothing exported. ${r.reason || "No fully checked frame yet."}`;
+      await renderLearning();
+    } })),
+    el("p", { className: "error", textContent: learningNote }))];
+  if (s.frame) {
+    const card = el("div", { className: "card" }, el("h2", { textContent: "Check one frame (least confident first)" }),
+      el("img", { className: "frame", alt: "frame to check", src: `/image/${s.frame.mission}/frame/${s.frame.id}?t=${s.confirmed + s.rejected}` }));
+    s.frame.boxes.forEach((b, i) => {
+      const open = b.status === "pending" || b.status === "auto";
+      card.append(el("div", { className: "row" }, el("span", { textContent: `${i + 1}. ${b.cls} (${b.conf.toFixed(2)})` }),
+        open ? el("span", {}, el("button", { textContent: "Confirm", onclick: act(`detections/${b.id}/review`, { keep: true }) }), " ",
+          el("button", { textContent: "Wrong", onclick: act(`detections/${b.id}/review`, { keep: false }) })) : badge(b.status === "confirmed" ? "completed" : "rejected")));
+    });
+    card.append(el("div", { className: "actions" },
+      el("button", { className: "primary", textContent: "Nothing is missing", onclick: act(`frames/${s.frame.id}/verdict`, { complete: true }) }),
+      el("button", { textContent: "An object is missing", onclick: act(`frames/${s.frame.id}/verdict`, { complete: false }) })));
+    kids.push(card);
+  }
+  $("learning").replaceChildren(...kids);
 }
 
 api("me").then(start).catch(showLogin);

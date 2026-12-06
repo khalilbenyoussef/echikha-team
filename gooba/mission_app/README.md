@@ -14,11 +14,19 @@ private window) to stay signed in as both.
 4. Buyer: sees the findings report. Then show the Vehicle and (admin) Business tabs.
 
 ## Before the pitch
-- `config.json` -> `model`: put your trained `.onnx` (640, YOLO12/11). The stand-in model finds nothing at the
-  normal threshold of 0.25, so the demo is empty until you do this.
+- `config.json` -> `model` points at our trained model (`yolo12n_C`). Change it only if another model is chosen.
 - Internet is needed for the map, the 3D library and the water depth. Without depth data the quote says ASSUMED.
 - TomTom map: create `config.local.json` containing `{"tomtom_key": "..."}`. It is not committed. The key is
   visible to signed-in users in the browser, so restrict it in the TomTom console. Without it: OpenStreetMap.
+
+## Learning from the operator (admin, "Learning" tab)
+Not RLHF: human-verified continual learning (`feedback.py` states the four rules). Judge every box of a frame, then say
+whether an object is missing. "Export training set" writes only fully checked frames to `data/feedback_set/`.
+**The demo frames are test images and are never exported.** For real footage, point `frames` at it and set
+`frames_are_new_footage` to true. Retraining is not automatic: a person runs `python retrain.py --weights best.pt --train-dir <original balanced train> --val-dir <frozen clean val> --device 0`
+(needs at least 30 verified frames; refuses any frame identical to a validation image; mixes the original set back in; freezes the backbone;
+scores the current and the new weights on the frozen clean validation set; applies the gate; replaces nothing by itself).
+Only the plumbing has been tested (tiny CPU run: the gate rejected a worse candidate). **No real retraining has been run**; do it on a GPU with real footage.
 
 ## Real and simulated
 Real: the detector and its boxes, the underwater test frames (those with no near-copy in training), the water depth
@@ -31,4 +39,5 @@ Sessions are lost on restart. Not for controlling real vehicles.
 
 ## Tests
     python test_planner.py
+    python test_feedback.py
     ..\data_local\venv\Scripts\python.exe test_server.py

@@ -4,19 +4,15 @@
 
 | model | arm | optimiser | seeds | clean val | test | test recall |
 |---|---|---|---|---|---|---|
-| yolo12n | A | default | 2 | 59.78 +/- 0.54 | 56.81 +/- 0.38 | 77.58 +/- 1.76 |
+| yolo12n | A | default | 3 | 60.00 +/- 0.53 | 57.15 +/- 0.64 | 76.82 +/- 1.80 |
 | yolo12n | B | default | 1 | 59.79 | 57.80 | 79.18 |
-| yolo12n | C | default | 1 | 60.30 | 57.87 | 78.33 |
+| yolo12n | C | default | 3 | 60.05 +/- 0.38 | 58.11 +/- 0.57 | 77.53 +/- 1.09 |
 | yolo12n | D | adamw_cos | 1 | 57.96 | 56.09 | 74.65 |
-| yolo12n | D | default | 2 | 58.57 +/- 0.06 | 57.60 +/- 0.33 | 78.06 +/- 0.19 |
+| yolo12n | D | default | 3 | 58.73 +/- 0.29 | 57.52 +/- 0.27 | 77.42 +/- 1.12 |
 
 ## Next experiments proposed by the agent (a person approves and launches them)
 
-In the training notebook set MODEL to `yolo12n.pt` and RUNS to:
-
-```
-[["A",2,"default"],["C",1,"default"],["C",2,"default"]]
-```
+None: every judged model has 3 seeds for its baseline and best arm.
 
 ## Accuracy, time, energy (laptop GPU working in batches, so these are throughput figures; NOT the Jetson)
 
@@ -67,12 +63,11 @@ In the training notebook set MODEL to `yolo12n.pt` and RUNS to:
 
 ## Decisions
 
-- [R1] yolo12n arm B (default) vs baseline: +0.01 points, seed spread 0.54: inconclusive, run another seed.
-- [R1] yolo12n arm C (default) vs baseline: +0.52 points, seed spread 0.54: inconclusive, run another seed.
-- [R1] yolo12n arm D (adamw_cos) vs baseline: -1.82 points, seed spread 0.54: inconclusive, run another seed.
-- [R1] yolo12n arm D (default) vs baseline: -1.22 points, seed spread 0.54: loss.
+- [R1] yolo12n arm B (default) vs baseline: -0.20 points, seed spread 0.53: inconclusive, run another seed.
+- [R1] yolo12n arm C (default) vs baseline: +0.05 points, seed spread 0.53: no clear difference.
+- [R1] yolo12n arm D (adamw_cos) vs baseline: -2.04 points, seed spread 0.53: inconclusive, run another seed.
+- [R1] yolo12n arm D (default) vs baseline: -1.27 points, seed spread 0.53: loss.
 - [R2] Chosen on clean validation: yolo12n arm C (default).
-- [R8] Proposed more seeds for: yolo12n.
 - [R5] Accuracy, batched GPU time and energy: 9 of 16 configurations are on the Pareto front.
 - [R5] Accuracy against CPU latency: 6 of 8 configurations are on the Pareto front.
 - [R4] 48 experiments succeeded and 0 failed or were skipped; all are in runs.jsonl.

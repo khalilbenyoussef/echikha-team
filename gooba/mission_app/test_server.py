@@ -102,6 +102,19 @@ def main():
         expect(admin.call(f"/api/detections/{d}/review", {"keep": True}), 200, "admin confirms it")
         expect(buyer.call(f"/image/{mid}/detection/{d}"), 404, "buyer never gets raw frames")
         expect(buyer.call(f"/image/{mid}/drone/0"), 404, "buyer never gets the live camera")
+        expect(buyer.call("/api/learning"), 404, "buyer cannot see the learning queue")
+        s = expect(admin.call("/api/learning"), 200, "admin sees the learning queue")
+        f = s["frame"]
+        expect(admin.call(f"/api/frames/{f['id']}/verdict", {"complete": True}), 409, "a frame with unjudged boxes cannot be completed")
+        assert admin.call(f"/image/{f['mission']}/frame/{f['id']}")[1][:2] == b"\xff\xd8"
+        expect(buyer.call(f"/image/{f['mission']}/frame/{f['id']}"), 404, "buyer cannot see frames to check")
+        for box in f["boxes"]:
+            if box["status"] in ("pending", "auto"):
+                assert admin.call(f"/api/detections/{box['id']}/review", {"keep": box["conf"] > 0.01})[0] == 200
+        expect(admin.call(f"/api/frames/{f['id']}/verdict", {"complete": True}), 200, "frame completed after judging every box")
+        r = expect(admin.call("/api/learning/export", {}), 200, "export request")
+        assert r["exported"] == 0 and r["checked_frames"] >= 1 and "test images" in r["reason"], r
+        print("ok test frames are protected from training")
         other = expect(admin.call("/api/missions", {"polygon": SEA, "drones": 1, "name": "internal"}), 200, "admin-owned mission")["id"]
         expect(buyer.call(f"/api/missions/{other}"), 404, "buyer cannot read someone else's mission")
         expect(buyer.call("/api/logout", {}), 200, "logout")
